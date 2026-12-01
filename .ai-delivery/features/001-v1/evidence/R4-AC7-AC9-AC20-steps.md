@@ -1,0 +1,21 @@
+# AC7 联机同步与将死/困毙、AC9 积分、AC20 认输/求和/离开、AC21 象棋列表
+
+- 房间 2522：红=t_oyxqvwn，黑=t_5zy7hc7。开局黑方先点 b9→c7：底部提示="还没轮到你走"，moveNo=0
+- 黑方接口走子：409 {"error":{"code":"NOT_YOUR_TURN","message":"还没轮到你走"}}
+- 红方界面走炮位暗子 h2→e2：红方快照 e2={"sq":"e2","side":"red","hidden":false,"type":"horse"}；黑方快照 e2={"sq":"e2","side":"red","hidden":false,"type":"horse"}，lastMove={"from":"h2","to":"e2"}，黑方页面 e2 格文字="傌"，黑方着法记录="1. 红：炮二平五（暗子·炮位，翻开为【马】）"
+- 造数局面（红帅 d0、黑将 e9、红车 a8/b1），红方界面走 b1→b9 将死：result={"winner":"red","reason":"checkmate","settlement":{"rated":true,"applied":true,"pending":false,"entries":[{"userId":538,"username":"t_oyxqvwn","before":1000,"after":1010,"delta":10},{"userId":539,"username":"t_5zy7hc7","before":1000,"after":990,"delta":-10}]}}；积分 红 1000→1010，黑 1000→990
+- 红方结果框：["你赢了\n你将死了对方 · 对手 t_5zy7hc7\n象棋积分\n1000\n→\n1010\n（+10）\n回到大厅\n再来一局\n再来一局：双方留在房间，都点“准备”后重新随机开局"]；黑方结果框：["你输了\n你被将死了 · 对手 t_oyxqvwn\n象棋积分\n1000\n→\n990\n（−10）\n回到大厅\n再来一局\n再来一局：双方留在房间，都点“准备”后重新随机开局"]
+- 第 2 局造数（红帅 d0、黑将 e9、红车 a8/f1），红走 f1→f7（200）后黑方无子可走且未被将：result={"winner":"red","reason":"stalemate","settlement":{"rated":true,"applied":true,"pending":false,"entries":[{"userId":538,"username":"t_oyxqvwn","before":1010,"after":1020,"delta":10},{"userId":539,"username":"t_5zy7hc7","before":990,"after":980,"delta":-10}]}}；积分 红 1010→1020，黑 990→980
+- 困毙后 A 页面结果框：["你赢了\n对方无子可走（困毙） · 对手 t_5zy7hc7\n象棋积分\n1010\n→\n1020\n（+10）\n回到大厅\n再来一局\n再来一局：双方留在房间，都点“准备”后重新随机开局"]
+- AC9 0 分：Z=t_ju5gkp1 积分设为 0（造数入口），认输：settlement={"rated":true,"applied":true,"pending":false,"entries":[{"userId":541,"username":"t_ewehlgw","before":1000,"after":1010,"delta":10},{"userId":540,"username":"t_ju5gkp1","before":0,"after":0,"delta":0}]}；Z 0→0，W 1000→1010；Z 结果框：["你输了\n你认输了 · 对手 t_ewehlgw\n象棋积分\n0\n→\n0\n（±0）\n积分最低为 0，已为 0 时输棋不再扣分。\n回到大厅\n再来一局\n再来一局：双方留在房间，都点“准备”后重新随机开局"]；Z 顶栏：DeonGame / 中国象棋 · 盲棋 ♜ 象棋积分0 ♠ 德扑筹码0 T t_ju5gkp1 ▾
+- 赢家 W 大厅顶栏与个人信息：DeonGame / 游戏大厅 ♜ 象棋积分1010 ♠ 德扑筹码0 T t_ewehlgw ▾ T t_ewehlgw 注册于 2026-12-01 象棋积分 1010 德扑账户筹码 0 积分只在联机象棋中变化；德扑筹码只记德扑累计盈亏，可以为负，两者互不影响。 退出登录 ♜ 中国象棋 · 盲棋 双人联机 / 人机对战 · 计积分 ♠ 德州扑克 2～9 人同桌 · 筹码可为负 我的战绩 象棋积分 1010 德扑账户筹码 0 象棋：联机赢 +10，输 −10，最低 0；人机不计分。 德扑：每次入座固定带入 1,00
+- AC9 5 分：Z=t_rfqgeel 积分设为 5（造数入口），认输：settlement={"rated":true,"applied":true,"pending":false,"entries":[{"userId":543,"username":"t_6f6w63f","before":1000,"after":1010,"delta":10},{"userId":542,"username":"t_rfqgeel","before":5,"after":0,"delta":-5}]}；Z 5→0，W 1000→1010；Z 结果框：["你输了\n你认输了 · 对手 t_6f6w63f\n象棋积分\n5\n→\n0\n（−5）\n回到大厅\n再来一局\n再来一局：双方留在房间，都点“准备”后重新随机开局"]；Z 顶栏：DeonGame / 中国象棋 · 盲棋 ♜ 象棋积分0 ♠ 德扑筹码0 T t_rfqgeel ▾
+- AC21：第三人 C 在大厅看到对局中的象棋房间 3513 卡片：{"t":"AC20求和xk0 对局中 房间号 3513 · 房主 t_ccc99zb（积分 1000） 2/2 对局进行中 AC9积分899 对局中 房间号 9108 · 房主 t_ezf15xc（积分 0） 2/2 对局进行中","btn":[]}
+- C 接口加入对局中的房间：409 {"error":{"code":"ROOM_NOT_JOINABLE","message":"房间已有两名玩家，对局进行中","reason":"PLAYING"}}
+- AC20：A 求和、B 拒绝：phase=playing，result=null；A 横幅="对手拒绝了求和，对局继续。\n知道了"
+- 拒绝后对局继续，轮到的一方走子 → 200
+- A 再次求和、B 同意：result={"winner":null,"reason":"draw_agreed","settlement":{"rated":true,"applied":true,"pending":false,"entries":[{"userId":545,"username":"t_wyy88pc","before":1000,"after":1000,"delta":0},{"userId":544,"username":"t_ccc99zb","before":1000,"after":1000,"delta":0}]}}；积分 A 1000→1000，B 1000→1000；A 结果框：["和棋\n双方同意和棋 · 对手 t_wyy88pc\n象棋积分\n1000\n→\n1000\n（±0）\n和棋双方积分不变。\n回到大厅\n再来一局\n再来一局：双方留在房间，都点“准备”后重新随机开局"]
+- A 对局中点“离开”，确认框：["离开房间？\n对局进行中离开房间按认输处理：象棋积分 1000 → 990（−10）。\n留下\n确认离开"]
+- A 确认离开后地址=https://cand-2b8ab8dc10d8.eastus2.cloudapp.azure.com/lobby；B 看到 result={"winner":"black","reason":"leave","settlement":{"rated":true,"applied":true,"pending":false,"entries":[{"userId":545,"username":"t_wyy88pc","before":1000,"after":1010,"delta":10},{"userId":544,"username":"t_ccc99zb","before":1000,"after":990,"delta":-10}]}}；积分 A 1000→990，B 1000→1010；B 结果框：["你赢了\n对手在对局中离开，按认输处理\n象棋积分\n1000\n→\n1010\n（+10）\n回到大厅\n再来一局\n再来一局：双方留在房间，都点“准备”后重新随机开局"]
+- A 离开后 C 刷新大厅，该房间卡片：{"t":"AC20求和xk0 等待中 房间号 3513 · 房主 t_wyy88pc（积分 1010） 1/2 加入 AC9积分899 对局中 房间号 9108 · 房主 t_ezf15xc（积分 0） 2/2 对局进行中","btn":["加入"]}
+- B 也离开后大厅接口搜索 3513：{"rooms":[],"page":1,"pageSize":12,"total":0}

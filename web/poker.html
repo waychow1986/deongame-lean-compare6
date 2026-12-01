@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>德州扑克 - DeonGame</title>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/poker.css"></head>
+<body>
+<header id="topbar" class="topbar"></header>
+<div class="layout">
+  <main>
+    <div class="roomhead">
+      <h1 style="margin:0;font-size:18px" id="tName">德州扑克</h1><span class="badge" id="tNo"></span><span class="badge" id="seatCount">0/9 人</span>
+      <span class="badge">无限注 · 盲注 5/10</span><span class="badge">行动限时 30 秒</span>
+      <span class="spacer"></span><span id="botCtl"></span><button class="btn btn-sm" type="button" id="btnLeave">离桌</button>
+    </div>
+    <!-- 提示横幅：放在房间标题行下方，不盖住标题和房间号（LF-013） -->
+    <div id="banner" class="pk-banner" role="region" aria-label="提示"></div>
+    <div class="tablewrap" id="table"><div class="felt" id="felt" aria-hidden="true"></div><div class="center" id="center"></div></div>
+    <div class="actionbar" id="actionbar" role="group" aria-label="操作"></div>
+    <div class="infos">
+      <div class="card">
+        <b>我的筹码</b>
+        <div class="kv"><span class="muted">桌上筹码</span><b id="myStack">—</b></div>
+        <div class="kv"><span class="muted">账户筹码（累计盈亏）</span><b id="myAcct">—</b></div>
+        <div class="kv"><span class="muted">每次入座带入</span><span>1,000（固定）</span></div>
+        <div class="muted" style="font-size:12px;line-height:1.6;margin-top:8px">账户筹码可以为负，为负时仍可入座，按固定带入额参与。每手结束后本手盈亏计入账户筹码；桌上筹码输光后，下一手开始前自动再带入 1,000。</div>
+      </div>
+      <div class="card"><b>本手记录</b><div class="log" id="log" style="margin-top:8px"></div></div>
+    </div>
+  </main>
+</div>
+
+<div class="mask" id="mBuyin"><div class="modal" style="width:400px" role="dialog" aria-modal="true" aria-label="入座确认">
+  <h3>入座确认</h3>
+  <div class="kv"><span class="muted">牌桌</span><span id="biTable"></span></div>
+  <div class="kv"><span class="muted">带入筹码</span><b>1,000（固定，不可修改）</b></div>
+  <div class="kv"><span class="muted">你的账户筹码</span><b id="biAcct"></b></div>
+  <div class="alert alert-info" style="margin-top:12px">账户筹码为 0 或负数也可以入座。牌局只是娱乐，筹码不与真钱挂钩。</div>
+  <div class="muted" style="font-size:12px" id="biNote">确认后点一个空座位坐下。牌局进行中入座，从下一手开始参与。</div>
+  <div class="actions"><button class="btn" type="button" id="biBack">返回大厅</button><button class="btn btn-primary" type="button" id="biOk">带入 1,000 入座</button></div>
+</div></div>
+
+<div class="mask" id="mFull"><div class="modal" style="width:380px" role="dialog" aria-modal="true" aria-label="牌桌已满">
+  <h3>牌桌已满</h3><div class="alert alert-err" id="fullMsg">这张牌桌已经坐满 9 人（真人与电脑玩家合计），无法入座。</div>
+  <div class="actions"><a class="btn btn-primary" href="/lobby?game=poker">回到大厅换一桌</a></div>
+</div></div>
+
+<div class="mask" id="mLeave"><div class="modal" style="width:400px" role="dialog" aria-modal="true" aria-label="离开牌桌">
+  <h3>离开牌桌？</h3>
+  <div class="muted" style="line-height:1.7">已结束的每一手盈亏都已计入账户筹码。<b style="color:var(--text)">本手进行中离桌视为弃牌</b>，本手已下注的筹码不退回。</div>
+  <div class="alert alert-warn" id="leaveLast" style="display:none;margin-top:10px"></div>
+  <div class="kv" style="margin-top:10px"><span class="muted">离桌后账户筹码</span><b id="leaveAcct"></b></div>
+  <div class="actions"><button class="btn" type="button" id="leaveNo">留下</button><button class="btn btn-danger" type="button" id="leaveYes">离桌回大厅</button></div>
+</div></div>
+
+<div class="mask" id="mBotRm"><div class="modal" style="width:400px" role="dialog" aria-modal="true" aria-label="移除电脑玩家">
+  <h3>移除电脑玩家</h3>
+  <div id="botRmText" class="muted" style="line-height:1.7"></div>
+  <div class="actions"><button class="btn" type="button" id="botRmNo">取消</button><button class="btn btn-danger" type="button" id="botRmOk">移除</button></div>
+</div></div>
+
+<div class="mask" id="mSettle"><div class="modal" style="width:420px" id="settleBody" role="dialog" aria-modal="true" aria-label="本手结算"></div></div>
+
+<script src="/app.js"></script>
+<script src="/poker.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+{"who":"twm","method":"POST","path":"/api/auth/login","body":{"username":"twm","password":"***"},"status":200,"resp":{"user":{"id":554,"username":"twm","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T11:54:29.883Z"},"activeRoom":null}}
+{"who":"twm","method":"GET","path":"/api/me","status":200,"resp":{"user":{"id":554,"username":"twm","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T11:54:29.883Z"},"activeRoom":null,"serverNow":1796126121373}}
+{"who":"测试ei4","method":"POST","path":"/api/auth/login","body":{"username":"测试ei4","password":"***"},"status":200,"resp":{"user":{"id":555,"username":"测试ei4","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T11:54:31.917Z"},"activeRoom":null}}
+{"who":"测试ei4","method":"GET","path":"/api/me","status":200,"resp":{"user":{"id":555,"username":"测试ei4","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T11:54:31.917Z"},"activeRoom":null,"serverNow":1796126121421}}

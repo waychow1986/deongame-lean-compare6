@@ -1,0 +1,596 @@
+[
+  {
+    "no": 1,
+    "side": "red",
+    "from": "a3",
+    "to": "a4",
+    "text": "红：兵九进一（暗子·兵位，翻开为【仕】）",
+    "revealed": "advisor",
+    "captured": null
+  },
+  {
+    "no": 2,
+    "side": "black",
+    "from": "b7",
+    "to": "b0",
+    "text": "黑：炮2进7（暗子·炮位，翻开为【卒】），吃【炮】",
+    "revealed": "pawn",
+    "captured": "cannon"
+  },
+  {
+    "no": 3,
+    "side": "red",
+    "from": "a4",
+    "to": "b5",
+    "text": "红：仕九进八",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 4,
+    "side": "black",
+    "from": "b0",
+    "to": "c0",
+    "text": "黑：卒2平3，吃【车】",
+    "revealed": null,
+    "captured": "chariot"
+  },
+  {
+    "no": 5,
+    "side": "red",
+    "from": "b5",
+    "to": "c4",
+    "text": "红：仕八退七",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 6,
+    "side": "black",
+    "from": "h7",
+    "to": "h0",
+    "text": "黑：炮8进7（暗子·炮位，翻开为【马】），吃【兵】",
+    "revealed": "horse",
+    "captured": "pawn"
+  },
+  {
+    "no": 7,
+    "side": "red",
+    "from": "i3",
+    "to": "i4",
+    "text": "红：兵一进一（暗子·兵位，翻开为【相】）",
+    "revealed": "elephant",
+    "captured": null
+  },
+  {
+    "no": 8,
+    "side": "black",
+    "from": "c0",
+    "to": "d0",
+    "text": "黑：卒3平4，吃【仕】",
+    "revealed": null,
+    "captured": "advisor"
+  },
+  {
+    "no": 9,
+    "side": "red",
+    "from": "e0",
+    "to": "d0",
+    "text": "红：帅五平六，吃【卒】",
+    "revealed": null,
+    "captured": "pawn"
+  },
+  {
+    "no": 10,
+    "side": "black",
+    "from": "a9",
+    "to": "a8",
+    "text": "黑：车1进1（暗子·车位，翻开为【象】）",
+    "revealed": "elephant",
+    "captured": null
+  },
+  {
+    "no": 11,
+    "side": "red",
+    "from": "g3",
+    "to": "g4",
+    "text": "红：兵三进一（暗子·兵位，翻开为【车】）",
+    "revealed": "chariot",
+    "captured": null
+  },
+  {
+    "no": 12,
+    "side": "black",
+    "from": "g6",
+    "to": "g5",
+    "text": "黑：卒7进1（暗子·兵位，翻开为【卒】）",
+    "revealed": "pawn",
+    "captured": null
+  },
+  {
+    "no": 13,
+    "side": "red",
+    "from": "c4",
+    "to": "b3",
+    "text": "红：仕七退八",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 14,
+    "side": "black",
+    "from": "g5",
+    "to": "g4",
+    "text": "黑：卒7进1，吃【车】",
+    "revealed": null,
+    "captured": "chariot"
+  },
+  {
+    "no": 15,
+    "side": "red",
+    "from": "i0",
+    "to": "h0",
+    "text": "红：车一平二（暗子·车位，翻开为【相】），吃【马】",
+    "revealed": "elephant",
+    "captured": "horse"
+  },
+  {
+    "no": 16,
+    "side": "black",
+    "from": "i9",
+    "to": "i8",
+    "text": "黑：车9进1（暗子·车位，翻开为【马】）",
+    "revealed": "horse",
+    "captured": null
+  },
+  {
+    "no": 17,
+    "side": "red",
+    "from": "b3",
+    "to": "a2",
+    "text": "红：仕八退九",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 18,
+    "side": "black",
+    "from": "c9",
+    "to": "e7",
+    "text": "黑：象3进5（暗子·象位，翻开为【士】）",
+    "revealed": "advisor",
+    "captured": null
+  },
+  {
+    "no": 19,
+    "side": "red",
+    "from": "e3",
+    "to": "e4",
+    "text": "红：兵五进一（暗子·兵位，翻开为【马】）",
+    "revealed": "horse",
+    "captured": null
+  },
+  {
+    "no": 20,
+    "side": "black",
+    "from": "g4",
+    "to": "f4",
+    "text": "黑：卒7平6",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 21,
+    "side": "red",
+    "from": "i4",
+    "to": "g6",
+    "text": "红：相一进三",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 22,
+    "side": "black",
+    "from": "e7",
+    "to": "f8",
+    "text": "黑：士5退6",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 23,
+    "side": "red",
+    "from": "e4",
+    "to": "d6",
+    "text": "红：马五进六",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 24,
+    "side": "black",
+    "from": "i8",
+    "to": "g7",
+    "text": "黑：马9进7",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 25,
+    "side": "red",
+    "from": "g6",
+    "to": "i4",
+    "text": "红：相三退一",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 26,
+    "side": "black",
+    "from": "g7",
+    "to": "f5",
+    "text": "黑：马7进6",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 27,
+    "side": "red",
+    "from": "b2",
+    "to": "b7",
+    "text": "红：炮八进五（暗子·炮位，翻开为【兵】）",
+    "revealed": "pawn",
+    "captured": null
+  },
+  {
+    "no": 28,
+    "side": "black",
+    "from": "f5",
+    "to": "d6",
+    "text": "黑：马6退4，吃【马】",
+    "revealed": null,
+    "captured": "horse"
+  },
+  {
+    "no": 29,
+    "side": "red",
+    "from": "d0",
+    "to": "e0",
+    "text": "红：帅六平五",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 30,
+    "side": "black",
+    "from": "d6",
+    "to": "e4",
+    "text": "黑：马4进5",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 31,
+    "side": "red",
+    "from": "f0",
+    "to": "e1",
+    "text": "红：仕四进五（暗子·士位，翻开为【兵】）",
+    "revealed": "pawn",
+    "captured": null
+  },
+  {
+    "no": 32,
+    "side": "black",
+    "from": "d9",
+    "to": "e8",
+    "text": "黑：士4进5（暗子·士位，翻开为【象】）",
+    "revealed": "elephant",
+    "captured": null
+  },
+  {
+    "no": 33,
+    "side": "red",
+    "from": "g0",
+    "to": "i2",
+    "text": "红：相三进一（暗子·象位，翻开为【兵】）",
+    "revealed": "pawn",
+    "captured": null
+  },
+  {
+    "no": 34,
+    "side": "black",
+    "from": "f4",
+    "to": "g4",
+    "text": "黑：卒6平7",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 35,
+    "side": "red",
+    "from": "c3",
+    "to": "c4",
+    "text": "红：兵七进一（暗子·兵位，翻开为【炮】）",
+    "revealed": "cannon",
+    "captured": null
+  },
+  {
+    "no": 36,
+    "side": "black",
+    "from": "e4",
+    "to": "d2",
+    "text": "黑：马5进4",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 37,
+    "side": "red",
+    "from": "e0",
+    "to": "d0",
+    "text": "红：帅五平六",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 38,
+    "side": "black",
+    "from": "d2",
+    "to": "c4",
+    "text": "黑：马4退3，吃【炮】",
+    "revealed": null,
+    "captured": "cannon"
+  },
+  {
+    "no": 39,
+    "side": "red",
+    "from": "h0",
+    "to": "f2",
+    "text": "红：相二进四",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 40,
+    "side": "black",
+    "from": "i6",
+    "to": "i5",
+    "text": "黑：卒9进1（暗子·兵位，翻开为【卒】）",
+    "revealed": "pawn",
+    "captured": null
+  },
+  {
+    "no": 41,
+    "side": "red",
+    "from": "i2",
+    "to": "i3",
+    "text": "红：兵一进一",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 42,
+    "side": "black",
+    "from": "i5",
+    "to": "i4",
+    "text": "黑：卒9进1，吃【相】",
+    "revealed": null,
+    "captured": "elephant"
+  },
+  {
+    "no": 43,
+    "side": "red",
+    "from": "e1",
+    "to": "e2",
+    "text": "红：兵五进一",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 44,
+    "side": "black",
+    "from": "i4",
+    "to": "i3",
+    "text": "黑：卒9进1，吃【兵】",
+    "revealed": null,
+    "captured": "pawn"
+  },
+  {
+    "no": 45,
+    "side": "red",
+    "from": "b7",
+    "to": "b8",
+    "text": "红：兵八进一",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 46,
+    "side": "black",
+    "from": "b9",
+    "to": "d8",
+    "text": "黑：马2进4（暗子·马位，翻开为【车】）",
+    "revealed": "chariot",
+    "captured": null
+  },
+  {
+    "no": 47,
+    "side": "red",
+    "from": "f2",
+    "to": "d4",
+    "text": "红：相四进六",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 48,
+    "side": "black",
+    "from": "d8",
+    "to": "d4",
+    "text": "黑：车4进4，吃【相】",
+    "revealed": null,
+    "captured": "elephant"
+  },
+  {
+    "no": 49,
+    "side": "red",
+    "from": "d0",
+    "to": "e0",
+    "text": "红：帅六平五",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 50,
+    "side": "black",
+    "from": "d4",
+    "to": "e4",
+    "text": "黑：车4平5",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 51,
+    "side": "red",
+    "from": "e0",
+    "to": "e1",
+    "text": "红：帅五进一",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 52,
+    "side": "black",
+    "from": "i3",
+    "to": "i2",
+    "text": "黑：卒9进1",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 53,
+    "side": "red",
+    "from": "a0",
+    "to": "i0",
+    "text": "红：车九平一（暗子·车位，翻开为【马】）",
+    "revealed": "horse",
+    "captured": null
+  },
+  {
+    "no": 54,
+    "side": "black",
+    "from": "i2",
+    "to": "i1",
+    "text": "黑：卒9进1",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 55,
+    "side": "red",
+    "from": "a2",
+    "to": "b1",
+    "text": "红：仕九退八",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 56,
+    "side": "black",
+    "from": "i1",
+    "to": "i0",
+    "text": "黑：卒9进1，吃【马】",
+    "revealed": null,
+    "captured": "horse"
+  },
+  {
+    "no": 57,
+    "side": "red",
+    "from": "e1",
+    "to": "e0",
+    "text": "红：帅五退一",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 58,
+    "side": "black",
+    "from": "e4",
+    "to": "e2",
+    "text": "黑：车5进2，吃【兵】",
+    "revealed": null,
+    "captured": "pawn"
+  },
+  {
+    "no": 59,
+    "side": "red",
+    "from": "e0",
+    "to": "f0",
+    "text": "红：帅五平四",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 60,
+    "side": "black",
+    "from": "e2",
+    "to": "f2",
+    "text": "黑：车5平6",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 61,
+    "side": "red",
+    "from": "f0",
+    "to": "e0",
+    "text": "红：帅四平五",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 62,
+    "side": "black",
+    "from": "f2",
+    "to": "e2",
+    "text": "黑：车6平5",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 63,
+    "side": "red",
+    "from": "e0",
+    "to": "d0",
+    "text": "红：帅五平六",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 64,
+    "side": "black",
+    "from": "e2",
+    "to": "d2",
+    "text": "黑：车5平4",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 65,
+    "side": "red",
+    "from": "d0",
+    "to": "e0",
+    "text": "红：帅六平五",
+    "revealed": null,
+    "captured": null
+  },
+  {
+    "no": 66,
+    "side": "black",
+    "from": "d2",
+    "to": "e2",
+    "text": "黑：车4平5",
+    "revealed": null,
+    "captured": null
+  }
+]

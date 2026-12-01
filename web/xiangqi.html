@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中国象棋 · 盲棋 - DeonGame</title>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/xiangqi.css"></head>
+<body>
+<header id="topbar" class="topbar"></header>
+<div class="layout">
+  <main>
+    <div class="roomhead">
+      <h1 style="margin:0;font-size:18px" id="roomTitle">中国象棋 · 盲棋</h1>
+      <span class="badge" id="roomNo"></span><span class="badge" id="modeBadge"></span>
+      <span class="spacer"></span>
+    </div>
+    <!-- 提示横幅：在房间标题行下方、棋盘上方，占用正常版面，不盖住标题和房间号（FR-036、LF-012） -->
+    <div id="banner" class="xq-banner" role="region" aria-label="提示"></div>
+    <div id="status" role="status" aria-live="polite"></div>
+    <div class="boardwrap" id="board" role="grid" aria-label="棋盘"><div class="banner-check" id="checkBanner" aria-hidden="true">将 军</div></div>
+    <div class="muted" style="text-align:center;font-size:12px;margin-top:10px" id="hint">点击自己的棋子查看可走位置。<span class="legend"><i style="background:#b51d1d"></i>红漆</span>、<span class="legend"><i style="background:#222;border:1px solid #777"></i>黑漆</span>的是暗子（红方/黑方），按所在位置的棋子走法移动，走完翻开。</div>
+  </main>
+  <aside>
+    <div id="pOpp"></div>
+    <div id="pMe"></div>
+    <div class="card sec" id="actions"></div>
+    <div class="card sec"><h4>盲棋规则提示</h4>
+      <div style="font-size:12px;line-height:1.7" class="muted">
+        · 将帅明摆，其余 30 子随机盖在开局位置。<br>
+        · 暗子第一次走：在车位按车走、马位按马走……走完翻开。<br>
+        · 翻开后按真实棋子走；士可出九宫、象可过河，全盘按各自走法走。<br>
+        · 被吃掉的暗子吃掉时翻开显示。<br>
+        · <span id="ruleClock">每步限时 60 秒，超时判负。</span>
+      </div></div>
+    <div class="card sec"><h4>被吃的棋子</h4><div class="captured" id="capB"></div><div class="captured" id="capR" style="margin-top:6px"></div></div>
+    <div class="card sec"><h4>着法记录</h4><div class="moves" id="moves"><span class="muted">尚未走子</span></div></div>
+  </aside>
+</div>
+
+<div class="mask" id="mResult"><div class="modal" style="width:420px" id="resultBody" role="dialog" aria-modal="true"></div></div>
+<div class="mask" id="mResign"><div class="modal" style="width:380px" role="dialog" aria-modal="true" aria-label="确认认输">
+  <h3>确认认输？</h3><div class="muted" id="resignText"></div>
+  <div class="actions"><button class="btn" type="button" id="resignNo">继续下</button><button class="btn btn-danger" type="button" id="resignYes">确认认输</button></div>
+</div></div>
+<div class="mask" id="mLeave"><div class="modal" style="width:380px" role="dialog" aria-modal="true" aria-label="离开房间">
+  <h3>离开房间？</h3><div class="muted" id="leaveText"></div>
+  <div class="actions"><button class="btn" type="button" id="leaveNo">留下</button><button class="btn btn-danger" type="button" id="leaveYes">确认离开</button></div>
+</div></div>
+
+<script src="/app.js"></script>
+<script src="/xiangqi.js"></script>
+</body>
+</html>

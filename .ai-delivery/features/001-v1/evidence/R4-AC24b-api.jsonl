@@ -1,0 +1,19 @@
+{"who":"t_q3vnp8b","method":"POST","path":"/api/auth/register","body":{"username":"t_q3vnp8b","password":"***","confirmPassword":"***"},"status":201,"resp":{"user":{"id":493,"username":"t_q3vnp8b","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T11:32:03.362Z"}}}
+{"who":"t_q3vnp8b","method":"POST","path":"/api/rooms","body":{"game":"poker","name":"AC24移除srr"},"status":201,"resp":{"room":{"id":"4362","game":"poker","mode":null}}}
+{"who":"t_q3vnp8b","method":"POST","path":"/api/rooms/4362/poker/sit","body":{"seat":0},"status":200,"resp":{"version":1}}
+{"who":"t_q3vnp8b","method":"POST","path":"/api/rooms/4362/poker/bots","body":{"seat":1},"status":201,"resp":{"version":2,"seat":1,"botNo":1,"name":"电脑 1"}}
+{"who":"t_q3vnp8b","method":"POST","path":"/api/rooms/4362/poker/bots","body":{"seat":2},"status":201,"resp":{"version":3,"seat":2,"botNo":2,"name":"电脑 2"}}
+{"who":"t_q3vnp8b","pageerror":"AbortError: signal is aborted without reason"}
+{"who":"t_q3vnp8b","method":"POST","path":"/api/rooms/4362/poker/action","body":{"action":"call","actionSeq":0},"status":200,"resp":{"version":6}}
+{"who":"t_q3vnp8b","method":"POST","path":"/api/rooms/4362/poker/action","body":{"action":"call","actionSeq":3},"status":200,"resp":{"version":9}}
+{"who":"t_q3vnp8b","method":"POST","path":"/api/rooms/4362/poker/action","body":{"action":"check","actionSeq":5},"status":200,"resp":{"version":11}}
+{"who":"t_q3vnp8b","method":"POST","path":"/api/rooms/4362/poker/action","body":{"action":"check","actionSeq":7},"status":200,"resp":{"version":13}}
+{"who":"t_q3vnp8b","method":"POST","path":"/api/rooms/4362/poker/action","body":{"action":"call","actionSeq":9},"status":200,"resp":{"version":15}}
+{"who":"t_q3vnp8b","method":"GET","path":"/api/rooms/4362/state","status":404,"resp":{"error":{"code":"ROOM_NOT_FOUND","message":"房间不存在或已关闭"}}}
+{"who":"t_q3vnp8b","method":"GET","path":"/api/rooms?game=poker&filter=all&q=4362","status":200,"resp":{"rooms":[],"page":1,"pageSize":12,"total":0}}
+{"who":"t_9jyzsw8","method":"POST","path":"/api/rooms/8576/poker/action","body":{"action":"call","actionSeq":3},"status":200,"resp":{"version":69}}
+{"who":"t_9jyzsw8","method":"POST","path":"/api/rooms/8576/leave","body":{},"status":200,"resp":{"left":true,"settlement":null}}
+{"who":"t_9jyzsw8","method":"GET","path":"/api/rooms?game=poker&filter=all&q=8576","status":200,"resp":{"rooms":[{"id":"8576","game":"poker","name":"AC24牌桌2r2","owner":{"username":"t_v5bc018","xiangqiScore":null},"players":8,"bots":6,"capacity":9,"status":"open","joinable":true,"createdAt":1796124632816}],"page":1,"pageSize":12,"total":1}}
+{"who":"t_tmu20u8","method":"POST","path":"/api/rooms/8576/leave","body":{},"status":200,"resp":{"left":true,"settlement":null}}
+{"who":"t_v5bc018","method":"GET","path":"/api/rooms/8576/state","status":404,"resp":{"error":{"code":"ROOM_NOT_FOUND","message":"房间不存在或已关闭"}}}
+{"who":"t_v5bc018","method":"GET","path":"/api/rooms?game=poker&filter=all&q=8576","status":200,"resp":{"rooms":[],"page":1,"pageSize":12,"total":0}}

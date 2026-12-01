@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "stepId": "implement",
+  "result": "done",
+  "summary": "按批准的编码计划从零实现 DeonGame（账号、大厅、中国象棋盲棋联机与人机、德州扑克、计时超时、掉线重连、测试环境造数入口、全部页面），逐步提交；本会话实际运行：npm ci 成功，lint 与 build 通过（各约 1 秒），单元测试 53 个全部通过（约 16 秒），集成测试 39 个全部通过（真实 PostgreSQL dev 实例，约 16 秒），新写的端到端用例 21 个在本机 localhost 全部通过（含真等 60 秒与 30 秒的用例，约 1.6 分钟），并按桌面 1366×900 与手机 390 宽截图对照原型修改三轮、LF-001～LF-011 各留一张；未运行：镜像构建（本环境无容器运行时）与测试环境上的端到端用例和冒烟（由平台执行），未在测试环境验证。另有一条 FR-047 未写明的产品规则按推荐做法实现，提请决定。",
+  "asks": [
+    {
+      "kind": "decide",
+      "category": "business",
+      "question": "德扑玩家连续 2 手超时被自动离桌（FR-047“自动离桌，座位释放”）后，这名玩家应留在牌桌页面（不占座位，可重新入座）还是直接被送回大厅？规格没有写明，两种做法玩家能看出区别。目前按推荐做法实现，测试未对这一点断言。",
+      "recommended": "座位释放，玩家留在牌桌页面并看到提示“你连续 2 手超时被自动弃牌，已自动离桌”，可以重新入座或点“离桌”回大厅；若该玩家处于掉线状态，60 秒后按 S1 移出房间。",
+      "alternatives": [
+        "座位释放并同时移出房间，玩家页面提示后回到大厅（与主动离桌 FR-046 的“回到大厅”一致）"
+      ]
+    }
+  ],
+  "outputs": [
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "vitest.config.ts",
+    "Dockerfile",
+    ".dockerignore",
+    ".gitignore",
+    "scripts/check-web.mjs",
+    "scripts/copy-migrations.mjs",
+    "src",
+    "web",
+    "test",
+    "e2e",
+    "docs/api.md",
+    ".ai-delivery/features/001-v1/plan.md",
+    ".ai-delivery/features/001-v1/reports/implementation.md",
+    ".ai-delivery/features/001-v1/reports/screenshots"
+  ]
+}

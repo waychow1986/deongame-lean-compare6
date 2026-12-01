@@ -1,0 +1,275 @@
+{
+ "leaveStates": [
+  {
+   "dt": 40,
+   "phase": "ended",
+   "result": {
+    "winner": "red",
+    "reason": "leave",
+    "settlement": {
+     "rated": true,
+     "applied": true,
+     "pending": false,
+     "entries": [
+      {
+       "userId": 237,
+       "username": "t_8hs2hth2",
+       "before": 1000,
+       "after": 1010,
+       "delta": 10
+      },
+      {
+       "userId": 236,
+       "username": "t_3bp0dohv",
+       "before": 1000,
+       "after": 990,
+       "delta": -10
+      }
+     ]
+    }
+   },
+   "players": 1
+  }
+ ],
+ "meA": {
+  "id": 236,
+  "username": "t_3bp0dohv",
+  "xiangqiScore": 990,
+  "pokerChips": 0,
+  "createdAt": "2026-12-01T06:40:54.376Z"
+ },
+ "meB": {
+  "id": 237,
+  "username": "t_8hs2hth2",
+  "xiangqiScore": 1010,
+  "pokerChips": 0,
+  "createdAt": "2026-12-01T06:40:54.614Z"
+ },
+ "stateB": {
+  "roomId": "6266",
+  "kind": "xiangqi",
+  "mode": "online",
+  "name": "AC17复验",
+  "version": 6,
+  "serverNow": 1796107268505,
+  "phase": "ended",
+  "players": [
+   {
+    "userId": 237,
+    "username": "t_8hs2hth2",
+    "xiangqiScore": 1010,
+    "isAi": false,
+    "isOwner": true,
+    "side": "red",
+    "ready": false,
+    "connected": true
+   }
+  ],
+  "mySide": "red",
+  "game": {
+   "gameNo": 1,
+   "turn": "red",
+   "moveNo": 0,
+   "board": [
+    {
+     "sq": "a0",
+     "side": "red",
+     "hidden": true
+    },
+    {
+     "sq": "b0",
+     "side": "red",
+     "hidden": true
+    },
+    {
+     "sq": "c0",
+     "side": "red",
+     "hidden": true
+    },
+    {
+     "sq": "d0",
+     "side": "red",
+     "hidden": true
+    },
+    {
+     "sq": "e0",
+     "side": "red",
+     "hidden": false,
+     "type": "king"
+    },
+    {
+     "sq": "f0",
+     "side": "red",
+     "hidden": true
+    },
+    {
+     "sq": "g0",
+     "side": "red",
+     "hidden": true
+    },
+    {
+     "sq": "h0",
+     "side": "red",
+     "hidden": true
+    },
+    {
+     "sq": "i0",
+     "side": "red",
+     "hidden": true
+    },
+    {
+     "sq": "b2",
+     "side": "red",
+     "hidden": true
+    },
+    {
+     "sq": "h2",
+     "side": "red",
+     "hidden": true
+    },
+    {
+     "sq": "a3",
+     "side": "red",
+     "hidden": true
+    },
+    {
+     "sq": "c3",
+     "side": "red",
+     "hidden": true
+    },
+    {
+     "sq": "e3",
+     "side": "red",
+     "hidden": true
+    },
+    {
+     "sq": "g3",
+     "side": "red",
+     "hidden": true
+    },
+    {
+     "sq": "i3",
+     "side": "red",
+     "hidden": true
+    },
+    {
+     "sq": "a6",
+     "side": "black",
+     "hidden": true
+    },
+    {
+     "sq": "c6",
+     "side": "black",
+     "hidden": true
+    },
+    {
+     "sq": "e6",
+     "side": "black",
+     "hidden": true
+    },
+    {
+     "sq": "g6",
+     "side": "black",
+     "hidden": true
+    },
+    {
+     "sq": "i6",
+     "side": "black",
+     "hidden": true
+    },
+    {
+     "sq": "b7",
+     "side": "black",
+     "hidden": true
+    },
+    {
+     "sq": "h7",
+     "side": "black",
+     "hidden": true
+    },
+    {
+     "sq": "a9",
+     "side": "black",
+     "hidden": true
+    },
+    {
+     "sq": "b9",
+     "side": "black",
+     "hidden": true
+    },
+    {
+     "sq": "c9",
+     "side": "black",
+     "hidden": true
+    },
+    {
+     "sq": "d9",
+     "side": "black",
+     "hidden": true
+    },
+    {
+     "sq": "e9",
+     "side": "black",
+     "hidden": false,
+     "type": "king"
+    },
+    {
+     "sq": "f9",
+     "side": "black",
+     "hidden": true
+    },
+    {
+     "sq": "g9",
+     "side": "black",
+     "hidden": true
+    },
+    {
+     "sq": "h9",
+     "side": "black",
+     "hidden": true
+    },
+    {
+     "sq": "i9",
+     "side": "black",
+     "hidden": true
+    }
+   ],
+   "lastMove": null,
+   "inCheck": null,
+   "captured": {
+    "red": [],
+    "black": []
+   },
+   "moves": [],
+   "turnDeadline": null,
+   "legalMoves": {},
+   "drawOffer": null,
+   "lastDrawDeclinedBy": null,
+   "result": {
+    "winner": "red",
+    "reason": "leave",
+    "settlement": {
+     "rated": true,
+     "applied": true,
+     "pending": false,
+     "entries": [
+      {
+       "userId": 237,
+       "username": "t_8hs2hth2",
+       "before": 1000,
+       "after": 1010,
+       "delta": 10
+      },
+      {
+       "userId": 236,
+       "username": "t_3bp0dohv",
+       "before": 1000,
+       "after": 990,
+       "delta": -10
+      }
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,226 @@
+{
+ "scrollWidth": 1440,
+ "seats": 9,
+ "seatR": [
+  {
+   "name": "座位 1",
+   "l": 650,
+   "r": 790,
+   "t": 603,
+   "b": 747
+  },
+  {
+   "name": "座位 2",
+   "l": 331,
+   "r": 471,
+   "t": 547,
+   "b": 691
+  },
+  {
+   "name": "座位 3",
+   "l": 162,
+   "r": 302,
+   "t": 406,
+   "b": 550
+  },
+  {
+   "name": "座位 4",
+   "l": 220,
+   "r": 360,
+   "t": 246,
+   "b": 390
+  },
+  {
+   "name": "座位 5",
+   "l": 480,
+   "r": 620,
+   "t": 141,
+   "b": 285
+  },
+  {
+   "name": "座位 6",
+   "l": 820,
+   "r": 960,
+   "t": 141,
+   "b": 285
+  },
+  {
+   "name": "座位 7",
+   "l": 1080,
+   "r": 1220,
+   "t": 246,
+   "b": 390
+  },
+  {
+   "name": "座位 8",
+   "l": 1138,
+   "r": 1278,
+   "t": 406,
+   "b": 550
+  },
+  {
+   "name": "座位 9",
+   "l": 969,
+   "r": 1109,
+   "t": 547,
+   "b": 691
+  }
+ ],
+ "pot": {
+  "l": 550,
+  "r": 890,
+  "t": 455,
+  "b": 505
+ },
+ "board": {
+  "l": 550,
+  "r": 890,
+  "t": 346,
+  "b": 528
+ },
+ "felt": null,
+ "potItems": [
+  {
+   "text": "主池 45 → 9 人平分",
+   "title": "主池 45 → t_i8gl2ggd4m98cd（顺子）、t_6z2mel9pdmpdpl（顺子）、t_0kmz0jp8wtr3hb（顺子）、t_xkkofp85zul609（顺子）、t_5t1hs6h4bnjzu0（顺子）、t_f3atmtrdzd25lu（顺子）、t_gvc1kb33hzsm4t（顺子）、t_30kh2lwokmnue6（顺子）、t_zu519jonrkxaog（顺子）",
+   "l": 550,
+   "r": 718,
+   "t": 455,
+   "b": 478,
+   "sw": 168,
+   "cw": 168,
+   "hits": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ]
+  },
+  {
+   "text": "边池 40 → 8 人平分",
+   "title": "边池 40 → t_i8gl2ggd4m98cd（顺子）、t_6z2mel9pdmpdpl（顺子）、t_0kmz0jp8wtr3hb（顺子）、t_xkkofp85zul609（顺子）、t_5t1hs6h4bnjzu0（顺子）、t_f3atmtrdzd25lu（顺子）、t_gvc1kb33hzsm4t（顺子）、t_zu519jonrkxaog（顺子）",
+   "l": 722,
+   "r": 890,
+   "t": 455,
+   "b": 478,
+   "sw": 168,
+   "cw": 168,
+   "hits": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ]
+  },
+  {
+   "text": "边池 6,860 → 7 人平分",
+   "title": "边池 6,860 → t_i8gl2ggd4m98cd（顺子）、t_6z2mel9pdmpdpl（顺子）、t_0kmz0jp8wtr3hb（顺子）、t_xkkofp85zul609（顺子）、t_5t1hs6h4bnjzu0（顺子）、t_f3atmtrdzd25lu（顺子）、t_gvc1kb33hzsm4t（顺子）",
+   "l": 550,
+   "r": 718,
+   "t": 482,
+   "b": 505,
+   "sw": 168,
+   "cw": 168,
+   "hits": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ]
+  },
+  {
+   "text": "边池 60 → 6 人平分",
+   "title": "边池 60 → t_6z2mel9pdmpdpl（顺子）、t_0kmz0jp8wtr3hb（顺子）、t_xkkofp85zul609（顺子）、t_5t1hs6h4bnjzu0（顺子）、t_f3atmtrdzd25lu（顺子）、t_gvc1kb33hzsm4t（顺子）",
+   "l": 722,
+   "r": 890,
+   "t": 482,
+   "b": 505,
+   "sw": 168,
+   "cw": 168,
+   "hits": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ]
+  }
+ ],
+ "cardItems": [
+  {
+   "name": "黑桃 A",
+   "l": 564,
+   "r": 620,
+   "t": 369,
+   "b": 447,
+   "hits": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ]
+  },
+  {
+   "name": "方块 K",
+   "l": 628,
+   "r": 684,
+   "t": 369,
+   "b": 447,
+   "hits": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ]
+  },
+  {
+   "name": "红桃 Q",
+   "l": 692,
+   "r": 748,
+   "t": 369,
+   "b": 447,
+   "hits": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ]
+  },
+  {
+   "name": "梅花 J",
+   "l": 756,
+   "r": 812,
+   "t": 369,
+   "b": 447,
+   "hits": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ]
+  },
+  {
+   "name": "黑桃 10",
+   "l": 820,
+   "r": 876,
+   "t": 369,
+   "b": 447,
+   "hits": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ]
+  }
+ ],
+ "inter": [],
+ "seatSeat": []
+}

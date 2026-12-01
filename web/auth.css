@@ -1,0 +1,7 @@
+.auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 20% 20%, #23304d 0, transparent 40%), radial-gradient(circle at 80% 80%, #3a2a10 0, transparent 40%), var(--bg); }
+.auth { width: 400px; max-width: 92vw; }
+.auth .logo { font-size: 32px; text-align: center; display: block; margin-bottom: 4px; }
+.auth .sub { text-align: center; color: var(--muted); margin-bottom: 22px; }
+.auth .games { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
+.auth .foot { text-align: center; margin-top: 14px; color: var(--muted); }

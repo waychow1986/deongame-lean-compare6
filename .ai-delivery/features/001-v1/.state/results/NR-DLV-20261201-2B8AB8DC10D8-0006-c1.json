@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "stepId": "prototype",
+  "result": "continue",
+  "reply": "第 3 轮改好了：德扑牌桌没动，只把盲棋棋盘放大了。\n\n**棋盘放大**\n- 棋盘按屏幕宽度和高度尽量放大，棋子、可走位置的提示点、“楚河 漢界”字样都跟着放大。\n- 为了腾出地方：棋盘四周的留边收窄了，右侧信息栏收窄了一点，页面整体加宽了。\n- 整块棋盘尽量在一屏内，不用滚动就能点到最下一行；任何屏幕上都不比上一版小。\n- 常见屏幕下的棋盘尺寸（宽×高，像素）：\n  - 1920×1080：806×890（上一版 560×616）\n  - 1440×900：758×837\n  - 1280×800：652×720\n  - 1024×768：624×689\n  - 手机 375 宽：356×393，只比上一版大一点，因为手机已经基本占满屏宽\n\n**检查情况**：在上述屏幕尺寸下用浏览器实际点了暗子并走子，都能走。全站主要状态在电脑和手机宽度下都没有横向滚动、没有元素遮挡、没有脚本报错。\n\n顺带修了原型右下角状态面板里同时高亮两项的小问题。\n\n本轮没有新增规则，没有需要你决定的事项。棋盘大小合适的话，就可以批准这版原型；还想再大或者有别的意见，请继续指出。",
+  "summary": "DeonGame 第 3 轮原型：按意见放大盲棋棋盘（1280×800 屏幕从 560×616 增到 652×720，大屏最大 806×890，整块棋盘尽量在一屏内），德扑牌桌保持不变；没有待定规则。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/001-v1/prototype/xiangqi.js",
+    ".ai-delivery/features/001-v1/prototype/xiangqi.html",
+    ".ai-delivery/features/001-v1/prototype/common.js",
+    ".ai-delivery/features/001-v1/prototype/index.html",
+    ".ai-delivery/features/001-v1/prototype/ROUNDS.md",
+    ".ai-delivery/features/001-v1/.state/results/NR-DLV-20261201-2B8AB8DC10D8-0006-c1.json"
+  ],
+  "prototype": {
+    "entry": "prototype/index.html",
+    "round": 3,
+    "commitSha": null,
+    "newRules": []
+  }
+}

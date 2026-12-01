@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "stepId": "spec",
+  "result": "done",
+  "summary": "按意图第 5 版与原型第 5 轮修订 spec.md：新增德扑电脑玩家补位（FR-060～FR-068）、每手盈亏只记一次（FR-048）、象棋房间页横幅不遮挡标题且棋盘在一屏内（FR-036），写明对现有行为的改变，补充验收标准重编为 AC18～AC24，观感检查点增至 LF-017，无待决产品问题。",
+  "asks": [],
+  "outputs": [".ai-delivery/features/001-v1/spec.md"]
+}

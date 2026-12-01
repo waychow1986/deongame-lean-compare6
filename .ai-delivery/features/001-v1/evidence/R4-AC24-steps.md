@@ -1,0 +1,24 @@
+# AC24 / AC12 / AC21 电脑玩家权限、加入与移除时机、满 9、让位、牌桌关闭
+
+- 房主 O=t_9jyzsw8 开牌桌 8576 并坐 1 号位；H=t_v5bc018 加入房间（尚未入座）；T=t_tmu20u8 为第三名真人
+- 非房主 H 入座后（尚无电脑）页面按钮：{"title":0,"fill":0,"plus":0,"x":0}
+- H 调用加入电脑接口：403 {"error":{"code":"NOT_OWNER","message":"只有房主可以加入或移除电脑玩家"}}
+- O 在 3 号位加入电脑：201 {"version":4,"seat":2,"botNo":1,"name":"电脑 1"}
+- H 调用移除电脑接口：403 {"error":{"code":"NOT_OWNER","message":"只有房主可以加入或移除电脑玩家"}}
+- 有电脑后非房主 H 页面按钮：{"title":0,"fill":0,"plus":0,"x":0}
+- 第 1 手开始，参与者：[[0,"t_9jyzsw8",true],[2,"电脑 1",true],[4,"t_v5bc018",true]]
+- 第 1 手进行中 O 点标题行“🤖 加入电脑玩家”：新电脑 电脑 2 坐 2 号位，waitingNextHand=true，inHand=false；底部提示："电脑 2 已入座，从下一手开始参与"
+- 第 1 手进行中 O 点电脑 1 座位上的“×”，确认框："移除电脑玩家\n牌局进行中。电脑 1 会把这一手打完，本手结束后离座。\n取消\n移除"
+- 确认移除后：座位 3 = null，hand=1
+- 第 1 手中电脑 1 的动作（被标记移除后仍在本手）：[]；本手结束时座位 3：null；结算 log 尾：["t_v5bc018 过牌","t_9jyzsw8 过牌","主池 25：t_v5bc018（两对）","电脑 1 离座"]
+- 第 2 手开始：座位 3=null；中途加入的 电脑 2 inHand=true；我的快照中 电脑 2 的底牌不可见（shown={}）
+- 连续加入电脑直到失败：共再加入 6 名，之后 409 {"error":{"code":"ROOM_FULL","message":"牌桌已坐满 9 人（真人与电脑玩家合计）"}}
+- 满员时 counts={"seated":9,"bots":7,"humanMembers":2}
+- 房主页面：标题行按钮 disabled=true，“＋ 电脑玩家”按钮数=0，标签文字含“9/9 人 · 含电脑 7”=true，含“已坐满 9 人”=true
+- T 在大厅看到的卡片：{"t":"德州扑克 牌桌 ⟳ 刷新 ＋ 开房间 全部 可加入 对局中/已满 已满的牌桌不能入座；牌局进行中可以入座，从下一手开始参与 AC24牌桌2r2 已满 房间号 8576 · 房主 t_9jyzsw8 9/9 人数已满 其中电脑玩家 7 名","buttons":5}
+- T 接口加入：409 {"error":{"code":"ROOM_FULL","message":"牌桌已坐满 9 人（真人与电脑玩家合计）"}}
+- T 直接打开牌桌地址：地址=https://cand-2b8ab8dc10d8.eastus2.cloudapp.azure.com/poker?room=8576，页面含“牌桌已满”=true，含“真人与电脑玩家合计”=true
+- 8 秒后 counts={"seated":9,"bots":7,"humanMembers":2}（电脑没有自动让位）
+- O 移除 电脑 8：200 {"version":41,"removed":"after_hand"}
+- 座位空出：counts={"seated":8,"bots":6,"humanMembers":2}
+- T 加入 200，入座 9 号位 200 {"version":63}

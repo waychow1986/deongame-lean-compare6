@@ -1,0 +1,20 @@
+{
+  "schemaVersion" : 2,
+  "cases" : [ {
+    "id" : "SMK-001",
+    "title" : "德扑电脑玩家补位（AC15/AC12/AC24 主路径）",
+    "command" : "npx playwright test -c e2e/playwright.config.ts e2e/poker-bots.spec.ts",
+    "source" : {
+      "deliveryId" : "DLV-20261201-2B8AB8DC10D8"
+    },
+    "lastSeconds" : null
+  }, {
+    "id" : "SMK-002",
+    "title" : "德扑每手只记一次（AC16，含结算确认丢失重试）",
+    "command" : "npx playwright test -c e2e/playwright.config.ts e2e/poker-settlement.spec.ts",
+    "source" : {
+      "deliveryId" : "DLV-20261201-2B8AB8DC10D8"
+    },
+    "lastSeconds" : null
+  } ]
+}

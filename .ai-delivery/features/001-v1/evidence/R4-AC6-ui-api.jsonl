@@ -1,0 +1,11 @@
+{"who":"t_jnmet9t","method":"POST","path":"/api/auth/register","body":{"username":"t_jnmet9t","password":"***","confirmPassword":"***"},"status":201,"resp":{"user":{"id":521,"username":"t_jnmet9t","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T11:45:21.579Z"}}}
+{"who":"t_f1unalz","method":"POST","path":"/api/auth/register","body":{"username":"t_f1unalz","password":"***","confirmPassword":"***"},"status":201,"resp":{"user":{"id":522,"username":"t_f1unalz","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T11:45:21.633Z"}}}
+{"who":"t_jnmet9t","method":"POST","path":"/api/rooms","body":{"game":"xiangqi","mode":"online","name":"AC6界面nmp"},"status":201,"resp":{"room":{"id":"2036","game":"xiangqi","mode":"online"}}}
+{"who":"t_f1unalz","method":"POST","path":"/api/rooms/2036/join","body":{},"status":200,"resp":{"room":{"id":"2036","game":"xiangqi","mode":"online"}}}
+{"who":"t_jnmet9t","method":"POST","path":"/api/rooms/2036/xiangqi/ready","body":{"ready":true},"status":200,"resp":{"version":2}}
+{"who":"t_f1unalz","method":"POST","path":"/api/rooms/2036/xiangqi/ready","body":{"ready":true},"status":200,"resp":{"version":3}}
+{"who":"test-hook","method":"POST","path":"/api/test/xiangqi/2036/position","body":{"pieces":[{"sq":"e0","side":"red","type":"king","hidden":false},{"sq":"d9","side":"black","type":"king","hidden":false},{"sq":"a9","side":"black","type":"chariot","hidden":true},{"sq":"g4","side":"red","type":"elephant","hidden":false},{"sq":"c7","side":"red","type":"advisor","hidden":false}],"turn":"red"},"status":200,"resp":{"version":4}}
+{"who":"t_jnmet9t","pageerror":"AbortError: signal is aborted without reason"}
+{"who":"t_f1unalz","pageerror":"AbortError: signal is aborted without reason"}
+{"who":"t_jnmet9t","pageerror":"AbortError: signal is aborted without reason"}
+{"who":"t_jnmet9t","method":"POST","path":"/api/rooms/2036/xiangqi/resign","body":{},"status":200,"resp":{"version":9}}

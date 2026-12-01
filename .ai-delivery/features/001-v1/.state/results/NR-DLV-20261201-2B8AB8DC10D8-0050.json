@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "stepId": "system-current",
+  "result": "done",
+  "summary": "分支上此前没有系统现状，按交付 001-v1 发布后的代码新建 .ai-delivery/system-current.md，覆盖技术栈与版本、模块、命令、配置与依赖、数据模型、接口、业务规则（含德扑电脑玩家、每手结算只记一次、象棋横幅三项修订）、页面、测试、约定与已观察到的限制，每条附出处。",
+  "asks": [],
+  "outputs": [".ai-delivery/system-current.md"]
+}

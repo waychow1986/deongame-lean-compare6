@@ -1,0 +1,314 @@
+{
+  "version": 6,
+  "serverNow": 1796102237495,
+  "me": {
+    "id": 136,
+    "username": "t_geka9m7l",
+    "xiangqiScore": 1000,
+    "pokerChips": 0,
+    "createdAt": "2026-12-01T05:16:59.044Z"
+  },
+  "room": {
+    "roomId": "5223",
+    "kind": "xiangqi",
+    "mode": "online",
+    "name": "AC14重连g5a",
+    "version": 6,
+    "serverNow": 1796102237495,
+    "phase": "playing",
+    "players": [
+      {
+        "userId": 135,
+        "username": "t_6k4wew93",
+        "xiangqiScore": 1000,
+        "isAi": false,
+        "isOwner": true,
+        "side": "red",
+        "ready": false,
+        "connected": true
+      },
+      {
+        "userId": 136,
+        "username": "t_geka9m7l",
+        "xiangqiScore": 1000,
+        "isAi": false,
+        "isOwner": false,
+        "side": "black",
+        "ready": false,
+        "connected": true
+      }
+    ],
+    "mySide": "black",
+    "game": {
+      "gameNo": 1,
+      "turn": "black",
+      "moveNo": 1,
+      "board": [
+        {
+          "sq": "a0",
+          "side": "red",
+          "hidden": true
+        },
+        {
+          "sq": "c0",
+          "side": "red",
+          "hidden": true
+        },
+        {
+          "sq": "d0",
+          "side": "red",
+          "hidden": true
+        },
+        {
+          "sq": "e0",
+          "side": "red",
+          "hidden": false,
+          "type": "king"
+        },
+        {
+          "sq": "f0",
+          "side": "red",
+          "hidden": true
+        },
+        {
+          "sq": "g0",
+          "side": "red",
+          "hidden": true
+        },
+        {
+          "sq": "h0",
+          "side": "red",
+          "hidden": true
+        },
+        {
+          "sq": "i0",
+          "side": "red",
+          "hidden": true
+        },
+        {
+          "sq": "b2",
+          "side": "red",
+          "hidden": true
+        },
+        {
+          "sq": "c2",
+          "side": "red",
+          "hidden": false,
+          "type": "elephant"
+        },
+        {
+          "sq": "h2",
+          "side": "red",
+          "hidden": true
+        },
+        {
+          "sq": "a3",
+          "side": "red",
+          "hidden": true
+        },
+        {
+          "sq": "c3",
+          "side": "red",
+          "hidden": true
+        },
+        {
+          "sq": "e3",
+          "side": "red",
+          "hidden": true
+        },
+        {
+          "sq": "g3",
+          "side": "red",
+          "hidden": true
+        },
+        {
+          "sq": "i3",
+          "side": "red",
+          "hidden": true
+        },
+        {
+          "sq": "a6",
+          "side": "black",
+          "hidden": true
+        },
+        {
+          "sq": "c6",
+          "side": "black",
+          "hidden": true
+        },
+        {
+          "sq": "e6",
+          "side": "black",
+          "hidden": true
+        },
+        {
+          "sq": "g6",
+          "side": "black",
+          "hidden": true
+        },
+        {
+          "sq": "i6",
+          "side": "black",
+          "hidden": true
+        },
+        {
+          "sq": "b7",
+          "side": "black",
+          "hidden": true
+        },
+        {
+          "sq": "h7",
+          "side": "black",
+          "hidden": true
+        },
+        {
+          "sq": "a9",
+          "side": "black",
+          "hidden": true
+        },
+        {
+          "sq": "b9",
+          "side": "black",
+          "hidden": true
+        },
+        {
+          "sq": "c9",
+          "side": "black",
+          "hidden": true
+        },
+        {
+          "sq": "d9",
+          "side": "black",
+          "hidden": true
+        },
+        {
+          "sq": "e9",
+          "side": "black",
+          "hidden": false,
+          "type": "king"
+        },
+        {
+          "sq": "f9",
+          "side": "black",
+          "hidden": true
+        },
+        {
+          "sq": "g9",
+          "side": "black",
+          "hidden": true
+        },
+        {
+          "sq": "h9",
+          "side": "black",
+          "hidden": true
+        },
+        {
+          "sq": "i9",
+          "side": "black",
+          "hidden": true
+        }
+      ],
+      "lastMove": {
+        "from": "b0",
+        "to": "c2"
+      },
+      "inCheck": null,
+      "captured": {
+        "red": [],
+        "black": []
+      },
+      "moves": [
+        {
+          "no": 1,
+          "side": "red",
+          "from": "b0",
+          "to": "c2",
+          "text": "红：马八进七（暗子·马位，翻开为【相】）",
+          "revealed": "elephant",
+          "captured": null
+        }
+      ],
+      "turnDeadline": 1796102280759,
+      "legalMoves": {
+        "a6": [
+          "a5"
+        ],
+        "c6": [
+          "c5"
+        ],
+        "e6": [
+          "e5"
+        ],
+        "g6": [
+          "g5"
+        ],
+        "i6": [
+          "i5"
+        ],
+        "b7": [
+          "c7",
+          "d7",
+          "e7",
+          "f7",
+          "g7",
+          "a7",
+          "b8",
+          "b6",
+          "b5",
+          "b4",
+          "b3"
+        ],
+        "h7": [
+          "i7",
+          "g7",
+          "f7",
+          "e7",
+          "d7",
+          "c7",
+          "h8",
+          "h6",
+          "h5",
+          "h4",
+          "h3",
+          "h0"
+        ],
+        "a9": [
+          "a8",
+          "a7"
+        ],
+        "b9": [
+          "c7",
+          "a7"
+        ],
+        "c9": [
+          "e7",
+          "a7"
+        ],
+        "d9": [
+          "e8"
+        ],
+        "e9": [
+          "e8"
+        ],
+        "f9": [
+          "e8"
+        ],
+        "g9": [
+          "i7",
+          "e7"
+        ],
+        "h9": [
+          "i7",
+          "g7"
+        ],
+        "i9": [
+          "i8",
+          "i7"
+        ]
+      },
+      "drawOffer": null,
+      "lastDrawDeclinedBy": null,
+      "result": null
+    }
+  }
+}

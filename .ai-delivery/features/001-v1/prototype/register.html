@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>注册 - DeonGame</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="auth.css"></head>
+<body>
+<div class="auth-wrap">
+  <div class="auth">
+    <span class="logo">Deon<span>Game</span></span>
+    <div class="sub">注册新账号</div>
+    <div class="card" id="formCard">
+      <h2 style="margin:0 0 16px;font-size:20px">注册</h2>
+      <div id="alert"></div>
+      <form onsubmit="return doReg()">
+        <div class="field"><label>用户名</label><input id="u" placeholder="3～16 位，中文、字母、数字或下划线" autocomplete="off">
+          <div class="hint">用户名就是在大厅和对局里显示的名字，注册后不可修改。</div><div class="msg" id="um"></div></div>
+        <div class="field"><label>密码</label><input id="p" type="password" placeholder="6～32 位"><div class="msg" id="pm"></div></div>
+        <div class="field"><label>确认密码</label><input id="p2" type="password" placeholder="再输入一次密码"><div class="msg" id="p2m"></div></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:11px" type="submit">注册</button>
+      </form>
+      <div class="foot">已有账号？<a href="login.html">登录</a></div>
+    </div>
+    <div class="card" id="okCard" style="display:none;text-align:center">
+      <div style="font-size:42px">🎉</div>
+      <h2 style="margin:6px 0">注册成功</h2>
+      <div class="muted" style="margin-bottom:16px">欢迎你，<b id="newName">deon_wang</b></div>
+      <div class="row" style="justify-content:center;gap:24px;margin-bottom:18px">
+        <div><div class="muted" style="font-size:12px">象棋初始积分</div><div style="font-size:24px;font-weight:700">1000</div></div>
+        <div><div class="muted" style="font-size:12px">德扑账户筹码</div><div style="font-size:24px;font-weight:700">0</div></div>
+      </div>
+      <div class="muted" style="font-size:12px;margin-bottom:14px">已自动登录，3 秒后进入大厅</div>
+      <a class="btn btn-primary" href="lobby.html">立即进入大厅</a>
+    </div>
+  </div>
+</div>
+<script src="common.js"></script>
+<script>
+var st = protoPanel([
+  {id:'default', label:'默认'},
+  {id:'taken', label:'用户名已被占用'},
+  {id:'invalid', label:'格式不符合'},
+  {id:'mismatch', label:'两次密码不一致'},
+  {id:'success', label:'注册成功'}
+], '原型提示：用户名填 deon_wang 演示“已被占用”。');
+function $(i){return document.getElementById(i);}
+function showOk(){ $('formCard').style.display='none'; $('okCard').style.display='block'; }
+if (st === 'taken') { $('u').value='deon_wang'; $('u').classList.add('err'); $('um').textContent='该用户名已被注册，换一个试试'; }
+if (st === 'invalid') { $('u').value='a'; $('u').classList.add('err'); $('um').textContent='用户名需为 3～16 位中文、字母、数字或下划线'; $('p').classList.add('err'); $('pm').textContent='密码至少 6 位'; }
+if (st === 'mismatch') { $('u').value='new_player'; $('p').value='123456'; $('p2').value='123465'; $('p2').classList.add('err'); $('p2m').textContent='两次输入的密码不一致'; }
+if (st === 'success') showOk();
+function doReg(){
+  ['um','pm','p2m'].forEach(function(i){$(i).textContent='';});
+  var u=$('u').value.trim(), p=$('p').value, p2=$('p2').value, ok=true;
+  if (!/^[一-龥A-Za-z0-9_]{3,16}$/.test(u)) { $('um').textContent='用户名需为 3～16 位中文、字母、数字或下划线'; ok=false; }
+  else if (u==='deon_wang') { $('um').textContent='该用户名已被注册，换一个试试'; ok=false; }
+  if (p.length<6 || p.length>32) { $('pm').textContent='密码需为 6～32 位'; ok=false; }
+  if (p!==p2) { $('p2m').textContent='两次输入的密码不一致'; ok=false; }
+  if (ok) { $('newName').textContent=u; showOk(); }
+  return false;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{"who":"t_52untpd","method":"POST","path":"/api/auth/register","body":{"username":"t_52untpd","password":"***","confirmPassword":"***"},"status":201,"resp":{"user":{"id":480,"username":"t_52untpd","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T11:22:53.730Z"}}}
+{"who":"t_xb6lmw2","method":"POST","path":"/api/auth/register","body":{"username":"t_xb6lmw2","password":"***","confirmPassword":"***"},"status":201,"resp":{"user":{"id":482,"username":"t_xb6lmw2","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T11:22:53.785Z"}}}
+{"who":"t_52untpd","method":"POST","path":"/api/rooms","body":{"game":"xiangqi","mode":"online","name":"横幅检查房间a6w"},"status":201,"resp":{"room":{"id":"9601","game":"xiangqi","mode":"online"}}}
+{"who":"t_xb6lmw2","method":"POST","path":"/api/rooms/9601/join","body":{},"status":200,"resp":{"room":{"id":"9601","game":"xiangqi","mode":"online"}}}
+{"who":"t_52untpd","pageerror":"AbortError: signal is aborted without reason"}
+{"who":"t_xb6lmw2","pageerror":"AbortError: signal is aborted without reason"}
+{"who":"t_52untpd","pageerror":"AbortError: signal is aborted without reason"}
+{"who":"t_xb6lmw2","pageerror":"AbortError: signal is aborted without reason"}
+{"who":"test-hook","method":"POST","path":"/api/test/rooms/9601/deadline","body":{"msFromNow":9500},"status":200,"resp":{"version":6}}
+{"who":"test-hook","method":"POST","path":"/api/test/rooms/9601/deadline","body":{"msFromNow":60000},"status":200,"resp":{"version":7}}
+{"who":"t_52untpd","method":"POST","path":"/api/rooms/9601/leave","body":{},"status":401,"resp":{"error":{"code":"SESSION_REPLACED","message":"账号已在别处登录，本页面已退出"}}}
+{"who":"t_xb6lmw2","method":"POST","path":"/api/rooms/9601/leave","body":{},"status":200,"resp":{"left":true,"settlement":{"rated":true,"applied":true,"pending":false,"entries":[{"userId":480,"username":"t_52untpd","before":1000,"after":1010,"delta":10},{"userId":482,"username":"t_xb6lmw2","before":1000,"after":990,"delta":-10}]}}}

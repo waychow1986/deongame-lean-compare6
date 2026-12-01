@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "stepId": "implement",
+  "result": "done",
+  "summary": "修复核验意见 LF-012：根因是象棋房间页只在已走过至少一步时、以 4 秒一次性提示显示“已重新连接，回到对局”，第一步之前掉线回来（核验的 4 条路径）不显示，且文字不随走子更新；改为打开页面时对局已在进行（已走一步或开局超过 3 秒）即显示，秒数随倒计时更新，走子后消失。新增 e2e/xiangqi-banner.spec.ts 2 个用例（1280×720、390×844，登录页重新登录与同一浏览器重新打开两条路径），修改前 2 个失败、修改后通过。实际运行：lint、build 通过；test:unit 66 个通过（约 16 秒）；test:integration 53 个通过（约 25 秒）；本机 localhost 上 xiangqi-banner 4 个通过，同次运行还带上既有 reconnect、xiangqi-ai、xiangqi-online 10 个也通过（约 56 秒）。未运行：其余既有端到端用例、冒烟集、镜像构建与测试环境验证。",
+  "asks": [],
+  "outputs": [
+    "web/xiangqi.js",
+    "e2e/xiangqi-banner.spec.ts",
+    ".ai-delivery/features/001-v1/reports/implementation.md"
+  ]
+}

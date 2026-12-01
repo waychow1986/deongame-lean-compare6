@@ -1,0 +1,31 @@
+{"who":"t_694veis","method":"POST","path":"/api/auth/register","body":{"username":"t_694veis","password":"***","confirmPassword":"***"},"status":201,"resp":{"user":{"id":488,"username":"t_694veis","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T11:27:25.599Z"}}}
+{"who":"t_q4w8cjn","method":"POST","path":"/api/auth/register","body":{"username":"t_q4w8cjn","password":"***","confirmPassword":"***"},"status":201,"resp":{"user":{"id":489,"username":"t_q4w8cjn","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T11:27:25.650Z"}}}
+{"who":"t_694veis","method":"GET","path":"/api/me","status":200,"resp":{"user":{"id":488,"username":"t_694veis","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T11:27:25.599Z"},"activeRoom":null,"serverNow":1796124445660}}
+{"who":"t_694veis","pageerror":"AbortError: signal is aborted without reason"}
+{"who":"t_694veis","pageerror":"AbortError: signal is aborted without reason"}
+{"who":"t_q4w8cjn","method":"GET","path":"/api/rooms?game=poker&filter=all&q=2996","status":200,"resp":{"rooms":[{"id":"2996","game":"poker","name":"t_694veis 的牌桌","owner":{"username":"t_694veis","xiangqiScore":null},"players":2,"bots":1,"capacity":9,"status":"open","joinable":true,"createdAt":1796124447859}],"page":1,"pageSize":12,"total":1}}
+{"who":"t_694veis","method":"GET","path":"/api/me","status":200,"resp":{"user":{"id":488,"username":"t_694veis","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T11:27:25.599Z"},"activeRoom":{"roomId":"2996","game":"poker","mode":null,"name":"t_694veis 的牌桌","inGame":true,"myTurnDeadline":1796124492292},"serverNow":1796124465606}}
+{"who":"t_694veis","method":"POST","path":"/api/rooms/2996/poker/action","body":{"action":"call","actionSeq":0},"status":200,"resp":{"version":4}}
+{"who":"t_694veis","method":"POST","path":"/api/rooms/2996/poker/action","body":{"action":"check","actionSeq":3},"status":200,"resp":{"version":7}}
+{"who":"t_694veis","method":"POST","path":"/api/rooms/2996/poker/action","body":{"action":"call","actionSeq":5},"status":200,"resp":{"version":9}}
+{"who":"t_694veis","method":"POST","path":"/api/rooms/2996/poker/action","body":{"action":"call","actionSeq":7},"status":200,"resp":{"version":11}}
+{"who":"t_694veis","method":"GET","path":"/api/me","status":200,"resp":{"user":{"id":488,"username":"t_694veis","xiangqiScore":1000,"pokerChips":75,"createdAt":"2026-12-01T11:27:25.599Z"},"activeRoom":{"roomId":"2996","game":"poker","mode":null,"name":"t_694veis 的牌桌","inGame":false,"myTurnDeadline":null},"serverNow":1796124473914}}
+{"who":"t_694veis","method":"POST","path":"/api/rooms/2996/poker/action","body":{"action":"check","actionSeq":1},"status":200,"resp":{"version":15}}
+{"who":"t_694veis","method":"POST","path":"/api/rooms/2996/poker/action","body":{"action":"check","actionSeq":2},"status":200,"resp":{"version":16}}
+{"who":"t_694veis","method":"POST","path":"/api/rooms/2996/poker/action","body":{"action":"check","actionSeq":4},"status":200,"resp":{"version":18}}
+{"who":"t_694veis","method":"POST","path":"/api/rooms/2996/poker/action","body":{"action":"call","actionSeq":6},"status":200,"resp":{"version":20}}
+{"who":"t_694veis","method":"POST","path":"/api/rooms/2996/poker/action","body":{"action":"check","actionSeq":7},"status":200,"resp":{"version":21}}
+{"who":"t_694veis","method":"POST","path":"/api/rooms/2996/poker/action","body":{"action":"call","actionSeq":9},"status":200,"resp":{"version":23}}
+{"who":"t_694veis","method":"GET","path":"/api/me","status":200,"resp":{"user":{"id":488,"username":"t_694veis","xiangqiScore":1000,"pokerChips":15,"createdAt":"2026-12-01T11:27:25.599Z"},"activeRoom":{"roomId":"2996","game":"poker","mode":null,"name":"t_694veis 的牌桌","inGame":false,"myTurnDeadline":null},"serverNow":1796124486588}}
+{"who":"t_694veis","method":"POST","path":"/api/rooms/2996/poker/action","body":{"action":"call","actionSeq":0},"status":200,"resp":{"version":26}}
+{"who":"t_694veis","method":"POST","path":"/api/rooms/2996/poker/action","body":{"action":"call","actionSeq":2},"status":200,"resp":{"version":28}}
+{"who":"t_694veis","method":"POST","path":"/api/rooms/2996/poker/action","body":{"action":"check","actionSeq":4},"status":200,"resp":{"version":30}}
+{"who":"t_694veis","method":"POST","path":"/api/rooms/2996/poker/action","body":{"action":"check","actionSeq":6},"status":200,"resp":{"version":32}}
+{"who":"t_694veis","method":"POST","path":"/api/rooms/2996/poker/action","body":{"action":"check","actionSeq":8},"status":200,"resp":{"version":34}}
+{"who":"t_694veis","method":"GET","path":"/api/me","status":200,"resp":{"user":{"id":488,"username":"t_694veis","xiangqiScore":1000,"pokerChips":-5,"createdAt":"2026-12-01T11:27:25.599Z"},"activeRoom":{"roomId":"2996","game":"poker","mode":null,"name":"t_694veis 的牌桌","inGame":false,"myTurnDeadline":null},"serverNow":1796124499952}}
+{"who":"t_694veis","method":"POST","path":"/api/rooms/2996/poker/action","body":{"action":"check","actionSeq":1},"status":200,"resp":{"version":38}}
+{"who":"t_694veis","method":"POST","path":"/api/rooms/2996/poker/action","body":{"action":"check","actionSeq":2},"status":200,"resp":{"version":39}}
+{"who":"t_694veis","method":"POST","path":"/api/rooms/2996/poker/action","body":{"action":"check","actionSeq":4},"status":200,"resp":{"version":41}}
+{"who":"t_694veis","method":"POST","path":"/api/rooms/2996/poker/action","body":{"action":"check","actionSeq":6},"status":200,"resp":{"version":43}}
+{"who":"t_694veis","method":"GET","path":"/api/me","status":200,"resp":{"user":{"id":488,"username":"t_694veis","xiangqiScore":1000,"pokerChips":-15,"createdAt":"2026-12-01T11:27:25.599Z"},"activeRoom":{"roomId":"2996","game":"poker","mode":null,"name":"t_694veis 的牌桌","inGame":false,"myTurnDeadline":null},"serverNow":1796124514433}}
+{"who":"t_694veis","method":"GET","path":"/api/me","status":200,"resp":{"user":{"id":488,"username":"t_694veis","xiangqiScore":1000,"pokerChips":-15,"createdAt":"2026-12-01T11:27:25.599Z"},"activeRoom":{"roomId":"2996","game":"poker","mode":null,"name":"t_694veis 的牌桌","inGame":false,"myTurnDeadline":null},"serverNow":1796124514737}}
