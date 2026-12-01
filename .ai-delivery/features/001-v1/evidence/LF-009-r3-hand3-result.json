@@ -1,0 +1,326 @@
+{
+ "board": [
+  "As",
+  "Kd",
+  "Qh",
+  "Jc",
+  "Ts"
+ ],
+ "shown": {
+  "0": [
+   "3h",
+   "5s"
+  ],
+  "1": [
+   "3s",
+   "6c"
+  ],
+  "2": [
+   "4c",
+   "6d"
+  ],
+  "3": [
+   "2c",
+   "4d"
+  ],
+  "4": [
+   "2d",
+   "4h"
+  ],
+  "5": [
+   "2h",
+   "4s"
+  ],
+  "6": [
+   "2s",
+   "5c"
+  ],
+  "7": [
+   "3c",
+   "5d"
+  ],
+  "8": [
+   "3d",
+   "5h"
+  ]
+ },
+ "result": {
+  "pots": [
+   {
+    "amount": 45,
+    "winners": [
+     {
+      "seat": 3,
+      "username": "t_i8gl2ggd4m98cd",
+      "amount": 5,
+      "handName": "顺子"
+     },
+     {
+      "seat": 4,
+      "username": "t_6z2mel9pdmpdpl",
+      "amount": 5,
+      "handName": "顺子"
+     },
+     {
+      "seat": 5,
+      "username": "t_0kmz0jp8wtr3hb",
+      "amount": 5,
+      "handName": "顺子"
+     },
+     {
+      "seat": 6,
+      "username": "t_xkkofp85zul609",
+      "amount": 5,
+      "handName": "顺子"
+     },
+     {
+      "seat": 7,
+      "username": "t_5t1hs6h4bnjzu0",
+      "amount": 5,
+      "handName": "顺子"
+     },
+     {
+      "seat": 8,
+      "username": "t_f3atmtrdzd25lu",
+      "amount": 5,
+      "handName": "顺子"
+     },
+     {
+      "seat": 0,
+      "username": "t_gvc1kb33hzsm4t",
+      "amount": 5,
+      "handName": "顺子"
+     },
+     {
+      "seat": 1,
+      "username": "t_30kh2lwokmnue6",
+      "amount": 5,
+      "handName": "顺子"
+     },
+     {
+      "seat": 2,
+      "username": "t_zu519jonrkxaog",
+      "amount": 5,
+      "handName": "顺子"
+     }
+    ]
+   },
+   {
+    "amount": 40,
+    "winners": [
+     {
+      "seat": 3,
+      "username": "t_i8gl2ggd4m98cd",
+      "amount": 5,
+      "handName": "顺子"
+     },
+     {
+      "seat": 4,
+      "username": "t_6z2mel9pdmpdpl",
+      "amount": 5,
+      "handName": "顺子"
+     },
+     {
+      "seat": 5,
+      "username": "t_0kmz0jp8wtr3hb",
+      "amount": 5,
+      "handName": "顺子"
+     },
+     {
+      "seat": 6,
+      "username": "t_xkkofp85zul609",
+      "amount": 5,
+      "handName": "顺子"
+     },
+     {
+      "seat": 7,
+      "username": "t_5t1hs6h4bnjzu0",
+      "amount": 5,
+      "handName": "顺子"
+     },
+     {
+      "seat": 8,
+      "username": "t_f3atmtrdzd25lu",
+      "amount": 5,
+      "handName": "顺子"
+     },
+     {
+      "seat": 0,
+      "username": "t_gvc1kb33hzsm4t",
+      "amount": 5,
+      "handName": "顺子"
+     },
+     {
+      "seat": 2,
+      "username": "t_zu519jonrkxaog",
+      "amount": 5,
+      "handName": "顺子"
+     }
+    ]
+   },
+   {
+    "amount": 6860,
+    "winners": [
+     {
+      "seat": 3,
+      "username": "t_i8gl2ggd4m98cd",
+      "amount": 980,
+      "handName": "顺子"
+     },
+     {
+      "seat": 4,
+      "username": "t_6z2mel9pdmpdpl",
+      "amount": 980,
+      "handName": "顺子"
+     },
+     {
+      "seat": 5,
+      "username": "t_0kmz0jp8wtr3hb",
+      "amount": 980,
+      "handName": "顺子"
+     },
+     {
+      "seat": 6,
+      "username": "t_xkkofp85zul609",
+      "amount": 980,
+      "handName": "顺子"
+     },
+     {
+      "seat": 7,
+      "username": "t_5t1hs6h4bnjzu0",
+      "amount": 980,
+      "handName": "顺子"
+     },
+     {
+      "seat": 8,
+      "username": "t_f3atmtrdzd25lu",
+      "amount": 980,
+      "handName": "顺子"
+     },
+     {
+      "seat": 0,
+      "username": "t_gvc1kb33hzsm4t",
+      "amount": 980,
+      "handName": "顺子"
+     }
+    ]
+   },
+   {
+    "amount": 60,
+    "winners": [
+     {
+      "seat": 4,
+      "username": "t_6z2mel9pdmpdpl",
+      "amount": 10,
+      "handName": "顺子"
+     },
+     {
+      "seat": 5,
+      "username": "t_0kmz0jp8wtr3hb",
+      "amount": 10,
+      "handName": "顺子"
+     },
+     {
+      "seat": 6,
+      "username": "t_xkkofp85zul609",
+      "amount": 10,
+      "handName": "顺子"
+     },
+     {
+      "seat": 7,
+      "username": "t_5t1hs6h4bnjzu0",
+      "amount": 10,
+      "handName": "顺子"
+     },
+     {
+      "seat": 8,
+      "username": "t_f3atmtrdzd25lu",
+      "amount": 10,
+      "handName": "顺子"
+     },
+     {
+      "seat": 0,
+      "username": "t_gvc1kb33hzsm4t",
+      "amount": 10,
+      "handName": "顺子"
+     }
+    ]
+   }
+  ],
+  "deltas": [
+   {
+    "userId": 365,
+    "username": "t_gvc1kb33hzsm4t",
+    "before": 1995,
+    "after": 1995,
+    "delta": 0,
+    "applied": true
+   },
+   {
+    "userId": 366,
+    "username": "t_30kh2lwokmnue6",
+    "before": -995,
+    "after": -995,
+    "delta": 0,
+    "applied": true
+   },
+   {
+    "userId": 367,
+    "username": "t_zu519jonrkxaog",
+    "before": -990,
+    "after": -990,
+    "delta": 0,
+    "applied": true
+   },
+   {
+    "userId": 368,
+    "username": "t_i8gl2ggd4m98cd",
+    "before": -10,
+    "after": -10,
+    "delta": 0,
+    "applied": true
+   },
+   {
+    "userId": 369,
+    "username": "t_6z2mel9pdmpdpl",
+    "before": 0,
+    "after": 0,
+    "delta": 0,
+    "applied": true
+   },
+   {
+    "userId": 370,
+    "username": "t_0kmz0jp8wtr3hb",
+    "before": 0,
+    "after": 0,
+    "delta": 0,
+    "applied": true
+   },
+   {
+    "userId": 371,
+    "username": "t_xkkofp85zul609",
+    "before": 0,
+    "after": 0,
+    "delta": 0,
+    "applied": true
+   },
+   {
+    "userId": 372,
+    "username": "t_5t1hs6h4bnjzu0",
+    "before": 0,
+    "after": 0,
+    "delta": 0,
+    "applied": true
+   },
+   {
+    "userId": 373,
+    "username": "t_f3atmtrdzd25lu",
+    "before": 0,
+    "after": 0,
+    "delta": 0,
+    "applied": true
+   }
+  ],
+  "settlementPending": false
+ }
+}

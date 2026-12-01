@@ -1,7 +1,8 @@
-# DeonGame V1 独立测试报告（第 9 步 · 第 2 轮复验）
+# DeonGame V1 独立测试报告（第 9 步 · 第 3 轮复验）
 
 - 测试环境：`AIDH_SERVICE_DEONGAME_URL`（https://cand-2b8ab8dc10d8.eastus2.cloudapp.azure.com），第 1 轮候选提交 `ac90e7e2dd0b561ae4e881a995766a5f8968c44f`；第 2 轮复验候选提交 `78c8f5fe1250b6082d62312693dd4ed0a7688e02`（镜像 `deongame@sha256:c39dbef1…6324`）
 - 第 2 轮范围：按 `recheck` 只重验 AC17、LF-009，其余条目沿用第 1 轮结论（下文各条未改动）
+- 第 3 轮复验候选提交 `65cab0ea4cd8ddc92ab3ab6d714e7910061fc1ef`（镜像 `deongame@sha256:6b2252d3…c1ef`）；按 `recheck` 只重验 LF-009，其余条目沿用此前结论
 - 依据：意图第 3 版 AC1～AC14、规格 AC15～AC20 与 FR、观感检查点 LF-001～LF-011、原型第 3 轮、编码计划 §4（接口契约）、§6.1、§7（可测性约定）
 - 方法：用仓库外的临时 Playwright 脚本驱动 Chromium（桌面 1440×900、手机 390×844），多人场景用独立浏览器上下文；纯数据规则经公开接口验证；造数入口只用于计划 §7.2 写明的用途（指定局面、缩短截止时间、指定牌序、设定积分/筹码、删除测试账号）。每个条目用自建 `t_` 开头的测试账号。
 - 证据目录：`evidence/`（截图 `*.png`、接口记录 `*.jsonl`/`*.json`、步骤说明 `*-steps.md`）。接口记录中不含 Cookie 与造数口令。
@@ -218,14 +219,18 @@
 - 看到：上述状态都弹出结果框，内容与原型一致：赢“1000 → 1010（+10）”、输“1000 → 990（−10）”、0 分输“0 → 0（±0）积分最低为 0，已为 0 时输棋不再扣分。”、超时“你 60 秒内未走子，超时判负”、和棋“和棋双方积分不变。”、人机“和电脑对战不计积分，积分保持不变。”，底部“回到大厅”“再来一局”。手机宽度下完整显示。（对局中对手离开时留下的一方没有结果框，已在 AC17 判不达标。）
 - 证据：`evidence/AC7-04-red-checkmate-win.png`、`evidence/AC7-05-black-checkmate-lose.png`、`evidence/AC9-01-zero-score-lose.png`、`evidence/AC13-08-xq-red-timeout-lose.png`、`evidence/AC17-06-draw-agreed-A.png`、`evidence/AC8-06-ai-mates-player.png`、`evidence/LF-app-xiangqi-result-black-mobile.png`、`evidence/LF-proto-xiangqi-state5-desktop.png`
 
-### LF-009 德扑牌桌布局 — 不达标（not-met，产品缺陷）（第 2 轮复验）
+### LF-009 德扑牌桌布局 — 达标（met）（第 3 轮复验）
 
 - 预期：绿色台面、木色边框椭圆牌桌，在标题行下方；9 个座位均匀分布、自己在正下方；手牌在座位框内名字上方；下注筹码在座位与公共牌之间；“D”标记；公共牌和底池在中央；**满 9 人、摊牌、全下时在电脑和手机宽度下都不互相遮挡**；“我的筹码”“本手记录”在牌桌下方（规格 LF-009）。
-- 第 1 轮不符：手机 390 宽 9 人摊牌时分池标签伸出台面、被右侧座位压住。
-- 第 2 轮做法：9 人满桌，三桌分别用 16 位（规格允许的最长）和 10 位（编码计划 §7.2 普通测试账号）用户名。第 1 手除大盲外全部弃牌；第 2 手用第 1 轮的同一牌序，座位0/1/2 全下，形成“主池 2,995 / 边池 10”，与第 1 轮的不符状态相同；第 3 手 9 人全下，公共牌 A♠ K♦ Q♥ J♣ 10♠，所有人用公共牌组成顺子平分，形成 4 个池、每池 6～9 名赢家。在手机 390 宽（座位0、4、7 三个视角）和桌面 1440 宽（座位0、4 视角）摊牌时截图，并量出分池标签、台面与 9 个座位框的位置。
-- 第 2 轮看到（符合部分，手机宽度已修好）：手机 390 宽下，两种摊牌的分池标签都单行显示在台面中央（标签 121～269 px，台面 79～311 px），超长的以省略号结尾、完整内容在提示文字里，牌型在赢家座位框里（实现报告已申报）；与 9 个座位框都不相交，公共牌完整可见，`scrollWidth=390`。桌面 1440 宽下第 2 手（两池、各 1 名赢家）标签各一行，在台面内、不与座位相交。
-- 不符现象（桌面 1440 宽，第 3 手 9 人平分摊牌）：分池标签在桌面宽度下折成 3～6 行，四个标签纵向排满 270～690 px（台面 259～616 px），把中央内容往上推：公共牌 A♠ 和 10♠ 被上方两个座位框（座位 1、9 位置）压住，看不到；最后一个标签“边池 60 → …”超出台面，被正下方自己的座位框压住，赢家名单读不全。换成 10 位普通用户名后仍然如此（标签 324～636 px，A♠、10♠ 被上方座位压住，“边池 60”被自己的座位框压住）。座位0、座位4 两个视角都一样。这是摊牌时公共牌与分池信息被座位遮挡，内容被挡到无法读取，不属于轻微溢出。
-- 证据：`evidence/LF-009-r2-steps.md`、`evidence/LF-009-r2b-steps.md`、`evidence/LF-009-r2c-steps.md`、`evidence/LF-009-r2-hand2-seat0-mobile.png`、`evidence/LF-009-r2-hand3-seat4-mobile.png`、`evidence/LF-009-r2b-hand2-seat7-mobile.png`、`evidence/LF-009-r2b-hand3-seat7-mobile.png`、`evidence/LF-009-r2c-hand3-seat7-mobile.png`、`evidence/LF-009-r2b-hand2-seat0-desktop.png`、`evidence/LF-009-r2b-hand3-seat0-desktop.png`、`evidence/LF-009-r2b-hand3-seat4-desktop.png`、`evidence/LF-009-r2b-desktop-overlap-zoom.png`、`evidence/LF-009-r2c-hand3-seat0-desktop.png`、`evidence/LF-009-r2c-desktop-overlap-zoom.png`、`evidence/LF-009-r2c-hand3-result.json`
+- 此前不符：第 1 轮手机 390 宽 9 人摊牌时分池标签伸出台面、被右侧座位压住（第 2 轮已修好）；第 2 轮桌面 1440 宽 9 人全下平分、4 个分池摊牌时，标签折成 3～6 行，A♠、10♠ 被上方座位框挡住，“边池 60 → …”被自己的座位框压住（`evidence/LF-009-r2b-desktop-overlap-zoom.png`、`evidence/LF-009-r2c-desktop-overlap-zoom.png`）。
+- 第 3 轮做法：按第 2 轮同一造数重现两次——16 位用户名（规格允许的最长，桌 7636）与 10 位普通用户名（桌 3168）。9 人满桌；第 1 手除大盲外弃牌；第 2 手同一牌序，座位0/1/2 全下，形成“主池 2,995 / 边池 10”各 1 名赢家；第 3 手 9 人全下，公共牌 A♠ K♦ Q♥ J♣ 10♠，全员以公共牌顺子平分，形成 4 个池（45/40/6,860/60），每池 9/8/7/6 名赢家（接口结果与第 2 轮完全相同）。座位0、座位4 在 1440 宽、座位7 在 390 宽，摊牌前打开页面、摊牌后截图，并对 5 张公共牌与每个分池标签的四角和中心做“最上层元素”检查、与 9 个座位框做矩形相交检查。
+- 第 3 轮看到：
+  - 桌面 1440 宽第 3 手（两种用户名、座位0 与座位4 视角一致）：四个分池标签单行、两列两行排在公共牌下方（“主池 45 → 9 人平分”“边池 40 → 8 人平分”“边池 6,860 → 7 人平分”“边池 60 → 6 人平分”，标签 455～505 px），公共牌 369～447 px，全部在台面中央；5 张公共牌与 4 个标签的检查点全部为“ok”（无任何元素压在上面），与 9 个座位框都不相交，座位框彼此不相交，`scrollWidth=1440`。每个赢家座位框内显示“顺子 · 赢 …”，标签的提示文字列出该池全部赢家与牌型。
+  - 桌面 1440 宽第 2 手（10 位用户名）：“主池 2,995 → t_4m7d1q8q（一对）”“边池 10 → t_an8jvz2n（一对）”两行，在台面内，不与座位相交，公共牌完整可见。
+  - 手机 390 宽（座位7 视角）：第 2 手两个标签、第 3 手四个标签均单行在台面中央（121～269 px 内），公共牌完整可见，检查点全部“ok”，不与座位相交，`scrollWidth=390`。
+  - 牌桌其余布局与此前一致：自己在正下方、“D”标记、手牌在座位框内名字上方、“我的筹码”“本手记录”在牌桌下方。
+- 结论：满 9 人、全下、摊牌（含 4 个分池多人平分这一最拥挤情况）在电脑和手机宽度下都不互相遮挡，LF-009 达标。
+- 证据：`evidence/LF-009-r3-steps.md`、`evidence/LF-009-r3b-steps.md`、`evidence/LF-009-r3-hand3-seat0-desktop.png`、`evidence/LF-009-r3-hand3-seat4-desktop.png`、`evidence/LF-009-r3-hand3-seat7-mobile.png`、`evidence/LF-009-r3-hand3-seat7-mobile-with-dialog.png`、`evidence/LF-009-r3-hand3-seat0-desktop-measure.json`、`evidence/LF-009-r3-hand3-seat4-desktop-measure.json`、`evidence/LF-009-r3-hand3-seat7-mobile-measure.json`、`evidence/LF-009-r3-hand3-result.json`、`evidence/LF-009-r3b-hand2-seat0-desktop.png`、`evidence/LF-009-r3b-hand2-seat7-mobile.png`、`evidence/LF-009-r3b-hand3-seat0-desktop.png`、`evidence/LF-009-r3b-hand3-seat4-desktop.png`、`evidence/LF-009-r3b-hand3-seat7-mobile.png`、`evidence/LF-009-r3b-hand2-seat0-desktop-measure.json`、`evidence/LF-009-r3b-hand3-seat0-desktop-measure.json`、`evidence/LF-009-r3b-hand3-seat7-mobile-measure.json`、`evidence/LF-009-r3b-hand3-result.json`
 
 ### LF-010 德扑标题行与操作区 — 达标（met）
 
@@ -250,6 +255,7 @@
 - 象棋房间 2 人、尚未开局时，大厅状态即显示“对局中”，这与 FR-011 的写法一致。
 - 大厅空列表图标是麻将“中”字图样。
 - （第 2 轮）手机 390 宽下，16 位用户名在德扑座位框里被省略号截短（如“t_qj5qmp…”）；完整名字在“本手记录”中能看到。（`evidence/LF-009-r2-hand2-seat0-mobile.png`）
+- （第 3 轮）3 名及以上赢家平分一个池时，中央标签写“N 人平分”，不逐个列名；各赢家在自己座位框里显示“牌型 · 赢 金额”，完整名单在标签提示文字里。这是实现报告“实现中自定的事项”已列出的做法（第 3 次实现），LF-010“摊牌时牌桌中央显示主池、边池各分给谁”此轮不在复验范围，供验收时参考。（`evidence/LF-009-r3b-hand3-seat4-desktop.png`、`evidence/LF-009-r3-hand3-seat0-desktop-measure.json`）
 - （第 2 轮）求和后对方同意时，求和方结果框“和棋”出现时，顶部仍短暂显示提示“已向对手发出求和，等待对方答复…”。（`evidence/AC17-r2-12-A-draw-agreed.png`）
 
 ## 冒烟的挑选与确认
@@ -261,8 +267,8 @@
 
 | 结论 | 条目 |
 |---|---|
-| 达标 | AC1～AC20（AC17 第 2 轮复验达标）；LF-001～LF-008、LF-010、LF-011 |
-| 不达标（产品缺陷） | LF-009（第 2 轮：手机宽度已修好；桌面 1440 宽 9 人平分底池摊牌时，分池标签折行后把公共牌推到上方座位下面，A♠、10♠ 被座位挡住，最后一个分池标签被自己的座位框压住） |
+| 达标 | AC1～AC20（AC17 第 2 轮复验达标）；LF-001～LF-011（LF-009 第 3 轮复验达标） |
+| 不达标（产品缺陷） | 无 |
 | 无法验证 | 无 |
 
 依赖假设的条目：无。所有数值都来自意图、规格与人的回答。
@@ -271,5 +277,6 @@
 
 - 第 1 轮：AC1～AC20、LF-001～LF-011 全部判完。
 - 第 2 轮（recheck）：已验 AC17（达标）、LF-009（不达标）；其余沿用第 1 轮结论。
+- 第 3 轮（recheck）：已验 LF-009（达标）；其余沿用此前结论。
 - 剩余：无
 - 下一步：提交结果信封
