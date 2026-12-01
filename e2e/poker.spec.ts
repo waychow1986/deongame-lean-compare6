@@ -153,8 +153,8 @@ test.describe('需要造数入口的牌局', () => {
   });
 });
 
-// LF-009、LF-011：手机宽度 9 人满桌摊牌时，中央分池标签不伸出台面、不被座位压住
-test.describe('手机宽度满桌摊牌', () => {
+// LF-009、LF-011：9 人满桌摊牌时（手机与电脑宽度），公共牌与中央分池标签不伸出台面、不被座位压住
+test.describe('满桌摊牌（手机与电脑宽度）', () => {
   test.skip(!hasHooks, '未注入 AIDH_SECRET_TEST_HOOKS_KEY，需要指定牌序与庄家');
 
   test('390 宽 9 人摊牌平分底池：分池标签在台面内，与座位框互不重叠', async ({ browser }) => {
@@ -196,6 +196,70 @@ test.describe('手机宽度满桌摊牌', () => {
         }
       }
       expect(await page.locator('html').evaluate((e) => e.scrollWidth)).toBeLessThanOrEqual(390);
+    } finally {
+      await cleanup(...ps);
+    }
+  });
+  // LF-009 第 2 轮核验：桌面宽度 9 人平分、多个分池时，分池标签折行把公共牌推到上方座位下面
+  test('1440 宽 9 人全下平分、4 个分池：公共牌与分池标签在台面内，与座位框互不重叠', async ({ browser }) => {
+    test.setTimeout(120_000);
+    const ps: Player[] = [];
+    try {
+      ps.push(await newPlayer(browser, { viewport: { width: 1440, height: 900 } }));
+      for (let i = 1; i < 9; i++) ps.push(await newPlayer(browser));
+      const id = await createRoom(ps[0], { game: 'poker' });
+      const play = async (handNo: number, choose: (seat: number) => string) => {
+        await expect.poll(async () => (await state(ps[0].api, id)).hand?.handNo, { timeout: 20000 }).toBe(handNo);
+        for (let n = 0; n < 60; n++) {
+          const s = await state(ps[0].api, id);
+          if (s.hand.result) return s;
+          const seat = s.hand.toActSeat;
+          await actApi(ps[seat], id, choose(seat));
+        }
+        throw new Error('一手牌没有结束');
+      };
+      // 第 1 手：除大盲外全部弃牌，使各人筹码不同
+      await hook(ps[0].api, 'POST', `/api/test/poker/${id}/next-hand`, { buttonSeat: 8 });
+      for (let i = 0; i < 9; i++) {
+        if (i) await ps[i].api.post(`/api/rooms/${id}/join`, { data: {} });
+        await ps[i].api.post(`/api/rooms/${id}/poker/sit`, { data: { seat: i } });
+      }
+      await play(1, () => 'fold');
+      // 第 2 手：座位 0/1/2 全下，其余弃牌
+      await hook(ps[0].api, 'POST', `/api/test/poker/${id}/next-hand`, { buttonSeat: 1, deck: 'Kh 2c 4c 6c 4h 6h 4s Ah Qh Kd 3d 5d 7d 5h 7h 5s Ad Qd Tc 2s 8c Js Td 3h Th 9d'.split(' ') });
+      await play(2, (seat) => (seat <= 2 ? 'allin' : 'fold'));
+      // 第 3 手：9 人全下，公共牌 A K Q J 10，所有人平分
+      const hole = ['2c', '3c', '4c', '5c', '6c', '7c', '8c', '9c', '2d', '3d', '4d', '5d', '6d', '7d', '8d', '9d', '2h', '3h'];
+      await hook(ps[0].api, 'POST', `/api/test/poker/${id}/next-hand`, { buttonSeat: 2, deck: [...hole, '4h', 'As', 'Kd', 'Qh', '5h', 'Jc', '6h', 'Ts'] });
+      const end = await play(3, () => 'allin');
+      expect(end.hand.result.pots.length).toBeGreaterThanOrEqual(3);
+      const page = ps[0].page;
+      await page.goto(`/poker?room=${id}`);
+      const pot = page.getByRole('region', { name: '底池' });
+      await expect(pot).toContainText('主池');
+      const box = (els: any[]) => els.map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, text: e.getAttribute('aria-label') || e.textContent }; });
+      const labels = await pot.locator('span').evaluateAll(box);
+      const board = await page.locator('.board-cards .pc-card').evaluateAll(box);
+      const seats = await page.locator('.seat .box').evaluateAll(box);
+      const felt = await page.locator('#felt').evaluate((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; });
+      expect(seats).toHaveLength(9);
+      expect(board).toHaveLength(5);
+      for (const lb of [...labels, ...board]) {
+        expect(lb.l, `“${lb.text}”左缘伸出台面`).toBeGreaterThanOrEqual(felt.l);
+        expect(lb.r, `“${lb.text}”右缘伸出台面`).toBeLessThanOrEqual(felt.r);
+        expect(lb.t, `“${lb.text}”上缘伸出台面`).toBeGreaterThanOrEqual(felt.t);
+        expect(lb.b, `“${lb.text}”下缘伸出台面`).toBeLessThanOrEqual(felt.b);
+        for (const s of seats) {
+          const overlap = lb.l < s.r && s.l < lb.r && lb.t < s.b && s.t < lb.b;
+          expect(overlap, `“${lb.text}”与座位框重叠`).toBe(false);
+        }
+      }
+      // 分池标签不得互相重叠
+      for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) {
+        const a = labels[i], b = labels[j];
+        expect(a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b, `分池标签“${a.text}”与“${b.text}”重叠`).toBe(false);
+      }
+      expect(await page.locator('html').evaluate((e) => e.scrollWidth)).toBeLessThanOrEqual(1440);
     } finally {
       await cleanup(...ps);
     }

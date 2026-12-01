@@ -23,7 +23,7 @@
     var c = W < 760;
     var swc = Math.floor(Math.min(78, (0.342 * W - 6.74) / 1.342, (0.3215 * W - 6.57) / 1.3215)) - 2;
     var L = { compact: c, W: W, sw: c ? swc : 140, sh: c ? 110 : 144, cw: c ? 26 : 56, ch: c ? 37 : 78, cg: c ? 3 : 8,
-      scw: c ? 24 : 38, sch: c ? 34 : 54, fs: c ? (swc < 74 ? 10 : 11) : 13, cbw: c ? 148 : 340, cbh: c ? 132 : 165, chipW: 70, chipH: 22 };
+      scw: c ? 24 : 38, sch: c ? 34 : 54, fs: c ? (swc < 74 ? 10 : 11) : 13, cbw: c ? 148 : 340, cbh: c ? 164 : 165, chipW: 70, chipH: 22 };
     var rx = W / 2 - L.sw / 2 - 4, cx, cy, ry, seats, chips;
     function rect(x, y, w, hh) { return { l: x - w / 2, r: x + w / 2, t: y - hh / 2, b: y + hh / 2 }; }
     function hit(p, q, gap) { return p.l < q.r + gap && q.l < p.r + gap && p.t < q.b + gap && q.t < p.b + gap; }
@@ -157,13 +157,25 @@
     C.appendChild(bc);
     var pot = h('div', { class: 'pot', role: 'region', 'aria-label': '底池' });
     if (hd.result) {
-      hd.result.pots.forEach(function (p, i) {
-        var label = (hd.result.pots.length > 1 ? (i === 0 ? '主池 ' : '边池 ') : '底池 ') + fmt(p.amount) + ' → ';
-        var full = label + p.winners.map(function (w) { return w.username + (w.handName ? '（' + w.handName + '）' : ''); }).join('、');
-        // 手机宽度台面中央很窄：标签只写金额与赢家（同原型），牌型已显示在赢家座位框内；过长时省略，完整内容在提示里（LF-009）
-        var text = G.compact ? label + p.winners.map(function (w) { return w.username; }).join('、') : full;
-        pot.appendChild(h('span', { class: 'win', title: full }, text));
+      // 分池标签一律单行（过长省略，完整内容在提示里），最多 4 个；电脑宽度 3 个以上排成两列，保证摊牌时中央区域高度固定，不压到座位（LF-009）
+      var pots = hd.result.pots, MAXP = 4;
+      var full = pots.map(function (p, i) {
+        var label = (pots.length > 1 ? (i === 0 ? '主池 ' : '边池 ') : '底池 ') + fmt(p.amount) + ' → ';
+        return { label: label, text: label + p.winners.map(function (w) { return w.username + (w.handName ? '（' + w.handName + '）' : ''); }).join('、'), p: p };
       });
+      var shown = pots.length > MAXP ? full.slice(0, MAXP - 1) : full;
+      if (!G.compact && pots.length > 2) pot.classList.add('grid');
+      shown.forEach(function (x) {
+        var ws = x.p.winners, names;
+        // 3 人以上平分只写人数，赢家与牌型见各自座位框（“顺子 · 赢 1,000”）
+        if (ws.length > 2) names = ws.length + ' 人平分';
+        else names = ws.map(function (w) { return w.username + (!G.compact && w.handName ? '（' + w.handName + '）' : ''); }).join('、');
+        pot.appendChild(h('span', { class: 'win', title: x.text }, x.label + names));
+      });
+      if (shown.length < full.length) {
+        var rest = full.slice(shown.length);
+        pot.appendChild(h('span', { class: 'win', title: rest.map(function (x) { return x.text; }).join('\n') }, '另 ' + rest.length + ' 个边池 …'));
+      }
     } else {
       var total = 0;
       hd.pots.forEach(function (p) { total += p.amount; });
