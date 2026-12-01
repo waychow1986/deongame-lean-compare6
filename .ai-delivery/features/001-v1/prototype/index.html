@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>DeonGame 原型目录</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 24px 80px; }
+  h1 { margin: 0 0 6px; } h2 { margin: 32px 0 12px; font-size: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .grid .card h3 { margin: 0 0 6px; font-size: 16px; }
+  .grid .card p { margin: 0 0 10px; color: var(--muted); line-height: 1.6; font-size: 13px; }
+  .grid .card .links a { display: inline-block; margin: 0 10px 6px 0; font-size: 13px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .flow span.step { background: var(--panel2); border: 1px solid var(--line); padding: 6px 12px; border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td, th { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><span class="logo">Deon<span>Game</span></span> 界面原型</h1>
+  <div class="muted">第 1 轮 · 静态可点击原型，数据写死，不连后端。每页右下角的黄色面板可以切换该页的关键状态（为空、出错、数据很多、结算等）；黄色面板不是产品界面的一部分。</div>
+  <div class="alert alert-warn" style="margin-top:16px">画面中带 <span class="tbd"></span> 标记的是意图里没有写、原型先按推荐做法画出的规则，需要产品负责人决定。完整清单见 <a href="ROUNDS.md">ROUNDS.md</a>。</div>
+
+  <h2>主流程</h2>
+  <div class="flow">
+    <a class="btn btn-primary" href="login.html">▶ 从登录开始</a>
+    <span class="step">注册 / 登录</span>→<span class="step">游戏大厅</span>→<span class="step">开房间 / 加入房间</span>→<span class="step">盲棋对局 或 德扑牌桌</span>→<span class="step">结算回大厅</span>
+  </div>
+
+  <h2>页面与状态</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>登录</h3>
+      <p>账号密码登录；密码错误被拒绝；退出登录后回到此页；掉线后重新登录回到原对局。</p>
+      <div class="links"><a href="login.html">默认</a><a href="login.html?state=error">密码错误</a><a href="login.html?state=empty">未填写</a><a href="login.html?state=logout">已退出登录</a></div>
+    </div>
+    <div class="card">
+      <h3>注册</h3>
+      <p>新账号注册，初始象棋积分 1000、德扑账户筹码 0。</p>
+      <div class="links"><a href="register.html">默认</a><a href="register.html?state=taken">用户名已被占用</a><a href="register.html?state=mismatch">两次密码不一致</a><a href="register.html?state=success">注册成功</a></div>
+    </div>
+    <div class="card">
+      <h3>游戏大厅</h3>
+      <p>选择游戏、查看房间、开房间、加入房间；查看自己的积分与德扑筹码。</p>
+      <div class="links"><a href="lobby.html">象棋房间列表</a><a href="lobby.html?state=poker">德扑房间列表</a><a href="lobby.html?state=empty">没有房间</a><a href="lobby.html?state=many">房间很多</a><a href="lobby.html?state=error">加载失败</a><a href="lobby.html?state=create">开房间</a><a href="lobby.html?state=joinfail">加入失败</a><a href="lobby.html?state=reconnect">掉线重连</a><a href="lobby.html?state=profile">个人信息</a></div>
+    </div>
+    <div class="card">
+      <h3>中国象棋（盲棋）· 联机</h3>
+      <p>可实际点击走子：暗子按所在位置的棋子类型走，走完翻开；翻开后的士、象可过河、出九宫。</p>
+      <div class="links"><a href="xiangqi.html?state=waiting">等待对手</a><a href="xiangqi.html?state=ready">双方就位</a><a href="xiangqi.html?state=playing">开局</a><a href="xiangqi.html?state=crossing">士象过河示例</a><a href="xiangqi.html?state=timeout">即将超时</a><a href="xiangqi.html?state=oppdrop">对手掉线</a><a href="xiangqi.html?state=win">赢 +10</a><a href="xiangqi.html?state=lose">输 −10</a><a href="xiangqi.html?state=losezero">0 分时输</a><a href="xiangqi.html?state=timeoutlose">超时判负</a><a href="xiangqi.html?state=draw">和棋</a></div>
+    </div>
+    <div class="card">
+      <h3>中国象棋（盲棋）· 人机</h3>
+      <p>与电脑对战，电脑自动走子；不计积分。</p>
+      <div class="links"><a href="xiangqi.html?state=playing&mode=ai">开局</a><a href="xiangqi.html?state=aiend&mode=ai">分出胜负（积分不变）</a></div>
+    </div>
+    <div class="card">
+      <h3>德州扑克牌桌</h3>
+      <p>2～9 名真人；固定带入 1000；账户筹码可为负、负数仍可入座。可点击下注推进一手牌。</p>
+      <div class="links"><a href="poker.html?state=waiting">等人开局</a><a href="poker.html?state=buyin">入座带入</a><a href="poker.html?state=preflop">翻牌前·轮到我</a><a href="poker.html?state=river">河牌</a><a href="poker.html?state=showdown">摊牌结算</a><a href="poker.html?state=lost">结算后变负数</a><a href="poker.html?state=full">满 9 人</a><a href="poker.html?state=autofold">超时自动弃牌</a><a href="poker.html?state=drop">玩家掉线</a><a href="poker.html?state=leave">离桌</a></div>
+    </div>
+  </div>
+
+  <h2>意图期望结果 → 原型画面</h2>
+  <table>
+    <tr><th style="width:70px">编号</th><th>期望结果</th><th>在哪里看</th></tr>
+    <tr><td>AC1</td><td>注册、登录、错误密码被拒</td><td><a href="register.html">注册</a> · <a href="login.html?state=error">密码错误</a></td></tr>
+    <tr><td>AC2</td><td>选择游戏开房间，另一玩家看到并加入</td><td><a href="lobby.html?state=create">开房间</a> · <a href="xiangqi.html?state=waiting">等待对手</a> · <a href="xiangqi.html?state=ready">双方就位</a></td></tr>
+    <tr><td>AC3</td><td>将帅明摆，其余 30 子盖住、随机打乱</td><td><a href="xiangqi.html?state=playing">开局</a>（点“重新随机”可看到每局不同）</td></tr>
+    <tr><td>AC4</td><td>暗子按位置走法走，走完翻开</td><td><a href="xiangqi.html?state=playing">开局</a>，点任意暗子看可走点</td></tr>
+    <tr><td>AC5</td><td>翻开后按真实种类走</td><td><a href="xiangqi.html?state=crossing">士象过河示例</a></td></tr>
+    <tr><td>AC6</td><td>翻开后的象、士可过河、出九宫</td><td><a href="xiangqi.html?state=crossing">士象过河示例</a></td></tr>
+    <tr><td>AC7</td><td>联机轮流走子，将死/困毙显示胜负</td><td><a href="xiangqi.html?state=playing">开局</a> · <a href="xiangqi.html?state=win">赢</a> · <a href="xiangqi.html?state=lose">输</a></td></tr>
+    <tr><td>AC8</td><td>与电脑对战</td><td><a href="xiangqi.html?state=playing&mode=ai">人机开局</a></td></tr>
+    <tr><td>AC9</td><td>积分 1000 起，赢 +10 输 −10，最低 0，人机不计分</td><td><a href="xiangqi.html?state=win">赢</a> · <a href="xiangqi.html?state=losezero">0 分时输</a> · <a href="xiangqi.html?state=aiend&mode=ai">人机结算</a></td></tr>
+    <tr><td>AC10</td><td>德扑正常发牌、四轮下注、摊牌分池，看不到别人底牌</td><td><a href="poker.html?state=preflop">翻牌前</a> · <a href="poker.html?state=showdown">摊牌</a></td></tr>
+    <tr><td>AC11</td><td>账户筹码可为负，负数仍可入座</td><td><a href="poker.html?state=buyin">入座带入</a> · <a href="poker.html?state=lost">结算后变负数</a></td></tr>
+    <tr><td>AC12</td><td>最多 9 人，至少 2 人开局，无电脑玩家</td><td><a href="poker.html?state=full">满 9 人</a> · <a href="poker.html?state=waiting">等人开局</a></td></tr>
+    <tr><td>AC13</td><td>象棋 60 秒超时判负；德扑 30 秒超时自动弃牌</td><td><a href="xiangqi.html?state=timeoutlose">超时判负</a> · <a href="poker.html?state=autofold">自动弃牌</a></td></tr>
+    <tr><td>AC14</td><td>掉线在限时内重新登录回到对局</td><td><a href="xiangqi.html?state=oppdrop">对手掉线</a> · <a href="lobby.html?state=reconnect">重新登录回到对局</a></td></tr>
+  </table>
+</div>
+</body>
+</html>
