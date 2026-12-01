@@ -1,6 +1,6 @@
 // AC17、FR-036、LF-006、LF-012：象棋房间页的提示横幅不遮挡房间标题和房间号，整块棋盘在一屏内；短暂提示在屏幕底部。
 import { expect, test, type Page } from '@playwright/test';
-import { cleanup, hasHooks, hook, newPlayer, startXiangqi, state, type Player } from './support/api.js';
+import { PASSWORD, cleanup, hasHooks, hook, newPlayer, startXiangqi, state, type Player } from './support/api.js';
 
 /** 断言：横幅可见；标题与房间号不与横幅相交并且点得到；90 个落点都在可视区域内；页面没有滚动 */
 async function checkLayout(page: Page, what: string) {
@@ -112,6 +112,50 @@ for (const vp of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
       await checkLayout(red.page, '自己回到对局');
     } finally {
       await cleanup(a, b);
+    }
+  });
+}
+
+// LF-012、FR-036、FR-051：掉线的一方按真实路径回到对局（登录页重新登录被带回房间 / 同一浏览器重新打开房间地址），
+// 看到“已重新连接，回到对局”横幅；第一步之前掉线也一样；横幅持续显示到有人走子，不写过时的“轮到你走”。
+for (const vp of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
+  test(`${vp.width}×${vp.height}：自己掉线后回到对局，看到“已重新连接，回到对局”横幅，走子后不再写“轮到你走”`, async ({ browser }) => {
+    test.setTimeout(120_000);
+    let a: Player | undefined, b: Player | undefined, back: Player | undefined;
+    try {
+      a = await newPlayer(browser, { viewport: vp });
+      b = await newPlayer(browser, { viewport: vp });
+      const { id, red, black } = await startXiangqi(a, b);
+      await black.page.goto(`/xiangqi?room=${id}`);
+      await red.page.goto(`/xiangqi?room=${id}`);
+      await expect(red.page.locator('#roomNo')).toHaveText(`房间号 ${id}`);
+      // 路径 1：第一步之前，轮到走棋的红方关掉浏览器，对手看到掉线；红方在新浏览器登录页重新登录，被直接带回房间
+      await red.ctx.close();
+      await expect(black.page.locator('#banner')).toContainText('掉线了', { timeout: 20_000 });
+      const ctx = await browser.newContext({ viewport: vp });
+      back = { name: red.name, ctx, page: await ctx.newPage(), api: ctx.request };
+      if (red === a) a = undefined; else b = undefined;
+      await back.page.goto('/login');
+      await back.page.getByLabel('用户名').fill(back.name);
+      await back.page.getByLabel('密码').fill(PASSWORD);
+      await back.page.getByRole('button', { name: '登录' }).click();
+      await back.page.waitForURL(`**/xiangqi?room=${id}`);
+      await expect(back.page.locator('#banner')).toContainText(/已重新连接，回到对局。当前轮到你走，剩余 \d+ 秒。/);
+      await checkLayout(back.page, '自己回到对局（第一步之前、重新登录）');
+      // 5 秒后横幅仍在（没有人走子）
+      await back.page.waitForTimeout(5000);
+      await expect(back.page.locator('#banner')).toContainText('已重新连接，回到对局');
+      // 走子后横幅不再写“当前轮到你走”
+      await moveAny(back, id);
+      await expect(back.page.locator('#moves')).toContainText('1. 红：');
+      await expect(back.page.locator('#banner')).not.toContainText('当前轮到你走');
+      // 路径 2：同一浏览器重新打开房间地址（轮到黑方时黑方离开再回来）
+      await black.page.goto('about:blank');
+      await black.page.goto(`/xiangqi?room=${id}`);
+      await expect(black.page.locator('#banner')).toContainText(/已重新连接，回到对局。当前轮到你走，剩余 \d+ 秒。/);
+      await checkLayout(black.page, '自己回到对局（重新打开房间地址）');
+    } finally {
+      await cleanup(a, b, back);
     }
   });
 }

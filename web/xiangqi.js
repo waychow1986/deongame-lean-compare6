@@ -15,6 +15,7 @@
     leave: ['对手在对局中离开，按认输处理', '你在对局中离开，按认输处理'], perpetual_check: ['对手长将，判负', '你长将，判负'],
   };
   var DRAW_REASON = { draw_agreed: '双方同意和棋', repetition: '同一局面反复出现，判和', move_limit: '连续 60 回合没有吃子和翻开暗子，判和', bare_kings: '双方都只剩将帅，判和' };
+  var TURN_SECONDS = 60; // 联机与人机对局每步限时（FR-035）
 
   var CELL = 56, OX = 45, OY = 45;
   var S = null; // 最新快照
@@ -235,6 +236,8 @@
     computeSize(); drawGrid(); renderBoard();
   }
   var declinedKey = null, declinedDismissed = null;
+  /** 打开页面时对局已在进行（自己回到对局）：记下当时的局号与步数 */
+  var returned = null;
   function renderStatus() {
     var st = $('status'), g = game();
     st.classList.remove('chk');
@@ -249,37 +252,46 @@
     }
     st.textContent = text;
   }
+  /** 其他横幅取代“回到对局”横幅：之后不再回到它 */
+  function show(kind, nodes, key) { returned = null; banner(kind, nodes, key); }
   function renderBanner() {
     var g = game();
     if (!g || g.result) { banner(null); return; }
     var opp = S.players.filter(function (p) { return p.userId !== me.id && !p.isAi; })[0];
     if (g.drawOffer && g.drawOffer.from !== S.mySide) {
-      banner('info', [h('span', null, '🤝 对手 ' + (opp ? opp.username : '') + ' 请求和棋。同意后对局结束，双方积分不变。'),
+      show('info', [h('span', null, '🤝 对手 ' + (opp ? opp.username : '') + ' 请求和棋。同意后对局结束，双方积分不变。'),
         h('span', { class: 'acts' },
           h('button', { class: 'btn btn-sm btn-ok', type: 'button', onclick: function () { answerDraw(true); } }, '同意和棋'),
           h('button', { class: 'btn btn-sm', type: 'button', onclick: function () { answerDraw(false); } }, '拒绝'))], 'oppOffer:' + g.moveNo);
       return;
     }
-    if (g.drawOffer && g.drawOffer.from === S.mySide) { banner('info', '🤝 已向对手发出求和，等待对方回应…'); return; }
+    if (g.drawOffer && g.drawOffer.from === S.mySide) { show('info', '🤝 已向对手发出求和，等待对方回应…'); return; }
     if (opp && !opp.connected) {
       var oppTurn = g.turn === opp.side;
-      banner('warn', oppTurn
+      show('warn', oppTurn
         ? ['对手 ' + opp.username + ' 掉线了，正在等待重连：剩余 ', h('b', { 'data-countdown': 'opp' }, String(DG.secondsLeft(g.turnDeadline))), ' 秒，超时未回来判对手负。']
         : '对手 ' + opp.username + ' 掉线了。轮到对手走时开始计时 60 秒，超时未回来判对手负。', 'offline:' + opp.userId + ':' + oppTurn);
       return;
     }
     // 对手拒绝求和：横幅提示，点“知道了”或下一步走子后消失（FR-036）
     if (declinedKey && declinedKey === prevDeclined && declinedDismissed !== declinedKey) {
-      banner('warn', [h('span', null, '对手拒绝了求和，对局继续。'),
+      show('warn', [h('span', null, '对手拒绝了求和，对局继续。'),
         h('span', { class: 'acts' }, h('button', { class: 'btn btn-sm', type: 'button', onclick: function () { declinedDismissed = declinedKey; renderBanner(); } }, '知道了'))], 'declined:' + declinedKey);
       return;
     }
-    if (myTurn() && g.turnDeadline && DG.secondsLeft(g.turnDeadline) < 10) { banner('warn', '还剩不到 10 秒！60 秒内不走子将超时判负。'); return; }
+    if (myTurn() && g.turnDeadline && DG.secondsLeft(g.turnDeadline) < 10) { show('warn', '还剩不到 10 秒！60 秒内不走子将超时判负。'); return; }
+    // 自己回到对局：显示到下一步走子为止；轮到自己时剩余秒数随倒计时更新（FR-036、LF-012）
+    if (returned && returned.gameNo === g.gameNo && returned.moveNo === g.moveNo) {
+      if (myTurn() && g.turnDeadline) banner('ok', ['已重新连接，回到对局。当前轮到你走，剩余 ', h('b', { 'data-countdown': 'me' }, String(DG.secondsLeft(g.turnDeadline))), ' 秒。'], 'back:mine:' + g.moveNo);
+      else banner('ok', '已重新连接，回到对局。');
+      return;
+    }
+    returned = null;
     if ($('banner').dataset.keep) return;
     banner(null);
   }
   function flash(kind, text, ms) {
-    banner(kind, text);
+    show(kind, text);
     $('banner').dataset.keep = '1';
     setTimeout(function () { delete $('banner').dataset.keep; if (S) renderBanner(); }, ms || 3000);
   }
@@ -382,8 +394,9 @@
       $('ruleClock').textContent = S.mode === 'ai' ? '你每步限时 60 秒，超时判负；电脑不计时。' : '每步限时 60 秒，超时判负。';
       DG.renderTopbar(me, '中国象棋 · 盲棋');
       computeSize(); drawGrid();
-      if (g && !g.result && g.moveNo > 0 && S.mySide) {
-        flash('ok', myTurn() && g.turnDeadline ? '已重新连接，回到对局。当前轮到你走，剩余 ' + DG.secondsLeft(g.turnDeadline) + ' 秒。' : '已重新连接，回到对局。', 4000);
+      // 打开页面时对局已在进行，就是回到对局（含第一步之前掉线）；刚开局 3 秒内进入（例如开人机对局后进入房间页）不算
+      if (g && !g.result && S.mySide && (g.moveNo > 0 || (g.turnDeadline && DG.secondsLeft(g.turnDeadline) <= TURN_SECONDS - 3))) {
+        returned = { gameNo: g.gameNo, moveNo: g.moveNo };
       }
     }
     renderBoard(); renderSide(); renderStatus(); renderBanner(); renderResult();
@@ -400,7 +413,7 @@
     });
     var cd = document.querySelector('[data-countdown]');
     if (cd) cd.textContent = String(left);
-    if (myTurn() && left < 10 && !$('banner').dataset.keep && !document.querySelector('#banner .alert')) renderBanner();
+    if (myTurn() && left < 10 && !$('banner').dataset.keep) renderBanner();
   }
   setInterval(tick, 250);
 
