@@ -83,6 +83,16 @@
   #actions .row .btn { white-space: nowrap; padding: 8px 10px; }
   .player .badge { white-space: nowrap; flex: none; }
   .player .info .row { flex-wrap: wrap; row-gap: 2px; }
-  /* 提示横幅浮在页面上方，不挤占棋盘高度（LF-006） */
-  #banner { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); width: min(760px, 94vw); z-index: 40; padding: 0 !important; margin: 0 !important; }
-  #banner .alert { box-shadow: 0 8px 24px rgba(0,0,0,.45); margin: 0; }
+  /* 提示横幅在标题行下方的正常版面中（FR-036、LF-012，原型第 5 轮）；出现或消失后棋盘按剩余高度重新计算 */
+  .xq-banner:empty { display: none; }
+  .xq-banner { margin: -4px 0 10px; }
+  .xq-banner .alert { margin: 0; padding: 8px 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; line-height: 1.5; }
+  .xq-banner .alert .acts { margin-left: auto; display: flex; gap: 6px; }
+  /* 象棋页的短暂提示在屏幕底部（R10） */
+  .toast { top: auto; bottom: 22px; }
+  @media (max-width: 720px) {
+    .toast { top: auto; bottom: 16px; }
+    .roomhead { gap: 6px; margin-bottom: 8px; }
+    .xq-banner { margin: 0 0 8px; } .xq-banner .alert { font-size: 12px; padding: 6px 10px; }
+    .xq-banner .alert .acts { margin-left: 0; }
+  }

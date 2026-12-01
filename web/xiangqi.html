@@ -5,7 +5,6 @@
 <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/xiangqi.css"></head>
 <body>
 <header id="topbar" class="topbar"></header>
-<div id="banner" style="max-width:1360px;margin:10px auto 0;padding:0 24px"></div>
 <div class="layout">
   <main>
     <div class="roomhead">
@@ -13,6 +12,8 @@
       <span class="badge" id="roomNo"></span><span class="badge" id="modeBadge"></span>
       <span class="spacer"></span>
     </div>
+    <!-- 提示横幅：在房间标题行下方、棋盘上方，占用正常版面，不盖住标题和房间号（FR-036、LF-012） -->
+    <div id="banner" class="xq-banner" role="region" aria-label="提示"></div>
     <div id="status" role="status" aria-live="polite"></div>
     <div class="boardwrap" id="board" role="grid" aria-label="棋盘"><div class="banner-check" id="checkBanner" aria-hidden="true">将 军</div></div>
     <div class="muted" style="text-align:center;font-size:12px;margin-top:10px" id="hint">点击自己的棋子查看可走位置。<span class="legend"><i style="background:#b51d1d"></i>红漆</span>、<span class="legend"><i style="background:#222;border:1px solid #777"></i>黑漆</span>的是暗子（红方/黑方），按所在位置的棋子走法移动，走完翻开。</div>

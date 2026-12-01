@@ -77,3 +77,33 @@ export const KINGS = [
   { sq: 'e0', side: 'red', type: 'king', hidden: false },
   { sq: 'f9', side: 'black', type: 'king', hidden: false },
 ];
+
+/** 德扑：房主加入电脑玩家（seat 省略时取座位号最小的空位） */
+export async function addBot(p: Player, roomId: string, seat?: number) {
+  const r = await p.api.post(`/api/rooms/${roomId}/poker/bots`, { data: seat === undefined ? {} : { seat } });
+  if (r.status() !== 201) throw new Error('加入电脑玩家失败 ' + r.status() + ' ' + (await r.text()));
+  return r.json();
+}
+
+/** 德扑：房主移除电脑玩家 */
+export async function removeBot(p: Player, roomId: string, seat: number) {
+  const r = await p.api.post(`/api/rooms/${roomId}/poker/bots/remove`, { data: { seat } });
+  if (r.status() !== 200) throw new Error('移除电脑玩家失败 ' + r.status() + ' ' + (await r.text()));
+  return r.json();
+}
+
+/** 德扑：只在测试环境开放的“结算确认丢失”故障注入（计划 R11） */
+export async function settlementFault(api: APIRequestContext, roomId: string, ackLoss: number) {
+  return hook(api, 'POST', `/api/test/poker/${roomId}/settlement-fault`, { ackLoss });
+}
+
+/** 轮询直到 fn 返回真值 */
+export async function until<T>(fn: () => Promise<T | null | undefined | false>, ms = 15_000, step = 100): Promise<T> {
+  const end = Date.now() + ms;
+  for (;;) {
+    const v = await fn();
+    if (v) return v;
+    if (Date.now() > end) throw new Error('等待超时');
+    await new Promise((r) => setTimeout(r, step));
+  }
+}

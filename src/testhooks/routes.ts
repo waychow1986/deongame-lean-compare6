@@ -66,6 +66,16 @@ export function registerTestHooks(r: Router, ctx: AppContext): void {
     return { body: { ok: true } };
   });
 
+  add('POST', '/api/test/poker/{roomId}/settlement-fault', (req) => {
+    const x = room(req);
+    if (!(x instanceof PokerTable)) throw Errors.badRequest('不是德扑牌桌');
+    const n = req.body.ackLoss;
+    if (typeof n !== 'number' || !Number.isInteger(n) || n < 1 || n > 5) throw Errors.badRequest('ackLoss 须为 1～5 的整数');
+    x.setSettlementFault(n);
+    log.info('设定结算确认丢失注入', { event: 'test_settlement_fault', roomId: x.id, ackLoss: n });
+    return { body: { ok: true, ackLoss: n } };
+  });
+
   add('PUT', '/api/test/users/{username}/balances', async (req) => {
     const { xiangqiScore, pokerChips } = req.body;
     if (xiangqiScore !== undefined && (!Number.isInteger(xiangqiScore) || xiangqiScore < 0)) throw Errors.badRequest('xiangqiScore 不正确');

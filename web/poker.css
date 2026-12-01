@@ -65,3 +65,22 @@
   .actionbar input[type=range] { accent-color: var(--brand); }
   .actionbar .pc-card.sm { width: 30px; height: 42px; font-size: 13px; border-radius: 4px; }
   .actionbar .pc-card.sm small { font-size: 13px; }
+  /* 提示横幅在标题行下方（LF-013） */
+  .pk-banner:empty { display: none; } .pk-banner .alert { margin: 0 0 10px; }
+  /* 电脑玩家：蓝色边框 + 🤖 标记；房主可在座位左上角移除（LF-014，原型第 5 轮） */
+  .seat.bot .box { border-color: #2f5f9a; background: rgba(14,26,44,.95); }
+  .seat.bot.act .box { border-color: var(--brand); }
+  .seat .rmbot { position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #3a2030; color: #ffb3b3; border: 1px solid #82303b;
+    font-size: 12px; line-height: 15px; text-align: center; cursor: pointer; z-index: 3; padding: 0; }
+  .seat .rmbot:hover { background: #82303b; color: #fff; }
+  .seat.empty.addbot .box { border-color: #2f5f9a; color: #9cc8ff; }
+  .seat.empty .box .addbot-btn { border-color: #2f5f9a; color: #9cc8ff; background: rgba(47,95,154,.18); }
+  .seat.empty .box .addbot-btn { white-space: nowrap; }
+  .tablewrap.compact .seat.empty .box .addbot-btn { font-size: calc(var(--fs) - 1px); padding: 2px 3px; letter-spacing: -.2px; }
+  .seat.empty .box .stack-btns { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+  .seat .tag.leaving { color: var(--tbd, #f5b942); }
+  .seat .tag.think { color: #9cc8ff; }
+  @media (max-width: 720px) {
+    .seat .rmbot { width: 15px; height: 15px; font-size: 10px; line-height: 12px; left: 1px; top: 1px; }
+    .seat.empty .box button { padding: 2px 4px; }
+  }

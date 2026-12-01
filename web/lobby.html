@@ -39,7 +39,7 @@
   <div class="field"><label>游戏</label>
     <div class="opt" id="optGame" role="radiogroup" aria-label="游戏">
       <label data-v="xiangqi" class="on"><input type="radio" name="g" value="xiangqi" aria-label="中国象棋 · 盲棋" checked>♜ 中国象棋 · 盲棋<small>只有盲棋模式</small></label>
-      <label data-v="poker"><input type="radio" name="g" value="poker" aria-label="德州扑克">♠ 德州扑克<small>2～9 名真人</small></label>
+      <label data-v="poker"><input type="radio" name="g" value="poker" aria-label="德州扑克">♠ 德州扑克<small>2～9 人 · 可加电脑补位</small></label>
     </div></div>
   <div id="xqOpts">
     <div class="field"><label>对战方式</label>
@@ -50,7 +50,8 @@
     <div class="muted" style="font-size:12px" id="sideNote">红黑方开局时随机分配，红方先走</div>
   </div>
   <div id="pkOpts" style="display:none">
-    <div class="kv"><span class="muted">座位数</span><span>9（至少 2 人入座开始）</span></div>
+    <div class="kv"><span class="muted">座位数</span><span>9（真人与电脑合计，至少 2 人入座开始）</span></div>
+    <div class="kv"><span class="muted">电脑玩家</span><span>进桌后由房主加入或移除</span></div>
     <div class="kv"><span class="muted">盲注</span><span>小盲 5 / 大盲 10</span></div>
     <div class="kv"><span class="muted">每次入座带入</span><span>1,000（固定）</span></div>
     <div class="kv"><span class="muted">行动限时</span><span>30 秒，超时自动弃牌</span></div>

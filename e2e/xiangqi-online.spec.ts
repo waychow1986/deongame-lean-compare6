@@ -169,7 +169,7 @@ test('求和被拒后继续；同意为和棋积分不变；认输判负', async
     await black.page.goto(`/xiangqi?room=${id}`);
     await red.page.getByRole('button', { name: '求和' }).click();
     await black.page.getByRole('button', { name: '拒绝' }).click();
-    await expect(red.page.locator('#toast')).toContainText('对手拒绝了求和');
+    await expect(red.page.locator('#banner')).toContainText('对手拒绝了求和'); // FR-036：第 4 次实现起改为横幅（原为短暂提示）
     await black.page.getByRole('button', { name: '求和' }).click();
     await red.page.getByRole('button', { name: '同意' }).click();
     await expect(red.page.getByRole('dialog', { name: '和棋' })).toContainText('1000→1000（±0）');

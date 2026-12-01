@@ -67,6 +67,10 @@
 
   /* ---------- 绘制 ---------- */
   function mySeat() { return S && S.me.seat; }
+  function isOwner() { return !!(S && S.me.isOwner); }
+  function seatedN() { return S.counts ? S.counts.seated : S.seats.filter(function (x) { return x.player; }).length; }
+  function botsN() { return S.counts ? S.counts.bots : 0; }
+  function tableFull() { return seatedN() >= 9; }
   function hand() { return S && S.hand; }
   function winnerSeats() {
     var hd = hand(), out = {};
@@ -79,12 +83,17 @@
     var style = 'left:' + (pos[0] - G.sw / 2) + 'px;top:' + (pos[1] - G.sh / 2) + 'px;width:' + G.sw + 'px;height:' + G.sh + 'px';
     if (!p) {
       var canSit = member && mySeat() === null && buyinShown;
-      return h('div', { class: 'seat empty', style: style, role: 'region', 'aria-label': '座位 ' + (i + 1) },
-        h('div', { class: 'box' }, canSit ? h('button', { class: 'btn btn-sm', type: 'button', onclick: function () { sit(i); } }, '坐这里') : '空位'));
+      var canAdd = isOwner() && !tableFull();
+      var inner = [];
+      if (canSit) inner.push(h('button', { class: 'btn btn-sm', type: 'button', onclick: function () { sit(i); } }, '坐这里'));
+      if (canAdd) inner.push(h('button', { class: 'btn btn-sm addbot-btn', type: 'button', 'aria-label': '在座位 ' + (i + 1) + ' 加入电脑玩家', title: '房主：在这个座位加入电脑玩家', onclick: function () { addBot(i); } }, '＋ 电脑玩家'));
+      return h('div', { class: 'seat empty' + (canAdd && !canSit ? ' addbot' : ''), style: style, role: 'region', 'aria-label': '座位 ' + (i + 1) },
+        h('div', { class: 'box' }, inner.length ? h('div', { class: 'stack-btns' }, canSit ? null : h('span', null, '空位'), inner) : '空位'));
     }
+    var bot = p.kind === 'bot';
     var acting = hd && !hd.result && hd.toActSeat === i;
     var wins = winnerSeats();
-    var cls = 'seat' + (acting ? ' act' : '') + (p.folded ? ' fold' : '') + (wins[i] ? ' win' : '') + (!p.connected ? ' off' : '');
+    var cls = 'seat' + (bot ? ' bot' : '') + (acting ? ' act' : '') + (p.folded ? ' fold' : '') + (wins[i] ? ' win' : '') + (!p.connected ? ' off' : '');
     var isMe = p.userId === me.id;
     var cards = h('div', { class: 'cards' });
     if (hd && (p.inHand || (hd.result && hd.shown[i]) || (isMe && hd.myHole && !p.waitingNextHand))) {
@@ -99,20 +108,26 @@
     else if (hd && !hd.result && i === hd.bbSeat) tag = '大盲';
     if (p.allIn && !hd.result) tag = '全下';
     if (G.compact && p.bet && hd && !hd.result) tag = (tag ? tag + ' ' : '下注 ') + fmt(p.bet);
+    if (!tag && bot) tag = '电脑玩家';
     var tagEl = h('div', { class: 'tag' }, tag || ' ');
+    if (bot && p.removing) tagEl = h('div', { class: 'tag leaving' }, '本手结束后离座');
     if (!p.connected) tagEl = h('div', { class: 'tag', style: 'color:var(--bad)' }, '掉线中' + (acting ? '' : ''));
     if (hd && hd.result && hd.shown[i]) {
       var hn = (hd.handNames && hd.handNames[i]) || '';
       tagEl = h('div', { class: 'tag' }, h('b', { style: 'color:' + (wins[i] ? 'var(--ok)' : 'var(--text)') }, wins[i] ? hn + ' · 赢 ' + fmt(wins[i]) : hn));
     } else if (hd && hd.result && wins[i]) tagEl = h('div', { class: 'tag' }, h('b', { style: 'color:var(--ok)' }, '赢 ' + fmt(wins[i])));
+    var actingEl = null;
+    if (acting && bot) actingEl = h('div', { class: 'tag think' }, '思考中…'); // 电脑玩家不设 30 秒限时（S15）
+    else if (acting) actingEl = h('div', { class: 'tag' }, h('span', { 'data-sec': 'seat' }, String(DG.secondsLeft(hd.actionDeadline))), ' 秒', !p.connected ? h('span', { style: 'color:var(--bad)' }, ' · 掉线') : null);
     var box = h('div', { class: 'box' },
       hd && hd.buttonSeat === i ? h('span', { class: 'dbtn', title: '庄家', 'aria-label': '庄家' }, 'D') : null,
+      bot && isOwner() ? h('button', { class: 'rmbot', type: 'button', title: '移除电脑玩家', 'aria-label': '移除 ' + p.username, onclick: function (e) { e.stopPropagation(); askRemoveBot(i); } }, '×') : null,
       cards,
-      h('div', { class: 'nm', style: isMe ? 'color:var(--brand)' : null }, p.username + (isMe && !G.compact ? '（我）' : '')),
+      h('div', { class: 'nm', style: isMe ? 'color:var(--brand)' : null }, (bot ? '🤖 ' : '') + p.username + (isMe && !G.compact ? '（我）' : '')),
       h('div', { class: 'stk' }, fmt(p.stack)),
-      acting ? h('div', { class: 'tag' }, h('span', { 'data-sec': 'seat' }, String(DG.secondsLeft(hd.actionDeadline))), ' 秒', !p.connected ? h('span', { style: 'color:var(--bad)' }, ' · 掉线') : null) : tagEl,
-      acting ? h('div', { class: 'timer', 'aria-hidden': 'true' }, h('i', { 'data-bar': '1', style: 'width:' + Math.min(100, 100 * DG.secondsLeft(hd.actionDeadline) / S.config.actionSeconds) + '%' })) : null);
-    return h('div', { class: cls, style: style, role: 'region', 'aria-label': '座位 ' + (i + 1) }, box);
+      actingEl || tagEl,
+      acting && !bot ? h('div', { class: 'timer', 'aria-hidden': 'true' }, h('i', { 'data-bar': '1', style: 'width:' + Math.min(100, 100 * DG.secondsLeft(hd.actionDeadline) / S.config.actionSeconds) + '%' })) : null);
+    return h('div', { class: cls, style: style, role: 'region', 'aria-label': '座位 ' + (i + 1) + (bot ? ' · ' + p.username : '') }, box);
   }
 
   function draw() {
@@ -128,8 +143,8 @@
       if (!G.compact && p && p.bet && hd && !hd.result) T.appendChild(h('div', { class: 'betchip', style: 'left:' + G.chips[vis][0] + 'px;top:' + G.chips[vis][1] + 'px', 'aria-label': p.username + ' 下注 ' + fmt(p.bet) }, fmt(p.bet)));
     }
     drawCenter();
-    var seated = S.seats.filter(function (x) { return x.player; }).length;
-    $('seatCount').textContent = seated + '/9 人';
+    $('seatCount').textContent = seatedN() + '/9 人' + (botsN() ? ' · 含电脑 ' + botsN() : '');
+    drawBotCtl();
     var mine = mySeat() !== null ? S.seats[mySeat()].player : null;
     $('myStack').textContent = mine ? fmt(mine.stack) : '—';
     var acct = S.me.accountChips;
@@ -143,11 +158,13 @@
   }
 
   function drawCenter() {
-    var C = DG.clear($('center')), hd = hand(), seated = S.seats.filter(function (x) { return x.player; }).length;
+    var C = DG.clear($('center')), hd = hand(), seated = seatedN();
     C.setAttribute('role', 'region'); C.setAttribute('aria-label', '公共牌');
     if (!hd) {
-      C.appendChild(h('div', { class: 'msg', style: 'font-size:' + (G.compact ? 14 : 18) + 'px' }, seated < 2 ? '等待其他玩家入座…' : '下一手即将开始'));
-      C.appendChild(h('div', { class: 'muted', style: 'margin-top:6px;font-size:' + (G.compact ? 12 : 14) + 'px' }, '至少 2 名玩家入座才会开始发牌（当前 ' + seated + '/9）'));
+      var noHuman = seated >= 2 && S.seats.every(function (x) { return !x.player || x.player.kind === 'bot'; });
+      C.appendChild(h('div', { class: 'msg', style: 'font-size:' + (G.compact ? 14 : 18) + 'px' }, seated < 2 ? '等待其他玩家入座…' : noHuman ? '至少 1 名真人入座才会开始发牌' : '下一手即将开始'));
+      C.appendChild(h('div', { class: 'muted', style: 'margin-top:6px;font-size:' + (G.compact ? 12 : 14) + 'px' }, '至少 2 人入座才会开始发牌（当前 ' + seated + '/9，含电脑玩家）'));
+      if (seated < 2 && isOwner()) C.appendChild(h('button', { class: 'btn btn-sm', type: 'button', style: 'margin-top:8px', 'aria-label': '加入电脑玩家补位', onclick: function () { addBot(); } }, '🤖 加入电脑玩家补位'));
       C.appendChild(h('div', { class: 'muted', style: 'font-size:12px;margin-top:6px' }, S.nextHandAt ? h('span', null, h('span', { 'data-next': '1' }, String(DG.secondsLeft(S.nextHandAt))), ' 秒后开始') : '满 2 人后 5 秒自动开始'));
       return;
     }
@@ -266,27 +283,81 @@
     });
   }
 
-  /* ---------- 本手结算（FR-044） ---------- */
+  /* ---------- 本手结算（FR-044、FR-048、FR-066、A-11） ---------- */
+  var settleRendered = null; // 已渲染的“手号:是否已确认计入”
   function showSettlement() {
     var hd = hand();
-    if (!hd || !hd.result || hd.result.settlementPending) return;
+    if (!hd || !hd.result) return;
     var mineD = hd.result.deltas.filter(function (d) { return d.userId === me.id; })[0];
-    if (!mineD || lastSettleHand === hd.handNo) return;
+    if (!mineD) return;
+    var key = hd.handNo + ':' + (mineD.applied ? 1 : 0);
+    if (lastSettleHand === hd.handNo) {
+      // 已弹出过：只在“结算中”变为“已确认”且框还开着时更新内容
+      if (settleRendered !== key && $('mSettle').classList.contains('show')) renderSettlement(hd, mineD, key);
+      return;
+    }
     lastSettleHand = hd.handNo;
+    renderSettlement(hd, mineD, key);
+    DG.openModal('mSettle');
+  }
+  function renderSettlement(hd, mineD, key) {
+    settleRendered = key;
     var wins = winnerSeats(), seat = mySeat();
     var how = seat !== null && wins[seat] ? '赢得 ' + fmt(wins[seat]) : mineD.delta < 0 ? '输 ' + fmt(-mineD.delta) : '持平';
     var B = DG.clear($('settleBody'));
-    B.appendChild(h('h3', null, '第 ' + hd.handNo + ' 手结算'));
+    B.appendChild(h('h3', null, '本手结算 ', h('span', { class: 'muted', style: 'font-size:13px;font-weight:400' }, '第 ' + hd.handNo + ' 手')));
     B.appendChild(h('div', { class: 'kv' }, h('span', { class: 'muted' }, '结果'), h('span', null, how)));
     B.appendChild(h('div', { class: 'kv' }, h('span', { class: 'muted' }, '本手盈亏'), h('b', { class: mineD.delta < 0 ? 'neg' : mineD.delta > 0 ? 'pos' : '' }, DG.fmtSigned(mineD.delta))));
-    B.appendChild(h('div', { class: 'kv' }, h('span', { class: 'muted' }, '账户筹码'), h('span', { 'data-testid': 'settle-account' }, h('span', { class: mineD.before < 0 ? 'neg' : '' }, fmt(mineD.before)), ' → ', h('b', { class: mineD.after < 0 ? 'neg' : '' }, fmt(mineD.after)))));
-    if (!mineD.applied) B.appendChild(h('div', { class: 'alert alert-err', style: 'margin-top:12px' }, '结算暂未完成，请稍后在顶栏查看账户筹码。'));
+    var afterEl = mineD.applied
+      ? h('b', { class: mineD.after < 0 ? 'neg' : '' }, fmt(mineD.after))
+      : h('span', { class: 'muted' }, '结算中…（自动重试中）');
+    B.appendChild(h('div', { class: 'kv' }, h('span', { class: 'muted' }, '账户筹码'), h('span', { 'data-testid': 'settle-account' }, h('span', { class: mineD.before < 0 ? 'neg' : '' }, fmt(mineD.before)), ' → ', afterEl)));
     B.appendChild(h('div', { class: 'alert alert-info', style: 'margin-top:12px' }, '账户筹码为负也可以继续玩，再输会继续往下扣。象棋积分不受影响（仍为 ' + me.xiangqiScore + '）。'));
+    B.appendChild(h('div', { class: 'muted', 'data-testid': 'settle-once-note', style: 'font-size:12px;line-height:1.6;margin-bottom:6px' }, '每一手的盈亏只计入账户筹码一次；网络或服务异常时会自动重试，但不会重复计入。'));
+    if (hd.withBots) B.appendChild(h('div', { class: 'muted', 'data-testid': 'settle-bot-note', style: 'font-size:12px;line-height:1.6;margin-bottom:6px' }, '和电脑玩家的输赢照常计入你的账户筹码；电脑玩家没有账户，每手按 1,000 参与。'));
     B.appendChild(h('div', { class: 'muted', style: 'font-size:12px;line-height:1.6' }, '桌上筹码输光（为 0）时，下一手开始前自动再带入 1,000，不用离桌。'));
-    B.appendChild(h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'button', onclick: function () { DG.closeModal('mSettle'); DG.openModal('mLeave'); } }, '离桌'),
+    B.appendChild(h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'button', onclick: function () { DG.closeModal('mSettle'); openLeave(); } }, '离桌'),
       h('button', { class: 'btn btn-primary', type: 'button', onclick: function () { DG.closeModal('mSettle'); } }, '继续下一手')));
-    DG.openModal('mSettle');
   }
+
+  /* ---------- 电脑玩家（FR-060～FR-068） ---------- */
+  function drawBotCtl() {
+    var el = DG.clear($('botCtl'));
+    if (!isOwner()) return;
+    var full = tableFull();
+    el.appendChild(h('button', { class: 'btn btn-sm', type: 'button', 'aria-label': '加入电脑玩家', disabled: full ? 'disabled' : null, title: full ? '已坐满 9 人' : '在空位加入一名电脑玩家', onclick: function () { addBot(); } }, '🤖 加入电脑玩家'));
+    if (full) el.appendChild(h('span', { class: 'muted', style: 'font-size:12px;margin-left:6px' }, '已坐满 9 人'));
+  }
+  var botBusy = false;
+  function addBot(seat) {
+    if (botBusy) return;
+    botBusy = true;
+    DG.api('POST', '/api/rooms/' + roomId + '/poker/bots', seat === undefined ? {} : { seat: seat }).then(function (r) {
+      botBusy = false;
+      if (r.ok) DG.toast(r.data.name + ' 已入座' + (hand() && !hand().result ? '，从下一手开始参与' : ''));
+      else if (r.status !== 401) DG.toast(DG.errMsg(r), true);
+      poller.refresh();
+    });
+  }
+  function askRemoveBot(i) {
+    var p = S.seats[i].player;
+    if (!p || p.kind !== 'bot') return;
+    var hd = hand();
+    var inHand = hd && !hd.result && p.inHand;
+    var T = DG.clear($('botRmText'));
+    if (inHand) T.appendChild(h('span', null, '牌局进行中。', h('b', { style: 'color:var(--text)' }, p.username), ' 会把这一手打完，本手结束后离座。'));
+    else T.appendChild(h('span', null, h('b', { style: 'color:var(--text)' }, p.username), ' 将立即离座，空出这个座位。'));
+    $('botRmOk').onclick = function () {
+      DG.closeModal('mBotRm');
+      DG.api('POST', '/api/rooms/' + roomId + '/poker/bots/remove', { seat: i }).then(function (r) {
+        if (r.ok) DG.toast(r.data.removed === 'after_hand' ? p.username + ' 将在本手结束后离座' : '已移除 ' + p.username);
+        else if (r.status !== 401) DG.toast(DG.errMsg(r), true);
+        poller.refresh();
+      });
+    };
+    DG.openModal('mBotRm');
+  }
+  $('botRmNo').onclick = function () { DG.closeModal('mBotRm'); };
 
   /* ---------- 状态 ---------- */
   function onState(d) {
@@ -355,10 +426,20 @@
       DG.openModal('mFull');
     });
   };
+  function lastHuman() { return !!(S && S.counts && S.counts.humanMembers === 1); }
+  function openLeave() {
+    var L = $('leaveLast'), n = S && S.counts ? S.counts.bots : 0;
+    if (lastHuman()) {
+      L.textContent = '你是桌上最后一名真人玩家。离开后牌桌关闭，' + (n ? '桌上的 ' + n + ' 名电脑玩家一并移出，' : '') + '大厅不再显示这张牌桌。';
+      L.style.display = '';
+    } else L.style.display = 'none';
+    DG.openModal('mLeave');
+  }
   $('btnLeave').onclick = function () {
     if (!member) { location.href = '/lobby?game=poker'; return; }
-    if (mySeat() === null) { leaveNow(); return; }
-    DG.openModal('mLeave');
+    // 没入座时直接离开；但如果是最后一名真人且桌上有电脑玩家，先确认（FR-068）
+    if (mySeat() === null && !(lastHuman() && botsN() > 0)) { leaveNow(); return; }
+    openLeave();
   };
   $('leaveNo').onclick = function () { DG.closeModal('mLeave'); };
   $('leaveYes').onclick = leaveNow;
@@ -366,7 +447,7 @@
     if (poller) poller.stop();
     DG.api('POST', '/api/rooms/' + roomId + '/leave', {}).then(function () { location.href = '/lobby?game=poker'; });
   }
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { DG.closeModal('mLeave'); DG.closeModal('mSettle'); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { DG.closeModal('mLeave'); DG.closeModal('mSettle'); DG.closeModal('mBotRm'); } });
   var pw = window.innerWidth;
   window.addEventListener('resize', function () { if (window.innerWidth === pw || !S) return; pw = window.innerWidth; G = null; draw(); });
 

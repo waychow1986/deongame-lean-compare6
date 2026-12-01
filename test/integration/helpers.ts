@@ -17,7 +17,7 @@ export interface TestEnv {
 }
 
 /** 在 dev 实例中建临时模式 it_<随机>，进程内启动服务（随机端口），测完删除模式。 */
-export async function startEnv(opts: Partial<AppOptions> = {}): Promise<TestEnv> {
+export async function startEnv(opts: Partial<AppOptions> = {}, wrap?: (p: pg.Pool) => pg.Pool): Promise<TestEnv> {
   if (!process.env.LOG_VERBOSE) setLogger(createLogger(() => undefined));
   const cfg = readConfig();
   const schema = 'it_' + randomBytes(6).toString('hex');
@@ -26,7 +26,7 @@ export async function startEnv(opts: Partial<AppOptions> = {}): Promise<TestEnv>
   await admin.end();
   const pool = createPool(cfg.db, { schema });
   await migrate(pool);
-  const app = createApp({ db: pool, testHooksKey: TEST_KEY, ...opts });
+  const app = createApp({ db: wrap ? wrap(pool) : pool, testHooksKey: TEST_KEY, ...opts });
   const port = await app.listen(0, '127.0.0.1');
   return {
     app,
@@ -108,4 +108,55 @@ export async function waitFor<T>(fn: () => Promise<T | null | undefined | false>
     if (Date.now() > end) throw new Error('等待超时');
     await new Promise((r) => setTimeout(r, step));
   }
+}
+
+export interface FaultyPool extends pg.Pool {
+  /** 让接下来 n 次涉及 poker_chips 的事务在 COMMIT 成功之后抛错（模拟“已提交但没收到确认”） */
+  failPokerCommitAfterSuccess(n?: number): void;
+  /** 已经注入过的“提交后抛错”次数 */
+  injected(): number;
+}
+
+/** 包装连接池：只影响 pool.connect() 取出的连接上的事务，pool.query 原样透传。 */
+export function faultyPool(pool: pg.Pool): FaultyPool {
+  let remaining = 0;
+  let injected = 0;
+  const wrapClient = (c: pg.PoolClient): pg.PoolClient => {
+    let touched = false;
+    return new Proxy(c, {
+      get(target, prop, recv) {
+        if (prop === 'query') {
+          return async (...args: any[]) => {
+            const text = typeof args[0] === 'string' ? args[0] : args[0]?.text ?? '';
+            if (/^\s*BEGIN/i.test(text)) touched = false;
+            if (/poker_chips/i.test(text) && /UPDATE/i.test(text)) touched = true;
+            const out = await (target.query as any)(...args);
+            if (/^\s*COMMIT/i.test(text) && touched && remaining > 0) {
+              remaining--;
+              injected++;
+              touched = false;
+              throw new Error('simulated ack loss after COMMIT');
+            }
+            return out;
+          };
+        }
+        const v = Reflect.get(target, prop, recv);
+        return typeof v === 'function' ? v.bind(target) : v;
+      },
+    });
+  };
+  return new Proxy(pool, {
+    get(target, prop, recv) {
+      if (prop === 'failPokerCommitAfterSuccess') return (n = 1) => { remaining += n; };
+      if (prop === 'injected') return () => injected;
+      if (prop === 'connect') {
+        return async (...args: any[]) => {
+          if (args.length) return (target.connect as any)(...args);
+          return wrapClient(await target.connect());
+        };
+      }
+      const v = Reflect.get(target, prop, recv);
+      return typeof v === 'function' ? v.bind(target) : v;
+    },
+  }) as FaultyPool;
 }

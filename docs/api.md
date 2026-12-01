@@ -29,7 +29,9 @@
 | 409 | `USERNAME_TAKEN` | 用户名已被占用（`fields.username = "USERNAME_TAKEN"`） |
 | 409 | `ALREADY_IN_ROOM` | 已在另一个房间（A-01），`details.roomId`、`details.game` |
 | 409 | `ROOM_NOT_JOINABLE` | 象棋房间已有 2 人（`reason: "PLAYING"`）；房间刚关闭见 `ROOM_NOT_FOUND` |
-| 409 | `ROOM_FULL` | 德扑牌桌 9 个座位都有人，`message` 为“牌桌已满” |
+| 409 | `ROOM_FULL` | 德扑牌桌 9 个座位都有人（真人与电脑玩家合计），`message` 为“牌桌已坐满 9 人（真人与电脑玩家合计）”（真人入座、真人加入、加入电脑玩家三处共用） |
+| 403 | `NOT_OWNER` | 非房主加入或移除电脑玩家，`message`：“只有房主可以加入或移除电脑玩家” |
+| 404 | `BOT_NOT_FOUND` | 要移除的座位上没有电脑玩家 |
 | 409 | `SEAT_TAKEN` | 选的座位刚被别人坐下 |
 | 409 | `NOT_YOUR_TURN` | 还没轮到你，`message` 为“还没轮到你走”（象棋）/“还没轮到你行动”（德扑） |
 | 409 | `GAME_NOT_ACTIVE` | 对局/本手不在进行中（已结束、未开局） |
@@ -65,7 +67,9 @@
 ```
 { "id": "1024", "game": "xiangqi"|"poker", "name": string,
   "owner": { "username": string, "xiangqiScore": number|null },   // 象棋房间给房主积分，德扑为 null
-  "players": number, "capacity": 2|9,
+  "players": number,                 // 在座人数；德扑含电脑玩家
+  "bots": number,                    // 德扑为在座电脑玩家数，象棋恒为 0
+  "capacity": 2|9,
   "status": "waiting"|"playing"|"open"|"full",
   "joinable": boolean, "createdAt": number }
 ```
@@ -146,9 +150,14 @@
   "config": { "seats": 9, "smallBlind": 5, "bigBlind": 10, "buyIn": 1000, "actionSeconds": 30, "minPlayers": 2 },
   "status": "waiting"|"playing",                     // 公开观察点：等待入座 / 牌局进行中
   "nextHandAt": number|null,                         // 下一手开始时间（满 2 人后、或上一手结束后 5 秒）
-  "me": { "userId", "seat": number|null, "accountChips": number },
+  "me": { "userId", "seat": number|null, "isOwner": boolean, "accountChips": number },
+  "counts": { "seated": number, "bots": number, "humanMembers": number },  // 在座人数（含电脑）、其中电脑数、房间里的真人成员数
   "seats": [ { "seat": 0…8, "player": null | {
-      "userId", "username", "isOwner", "stack",       // stack = 桌上筹码
+      "kind": "human"|"bot",
+      "userId": number|null, "botNo": number|null,    // 电脑玩家 userId=null；真人 botNo=null
+      "username",                                     // 电脑玩家为 "电脑 N"
+      "removing": boolean,                            // 电脑玩家已被移除、打完本手后离座
+      "isOwner", "stack",                             // stack = 桌上筹码（电脑玩家每手开始时为 1,000）
       "connected", "inHand", "folded", "allIn",
       "bet",                                          // 本轮已下注
       "lastAction": "fold"|"check"|"call"|"bet"|"raise"|"allin"|"timeout_fold"|"sb"|"bb"|null,
@@ -158,14 +167,19 @@
     "buttonSeat", "sbSeat", "bbSeat",
     "board": [card…],                                 // 已发出的公共牌（0/3/4/5 张）
     "pots": [ { "amount", "eligibleSeats": [n…] } ],  // 主池在前，边池依次在后
-    "currentBet", "toActSeat": number|null, "actionDeadline": number|null, "actionSeq": number,
+    "withBots": boolean,                              // 本手有电脑玩家参与
+    "currentBet", "toActSeat": number|null,
+    "actionDeadline": number|null,                    // 轮到电脑玩家时为 null（电脑 1～3 秒内行动，不设 30 秒限时）
+    "actionSeq": number,
     "myHole": [card, card] | null,
     "myOptions": null | { "canFold": true, "canCheck": bool, "callAmount": number,
                           "canBet": bool, "canRaise": bool, "minRaiseTo": number, "maxRaiseTo": number },  // 只在轮到请求者时给出；…To 为本轮下注总额
     "shown": { "<seat>": [card, card] },             // 摊牌时自动亮出的底牌（A-05）
     "result": null | {
       "pots": [ { "amount", "winners": [ { "seat", "username", "amount", "handName": string|null } ] } ],  // 无人跟到摊牌时 handName=null
-      "deltas": [ { "userId", "username", "before", "after", "delta", "applied": boolean } ] },           // 账户筹码结算前后（FR-044）
+      "deltas": [ { "userId", "username", "before", "after", "delta", "applied": boolean } ],  // 只含真人；applied=true 后 before/after 为数据库确认值（FR-044、FR-048）
+      "settlementPending": boolean,                   // 仍在写库或重试中（持续重试直到确认计入）
+      "settlementAttempts": number },                 // 本手结算已尝试写库的次数（≥1）
     "log": [string…] } }                              // 本手记录（中文）
 ```
 牌型名（`handName`）：皇家同花顺、同花顺、四条、葫芦、同花、顺子、三条、两对、一对、高牌。
@@ -173,9 +187,13 @@
 | 方法与路径 | 请求 | 成功响应 | 错误 |
 |---|---|---|---|
 | `POST /api/rooms/{id}/poker/sit` | `{ seat: 0…8 }` | 200 `{ version }`；桌上筹码 1,000；有一手正在进行时 `waitingNextHand=true` | 409 `SEAT_TAKEN`/`ROOM_FULL`；403 `NOT_IN_ROOM` |
+| `POST /api/rooms/{id}/poker/bots` | `{ seat?: 0…8 }`（省略时取座位号最小的空位） | 201 `{ version, seat, botNo, name: "电脑 N" }`。没有进行中的一手时立即计入在座人数（满 2 人且至少 1 名真人在座就 5 秒后开局）；有进行中的一手时 `waitingNextHand=true`，从下一手开始参与。编号按本桌加入顺序递增，移除后不复用 | 403 `NOT_IN_ROOM`/`NOT_OWNER`；409 `ROOM_FULL`/`SEAT_TAKEN`；400 `BAD_REQUEST` |
+| `POST /api/rooms/{id}/poker/bots/remove` | `{ seat: 0…8 }` | 200 `{ version, removed: "now"\|"after_hand" }`：不在进行中的一手里时立即离座；在里面时打完这一手后离座（重复调用同样返回 `after_hand`） | 403 `NOT_IN_ROOM`/`NOT_OWNER`；404 `BOT_NOT_FOUND`；400 `BAD_REQUEST` |
 | `POST /api/rooms/{id}/poker/action` | `{ action: "fold"\|"check"\|"call"\|"bet"\|"raise"\|"allin", amount?: number, actionSeq }`（`bet`/`raise` 的 `amount` 为本轮下注总额） | 200 `{ version }` | 409 `NOT_YOUR_TURN`/`GAME_NOT_ACTIVE`/`STALE_STATE`；422 `INVALID_ACTION`/`AMOUNT_OUT_OF_RANGE` |
 
 离桌即 `POST /api/rooms/{id}/leave`（§4.4）。
+
+牌桌规则（第 4 次实现补充，编码计划 §4.5）：开新一手需要在座 ≥ 2 人且至少 1 名真人在座（掉线中的真人算在座）；每手开始时电脑玩家的桌上筹码重置为 1,000；每手结束时只结算真人，结算用每手随机的 `handId` 写结算记录表，同一手对每名真人只计入一次，失败后按 0.2、0.4、0.8 … 秒（最长 5 秒）持续重试；被移除的电脑玩家在一手结束后离座。房间里没有真人成员时牌桌关闭，电脑玩家一并移出；关闭时如果有一手未结束，已离桌真人的盈亏（已投入额的负数）按同一 `handId` 立即结算。
 
 
 ## 2. 测试环境造数入口（计划 §7.2）
@@ -190,6 +208,7 @@
 | `POST /api/test/xiangqi/{roomId}/position` | `{ pieces: [ { sq, side, type, hidden } ], turn: "red"\|"black" }` | 把进行中的对局换成指定局面：明子可放在任意位置；暗子必须位于该方的某个开局位置（`posType` 取该位置的种类，`type` 为其真实种类），否则 400 `BAD_REQUEST`；清空重复局面历史，当前回合重新计时 | AC4～AC8（指定暗子真实种类、士象翻开后在对方阵地、一步杀局面） |
 | `POST /api/test/rooms/{roomId}/deadline` | `{ msFromNow: number }`（≥ 0） | 把当前回合（象棋）或当前行动（德扑）的截止时间改为现在 + 指定毫秒 | AC13、AC14、AC20（不必真等 60/30 秒；另有 1 个用例真等，见 §8.1 AC13 行） |
 | `POST /api/test/poker/{roomId}/next-hand` | `{ deck?: [card…]（牌堆前缀，按 §5.3 发牌顺序消耗，其余随机）, buttonSeat?: number }` | 指定下一手的牌序与庄家位 | AC10、AC11、AC19、AC20（确定的摊牌、边池、输光） |
+| `POST /api/test/poker/{roomId}/settlement-fault` | `{ ackLoss: 1…5 }` | 这张牌桌接下来 `ackLoss` 次结算写库在提交成功之后被当作失败处理，然后自动重试（同一 `handId`，账户不重复计入）。响应 200 `{ ok: true, ackLoss }`；房间不存在 404 `ROOM_NOT_FOUND`；不是德扑牌桌或 `ackLoss` 不合法 400 `BAD_REQUEST`。会产生一条 `settlement_failed` 错误日志（预期） | AC16 |
 | `PUT /api/test/users/{username}/balances` | `{ xiangqiScore?: number(≥0), pokerChips?: number }` | 直接设定积分与账户筹码 | AC9（积分为 0）、AC11（账户为负） |
 | `DELETE /api/test/users/{username}` | — | 先让该用户离开所在房间，再删除其会话与账号；只接受 `t_` 开头 | 清理 |
 
@@ -207,6 +226,12 @@
 | 将军 | `room.game.inCheck` | `red`/`black`/`null` |
 | 德扑牌桌与本手阶段 | `room.status`、`room.hand.phase`、`room.hand.result`、`seats[].player.lastAction`（含 `timeout_fold`）、`timeoutStreak` | §4.6 |
 | 在线状态 | `room.players[].connected`（象棋）、`seats[].player.connected`（德扑） | `true`/`false` |
+| 德扑结算是否确认计入、尝试次数 | `room.hand.result.settlementPending`、`settlementAttempts`、`deltas[].applied/before/after` | `true`/`false`；整数 ≥ 1 |
+| 德扑座位是真人还是电脑、是否待离座 | `room.seats[].player.kind`、`botNo`、`removing` | `human`/`bot` |
+| 德扑在座人数、电脑数、真人成员数 | `room.counts.seated/bots/humanMembers`；`GET /api/rooms` 的 `players`、`bots`、`status` | 整数 |
+| 是否房主 | `room.me.isOwner` | `true`/`false` |
+| 本手有没有电脑玩家 | `room.hand.withBots` | `true`/`false` |
+| 牌桌已关闭 | 大厅列表中不再出现；`GET /api/rooms/{id}/state` 返回 404 `ROOM_NOT_FOUND` | — |
 
 
 ## 4. 实现补充（只增不改）

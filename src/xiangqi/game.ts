@@ -89,6 +89,7 @@ export class XiangqiRoom implements GameRoom {
       name: this.name,
       owner: { username: owner?.username ?? '', xiangqiScore: owner?.xiangqiScore ?? null },
       players: n,
+      bots: 0,
       capacity: 2,
       status: n >= 2 ? 'playing' : 'waiting',
       joinable: n < 2,

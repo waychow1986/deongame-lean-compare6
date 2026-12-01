@@ -1,5 +1,5 @@
 import type { Clock } from '../clock.js';
-import type { BalanceEntry } from '../db/users.js';
+import type { BalanceEntry, PokerHandSettlement } from '../db/users.js';
 
 export type GameKind = 'xiangqi' | 'poker';
 export type Mode = 'online' | 'ai';
@@ -17,6 +17,8 @@ export interface RoomSummary {
   name: string;
   owner: { username: string; xiangqiScore: number | null };
   players: number;
+  /** 德扑为在座电脑玩家数，象棋恒为 0 */
+  bots: number;
   capacity: 2 | 9;
   status: 'waiting' | 'playing' | 'open' | 'full';
   joinable: boolean;
@@ -45,6 +47,9 @@ export interface Timing {
   actionMs: number;
   handGapMs: number;
   aiDelayMs: number;
+  /** 德扑电脑玩家行动延时范围（计划 R7，正式值 1,000～3,000） */
+  botDelayMinMs: number;
+  botDelayMaxMs: number;
   idleRemoveMs: number;
   pollMs: number;
 }
@@ -58,7 +63,8 @@ export interface RoomHost {
   userInfo(userId: number): MemberInfo | undefined;
   updateUserInfo(entries: { userId: number; xiangqiScore?: number; pokerChips?: number }[]): void;
   settleXiangqi(winnerId: number, loserId: number): Promise<BalanceEntry[]>;
-  applyPokerDeltas(deltas: { userId: number; delta: number }[]): Promise<BalanceEntry[]>;
+  /** 德扑一手的结算（一次写库尝试，幂等；重试由 poker/settlement.ts 负责） */
+  settlePokerHand(input: PokerHandSettlement, opts?: { afterCommit?: () => void }): Promise<BalanceEntry[]>;
   /** 房间主动移出一名成员（例如德扑连续超时离桌）；房间空了会被关闭。 */
   removeMember(roomId: string, userId: number): void;
 }

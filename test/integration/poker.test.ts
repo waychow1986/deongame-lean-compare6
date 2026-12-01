@@ -75,7 +75,7 @@ describe('入座与开局（AC12、AC19、FR-040、FR-041）', () => {
     const x = await registered(env.base);
     const r = await x.post(`/api/rooms/${id}/join`);
     expect(r.status).toBe(409);
-    expect(r.body.error).toMatchObject({ code: 'ROOM_FULL', message: '牌桌已满' });
+    expect(r.body.error).toMatchObject({ code: 'ROOM_FULL', message: '牌桌已坐满 9 人（真人与电脑玩家合计）' });
     for (const p of ps) await p.post(`/api/rooms/${id}/leave`);
   });
 });

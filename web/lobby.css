@@ -38,3 +38,5 @@
   .opt label:focus-within { outline: 2px solid var(--brand); }
   .room .t b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .layout { padding-bottom: 60px; }
+  .seats i.f.bot { background: var(--info); }
+  .botdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--info); }

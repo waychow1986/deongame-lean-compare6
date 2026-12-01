@@ -24,7 +24,8 @@
     var m = document.querySelector('main'), mw = m ? m.clientWidth : 700;
     // 整块棋盘尽量在一屏内（LF-006）：按棋盘顶端到屏幕底部的可用高度计算，棋盘高 = 10.6 格
     var top = $('board').getBoundingClientRect().top + window.scrollY;
-    var hLimit = Math.max(window.innerWidth <= 900 ? 30 : 44, (window.innerHeight - top - 14) / 10.6);
+    // 横幅在正常版面中，棋盘上沿随之下移；不再设桌面 44 像素的下限，只保留绝对下限 30（R9）
+    var hLimit = (window.innerHeight - top - 8) / 10.6;
     CELL = Math.max(30, Math.floor(Math.min(84, mw / 9.6, hLimit)));
     OX = OY = Math.round(CELL * 0.8);
     var B = $('board');
@@ -219,10 +220,21 @@
   }
 
   /* ---------- 状态栏与横幅 ---------- */
-  function banner(kind, nodes) {
+  /** 显示或清除横幅；key 相同（内容没变）时不重建，避免倒计时导致闪烁。内容变化后按剩余高度重画棋盘（R9） */
+  var bannerKey = '';
+  function banner(kind, nodes, key) {
+    var k = kind ? kind + '|' + (key || (typeof nodes === 'string' ? nodes : '')) : '';
+    if (k === bannerKey && k !== kind + '|') return;
+    bannerKey = k;
     var b = DG.clear($('banner'));
     if (kind) b.appendChild(h('div', { class: 'alert alert-' + kind }, nodes));
+    relayout();
   }
+  function relayout() {
+    if (!S) return;
+    computeSize(); drawGrid(); renderBoard();
+  }
+  var declinedKey = null, declinedDismissed = null;
   function renderStatus() {
     var st = $('status'), g = game();
     st.classList.remove('chk');
@@ -242,18 +254,24 @@
     if (!g || g.result) { banner(null); return; }
     var opp = S.players.filter(function (p) { return p.userId !== me.id && !p.isAi; })[0];
     if (g.drawOffer && g.drawOffer.from !== S.mySide) {
-      banner('info', h('div', { class: 'draw-bar' }, h('span', null, '对手请求和棋。'),
-        h('button', { class: 'btn btn-sm btn-ok', type: 'button', onclick: function () { answerDraw(true); } }, '同意'),
-        h('button', { class: 'btn btn-sm', type: 'button', onclick: function () { answerDraw(false); } }, '拒绝'),
-        h('span', { class: 'muted', style: 'font-size:12px' }, '直接走子也视为拒绝')));
+      banner('info', [h('span', null, '🤝 对手 ' + (opp ? opp.username : '') + ' 请求和棋。同意后对局结束，双方积分不变。'),
+        h('span', { class: 'acts' },
+          h('button', { class: 'btn btn-sm btn-ok', type: 'button', onclick: function () { answerDraw(true); } }, '同意和棋'),
+          h('button', { class: 'btn btn-sm', type: 'button', onclick: function () { answerDraw(false); } }, '拒绝'))], 'oppOffer:' + g.moveNo);
       return;
     }
-    if (g.drawOffer && g.drawOffer.from === S.mySide) { banner('info', '已向对手发出求和，等待对方答复…'); return; }
+    if (g.drawOffer && g.drawOffer.from === S.mySide) { banner('info', '🤝 已向对手发出求和，等待对方回应…'); return; }
     if (opp && !opp.connected) {
       var oppTurn = g.turn === opp.side;
       banner('warn', oppTurn
         ? ['对手 ' + opp.username + ' 掉线了，正在等待重连：剩余 ', h('b', { 'data-countdown': 'opp' }, String(DG.secondsLeft(g.turnDeadline))), ' 秒，超时未回来判对手负。']
-        : '对手 ' + opp.username + ' 掉线了。轮到对手走时开始计时 60 秒，超时未回来判对手负。');
+        : '对手 ' + opp.username + ' 掉线了。轮到对手走时开始计时 60 秒，超时未回来判对手负。', 'offline:' + opp.userId + ':' + oppTurn);
+      return;
+    }
+    // 对手拒绝求和：横幅提示，点“知道了”或下一步走子后消失（FR-036）
+    if (declinedKey && declinedKey === prevDeclined && declinedDismissed !== declinedKey) {
+      banner('warn', [h('span', null, '对手拒绝了求和，对局继续。'),
+        h('span', { class: 'acts' }, h('button', { class: 'btn btn-sm', type: 'button', onclick: function () { declinedDismissed = declinedKey; renderBanner(); } }, '知道了'))], 'declined:' + declinedKey);
       return;
     }
     if (myTurn() && g.turnDeadline && DG.secondsLeft(g.turnDeadline) < 10) { banner('warn', '还剩不到 10 秒！60 秒内不走子将超时判负。'); return; }
@@ -315,7 +333,7 @@
     if (S.mode === 'ai') post('/xiangqi/rematch');
     else if (S.phase === 'ended') post('/xiangqi/ready', { ready: true }).then(function (r) { if (r.ok) DG.toast('已准备，等待对手准备'); });
   }
-  function offerDraw() { post('/xiangqi/draw-offer').then(function (r) { if (r.ok) DG.toast('已向对手发出求和，等待对方答复…'); }); }
+  function offerDraw() { post('/xiangqi/draw-offer').then(function (r) { if (r.ok) poller.refresh(); }); }
   function answerDraw(accept) { post('/xiangqi/draw-response', { accept: accept }); }
   function scoreText() {
     var s = me.xiangqiScore;
@@ -353,7 +371,7 @@
       if (p.userId !== me.id && !p.isAi && prevConnected[p.userId] === false && p.connected && S.phase === 'playing') flash('ok', '对手 ' + p.username + ' 已重新连接，对局继续。');
       prevConnected[p.userId] = p.connected;
     });
-    if (g && g.lastDrawDeclinedBy && g.lastDrawDeclinedBy !== S.mySide && prevDeclined !== g.lastDrawDeclinedBy + g.moveNo && prev) DG.toast('对手拒绝了求和，对局继续');
+    if (g && g.lastDrawDeclinedBy && g.lastDrawDeclinedBy !== S.mySide && prevDeclined !== g.lastDrawDeclinedBy + g.moveNo && prev) declinedKey = g.lastDrawDeclinedBy + g.moveNo;
     prevDeclined = g && g.lastDrawDeclinedBy ? g.lastDrawDeclinedBy + g.moveNo : null;
     if (firstState) {
       firstState = false;
@@ -386,8 +404,12 @@
   }
   setInterval(tick, 250);
 
-  var rw = window.innerWidth;
-  window.addEventListener('resize', function () { if (!S || window.innerWidth === rw) return; rw = window.innerWidth; computeSize(); drawGrid(); renderBoard(); });
+  var rw = window.innerWidth, rh = window.innerHeight;
+  window.addEventListener('resize', function () {
+    if (!S || (window.innerWidth === rw && window.innerHeight === rh)) return;
+    rw = window.innerWidth; rh = window.innerHeight;
+    computeSize(); drawGrid(); renderBoard();
+  });
 
   DG.loadMe().then(function (d) {
     if (!d) return;

@@ -185,3 +185,31 @@ describe('超时与离桌（FR-046、FR-047、A-06）', () => {
     expect(h.result!.deltas.map((d) => d.delta)).toEqual([15, -5, -10]);
   });
 });
+
+describe('含电脑座位的手（AC10、AC15）', () => {
+  it('盲注、发牌顺序、分池与只有真人时相同；Σdelta = 0；电脑的 delta 带 botNo、不带 userId', () => {
+    const humans = seats(1000, 1000, 1000);
+    const mixed: SeatIn[] = humans.map((s, i) => (i === 1 ? { ...s, userId: null, botNo: 1, username: '电脑 1' } : s));
+    const d = deckWithPrefix14();
+    const a = startHand(humans, 0, [...d]);
+    const b = startHand(mixed, 0, [...d]);
+    expect([b.sbSeat, b.bbSeat, b.toAct]).toEqual([a.sbSeat, a.bbSeat, a.toAct]);
+    expect(b.players.map((p) => p.hole)).toEqual(a.players.map((p) => p.hole));
+    for (const h of [a, b]) {
+      act(h, 0, 'call');
+      act(h, 1, 'raise', 100);
+      act(h, 2, 'call');
+      act(h, 0, 'fold');
+      while (!h.result) act(h, h.toAct!, 'check');
+    }
+    expect(b.result!.pots).toEqual(a.result!.pots.map((p) => ({ ...p, winners: p.winners.map((w) => ({ ...w, username: w.seat === 1 ? '电脑 1' : w.username })) })));
+    expect(sumDelta(b)).toBe(0);
+    const bot = b.result!.deltas.find((x) => x.seat === 1)!;
+    expect(bot).toMatchObject({ userId: null, botNo: 1 });
+    expect(b.result!.deltas.filter((x) => x.userId !== null).every((x) => x.botNo === null)).toBe(true);
+  });
+});
+
+function deckWithPrefix14(): string[] {
+  return deckWith(c('Ah Kh Qh Ad Kd Qd 4c 2c 7s 9d 5c Jc 6c 3h'));
+}

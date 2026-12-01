@@ -49,12 +49,14 @@ export async function getUser(db: pg.Pool, id: number): Promise<UserRow | null> 
   return r.rowCount ? toUser(r.rows[0]) : null;
 }
 
-async function tx<T>(db: pg.Pool, fn: (c: pg.PoolClient) => Promise<T>): Promise<T> {
+async function tx<T>(db: pg.Pool, fn: (c: pg.PoolClient) => Promise<T>, afterCommit?: () => void): Promise<T> {
   const c = await db.connect();
   try {
     await c.query('BEGIN');
     const out = await fn(c);
     await c.query('COMMIT');
+    // 只供测试环境的故障注入使用（计划 R11）：模拟“已提交但调用方收到失败”
+    afterCommit?.();
     return out;
   } catch (e) {
     await c.query('ROLLBACK').catch(() => undefined);
@@ -83,22 +85,48 @@ export async function settleXiangqi(db: pg.Pool, winnerId: number, loserId: numb
   });
 }
 
-/** 德扑每手结算（FR-044）：把本手盈亏计入账户筹码，没有下限。 */
-export async function applyPokerDeltas(db: pg.Pool, deltas: { userId: number; delta: number }[]): Promise<BalanceEntry[]> {
-  return tx(db, async (c) => {
-    const out: BalanceEntry[] = [];
-    const sorted = [...deltas].sort((a, b) => a.userId - b.userId);
-    for (const d of sorted) {
-      const r = await c.query(
-        'UPDATE users SET poker_chips = poker_chips + $2 WHERE id = $1 RETURNING username, poker_chips',
-        [d.userId, d.delta],
-      );
-      if (!r.rowCount) continue;
-      const after = Number(r.rows[0].poker_chips);
-      out.push({ userId: d.userId, username: r.rows[0].username, before: after - d.delta, after, delta: d.delta });
-    }
-    return out;
-  });
+export interface PokerHandSettlement {
+  /** 每手开始时生成的随机标识，同一手的所有重试共用（计划 R1） */
+  handId: string;
+  roomId: string;
+  handNo: number;
+  /** 只含真人玩家 */
+  entries: { userId: number; delta: number }[];
+}
+
+/**
+ * 德扑每手结算（FR-044、FR-048）：把本手盈亏计入账户筹码，没有下限；同一 handId 对每名玩家只计入一次。
+ * 先写结算记录（主键冲突时不写），只有记录是本次新写入的才改账户筹码；已记过的返回当时记下的前后数值。
+ */
+export async function settlePokerHand(db: pg.Pool, input: PokerHandSettlement, opts: { afterCommit?: () => void } = {}): Promise<BalanceEntry[]> {
+  return tx(
+    db,
+    async (c) => {
+      const out: BalanceEntry[] = [];
+      const sorted = [...input.entries].sort((a, b) => a.userId - b.userId);
+      for (const d of sorted) {
+        const u = await c.query('SELECT username, poker_chips FROM users WHERE id = $1 FOR UPDATE', [d.userId]);
+        if (!u.rowCount) continue;
+        const username: string = u.rows[0].username;
+        const before = Number(u.rows[0].poker_chips);
+        const ins = await c.query(
+          `INSERT INTO poker_hand_settlements(hand_id, user_id, room_id, hand_no, delta, chips_before, chips_after)
+           VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (hand_id, user_id) DO NOTHING`,
+          [input.handId, d.userId, input.roomId, input.handNo, d.delta, before, before + d.delta],
+        );
+        if (ins.rowCount === 1) {
+          await c.query('UPDATE users SET poker_chips = $2 WHERE id = $1', [d.userId, before + d.delta]);
+          out.push({ userId: d.userId, username, before, after: before + d.delta, delta: d.delta });
+        } else {
+          const prev = await c.query('SELECT delta, chips_before, chips_after FROM poker_hand_settlements WHERE hand_id = $1 AND user_id = $2', [input.handId, d.userId]);
+          const r = prev.rows[0];
+          out.push({ userId: d.userId, username, before: Number(r.chips_before), after: Number(r.chips_after), delta: Number(r.delta) });
+        }
+      }
+      return out;
+    },
+    opts.afterCommit,
+  );
 }
 
 export async function setBalances(db: pg.Pool, username: string, v: { xiangqiScore?: number; pokerChips?: number }): Promise<UserRow | null> {

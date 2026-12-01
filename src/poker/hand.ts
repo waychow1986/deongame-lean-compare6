@@ -10,14 +10,18 @@ export type LastAction = ActionKind | 'timeout_fold' | 'sb' | 'bb' | null;
 
 export interface SeatIn {
   seat: number;
-  userId: number;
+  /** 电脑玩家为 null（计划 R5） */
+  userId: number | null;
+  /** 电脑玩家编号；真人为 null 或省略 */
+  botNo?: number | null;
   username: string;
   stack: number;
 }
 
 export interface HPlayer {
   seat: number;
-  userId: number;
+  userId: number | null;
+  botNo: number | null;
   username: string;
   startStack: number;
   stack: number;
@@ -54,7 +58,7 @@ export interface Hand {
   actionSeq: number;
   shown: Record<string, [string, string]>;
   log: string[];
-  result: null | { pots: PotResult[]; deltas: { seat: number; userId: number; username: string; delta: number }[] };
+  result: null | { pots: PotResult[]; deltas: { seat: number; userId: number | null; botNo: number | null; username: string; delta: number }[] };
 }
 
 export class HandError extends Error {
@@ -97,7 +101,7 @@ export function startHand(seats: SeatIn[], buttonSeat: number, deck: string[]): 
   const players: HPlayer[] = [...seats]
     .sort((a, b) => a.seat - b.seat)
     .map((s) => ({
-      seat: s.seat, userId: s.userId, username: s.username, startStack: s.stack, stack: s.stack, bet: 0, committed: 0,
+      seat: s.seat, userId: s.userId, botNo: s.botNo ?? null, username: s.username, startStack: s.stack, stack: s.stack, bet: 0, committed: 0,
       folded: false, allIn: false, acted: false, mayRaise: true, hole: ['', ''], lastAction: null, timedOut: false, left: false, won: 0,
     }));
   if (players.length < 2) throw new Error('至少 2 人');
@@ -388,5 +392,5 @@ function showdown(h: Hand): void {
 }
 
 function deltas(h: Hand) {
-  return h.players.map((p) => ({ seat: p.seat, userId: p.userId, username: p.username, delta: p.won - p.committed }));
+  return h.players.map((p) => ({ seat: p.seat, userId: p.userId, botNo: p.botNo, username: p.username, delta: p.won - p.committed }));
 }

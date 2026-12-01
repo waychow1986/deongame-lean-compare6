@@ -18,6 +18,16 @@ export function registerPokerRoutes(r: Router, ctx: AppContext): void {
     t.sit(req.user!.id, req.body.seat);
     return { body: { version: t.version } };
   });
+  r.add('POST', '/api/rooms/{id}/poker/bots', (req) => {
+    const t = tableFor(ctx, req);
+    const out = t.addBot(req.user!.id, req.body.seat);
+    return { status: 201, body: { version: t.version, ...out } };
+  });
+  r.add('POST', '/api/rooms/{id}/poker/bots/remove', (req) => {
+    const t = tableFor(ctx, req);
+    const removed = t.removeBot(req.user!.id, req.body.seat);
+    return { body: { version: t.version, removed } };
+  });
   r.add('POST', '/api/rooms/{id}/poker/action', (req) => {
     const t = tableFor(ctx, req);
     t.action(req.user!.id, req.body.action, req.body.amount, req.body.actionSeq);

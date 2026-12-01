@@ -1,7 +1,7 @@
 import { randomInt } from 'node:crypto';
 import type pg from 'pg';
 import type { Clock, TimerHandle } from '../clock.js';
-import { applyPokerDeltas, settleXiangqi } from '../db/users.js';
+import { settlePokerHand, settleXiangqi } from '../db/users.js';
 import { ApiError, Errors } from '../http/errors.js';
 import { log } from '../log.js';
 import type { Presence } from '../presence.js';
@@ -49,7 +49,7 @@ export class RoomRegistry {
         }
       },
       settleXiangqi: (w, l) => withRetry(() => settleXiangqi(db, w, l)),
-      applyPokerDeltas: (d) => withRetry(() => applyPokerDeltas(db, d)),
+      settlePokerHand: (input, opts) => settlePokerHand(db, input, opts),
       removeMember: (roomId, uid) => {
         const room = self.rooms.get(roomId);
         if (!room) return;

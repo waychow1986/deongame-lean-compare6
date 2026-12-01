@@ -32,6 +32,8 @@ export interface AppOptions {
   actionMs?: number;
   handGapMs?: number;
   aiDelayMs?: number;
+  botDelayMinMs?: number;
+  botDelayMaxMs?: number;
   idleRemoveMs?: number;
   pollMs?: number;
   onlineMs?: number;
@@ -63,6 +65,8 @@ export function createApp(opts: AppOptions): App {
     actionMs: opts.actionMs ?? 30_000,
     handGapMs: opts.handGapMs ?? 5_000,
     aiDelayMs: opts.aiDelayMs ?? 800,
+    botDelayMinMs: opts.botDelayMinMs ?? 1_000,
+    botDelayMaxMs: opts.botDelayMaxMs ?? 3_000,
     idleRemoveMs: opts.idleRemoveMs ?? 60_000,
     pollMs: opts.pollMs ?? 25_000,
   };

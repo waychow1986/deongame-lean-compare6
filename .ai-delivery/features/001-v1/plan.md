@@ -68,6 +68,8 @@
 | `e2e/xiangqi-banner.spec.ts` | 新建 | §8.1 |
 | `e2e/support/api.ts` | 修改 | 增加加入/移除电脑玩家、故障注入、取快照等辅助函数 |
 | `e2e/poker.spec.ts` | 修改 | 只改“牌桌已满”弹窗文字的断言（文字改为含“真人与电脑玩家合计”）；其他断言不动 |
+| `e2e/xiangqi-online.spec.ts` | 修改 | （实现时补列）“求和被拒后继续……”用例中“对手拒绝了求和”的断言位置从 `#toast` 改为 `#banner`（§5.4 按 FR-036 改为横幅）；其他断言不动 |
+| `test/integration/poker.test.ts` | 修改 | （实现时补列）只改“最多 9 人入座”用例中 `ROOM_FULL` 的 `message` 断言为 §4.1 的新文字；其他断言不动 |
 
 不改：持续集成、`Dockerfile`、`package.json` 的依赖与脚本、`docs/deployment.json`、探测脚本、象棋规则与电脑对手、账号与大厅的其他接口。
 

@@ -36,7 +36,9 @@
       ? h('span', { class: 'badge badge-ok' }, isPk && r.status === 'open' ? '可入座' : '等待中')
       : r.status === 'full' ? h('span', { class: 'badge badge-full' }, '已满') : h('span', { class: 'badge badge-busy' }, '对局中');
     var seats = h('div', { class: 'seats', 'aria-hidden': 'true' });
-    for (var i = 0; i < r.capacity; i++) seats.appendChild(h('i', { class: i < r.players ? 'f' : '' }));
+    // 德扑座位点：真人绿色、电脑玩家蓝色（LF-015）
+    var nb = isPk ? r.bots || 0 : 0;
+    for (var i = 0; i < r.capacity; i++) seats.appendChild(h('i', { class: i < r.players - nb ? 'f' : i < r.players ? 'f bot' : '' }));
     var right = r.joinable
       ? h('button', { class: 'btn btn-sm btn-primary', type: 'button', onclick: function () { join(r); } }, isPk ? '入座' : '加入')
       : h('span', { class: 'muted', style: 'font-size:12px' }, r.status === 'full' ? '人数已满' : '对局进行中');
@@ -44,6 +46,7 @@
       h('div', { class: 't' }, h('b', { title: r.name }, r.name), h('span', { class: 'spacer' }), badge),
       h('div', { class: 'no' }, '房间号 ' + r.id + ' · 房主 ' + r.owner.username + (isPk ? '' : '（积分 ' + r.owner.xiangqiScore + '）')),
       h('div', { class: 'row' }, seats, h('span', { class: 'muted', style: 'font-size:12px' }, r.players + '/' + r.capacity), h('span', { class: 'spacer' }), right),
+      nb ? h('div', { class: 'muted', style: 'font-size:12px' }, h('i', { class: 'botdot', 'aria-hidden': 'true' }), ' 其中电脑玩家 ' + nb + ' 名') : null,
       isPk && r.joinable && r.status === 'open' ? h('div', { class: 'muted', style: 'font-size:12px' }, '牌局进行中，入座后从下一手开始参与') : null);
   }
 

@@ -120,7 +120,7 @@ test.describe('需要造数入口的牌局', () => {
         await ps[i].api.post(`/api/rooms/${id}/poker/sit`, { data: { seat: i } });
       }
       await ps[9].page.goto(`/poker?room=${id}`);
-      await expect(ps[9].page.getByRole('dialog', { name: '牌桌已满' })).toContainText('无法入座');
+      await expect(ps[9].page.getByRole('dialog', { name: '牌桌已满' })).toContainText('坐满 9 人（真人与电脑玩家合计），无法入座');
     } finally {
       await cleanup(...ps);
     }
