@@ -1,4 +1,4 @@
-{"who":"t_o8njclln","method":"POST","path":"/api/auth/login","body":{"username":"t_o8njclln","password":"pwh87pg0l5x"},"status":401,"resp":{"error":{"code":"INVALID_CREDENTIALS","message":"用户名或密码错误，请重新输入。"}}}
+{"who":"t_o8njclln","method":"POST","path":"/api/auth/login","body":{"username":"t_o8njclln","password":"***"},"status":401,"resp":{"error":{"code":"INVALID_CREDENTIALS","message":"用户名或密码错误，请重新输入。"}}}
 {"who":"t_o8njclln","method":"GET","path":"/api/me","status":401,"resp":{"error":{"code":"UNAUTHENTICATED","message":"请先登录"}}}
-{"who":"t_o8njclln","method":"POST","path":"/api/auth/login","body":{"username":"t_o8njclln","password":"pwh87pg0l5"},"status":200,"resp":{"user":{"id":51,"username":"t_o8njclln","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T04:53:52.787Z"},"activeRoom":null}}
+{"who":"t_o8njclln","method":"POST","path":"/api/auth/login","body":{"username":"t_o8njclln","password":"***"},"status":200,"resp":{"user":{"id":51,"username":"t_o8njclln","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T04:53:52.787Z"},"activeRoom":null}}
 {"who":"t_o8njclln","method":"GET","path":"/api/me","status":200,"resp":{"user":{"id":51,"username":"t_o8njclln","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T04:53:52.787Z"},"activeRoom":null,"serverNow":1796100845313}}

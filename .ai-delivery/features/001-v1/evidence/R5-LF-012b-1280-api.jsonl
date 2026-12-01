@@ -1,0 +1,12 @@
+{"who":"t_lj7in2t","method":"POST","path":"/api/auth/register","body":{"username":"t_lj7in2t","password":"***","confirmPassword":"***"},"status":201,"resp":{"user":{"id":671,"username":"t_lj7in2t","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T12:31:13.801Z"}}}
+{"who":"t_ftyjfat","method":"POST","path":"/api/auth/register","body":{"username":"t_ftyjfat","password":"***","confirmPassword":"***"},"status":201,"resp":{"user":{"id":672,"username":"t_ftyjfat","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T12:31:13.893Z"}}}
+{"who":"t_lj7in2t","method":"POST","path":"/api/rooms","body":{"game":"xiangqi","mode":"online","name":"R5b861"},"status":201,"resp":{"room":{"id":"1379","game":"xiangqi","mode":"online"}}}
+{"who":"t_ftyjfat","method":"POST","path":"/api/rooms/1379/join","body":{},"status":200,"resp":{"room":{"id":"1379","game":"xiangqi","mode":"online"}}}
+{"who":"t_lj7in2t","method":"POST","path":"/api/rooms/1379/xiangqi/ready","body":{"ready":true},"status":200,"resp":{"version":2}}
+{"who":"t_ftyjfat","method":"POST","path":"/api/rooms/1379/xiangqi/ready","body":{"ready":true},"status":200,"resp":{"version":3}}
+{"who":"t_lj7in2t","method":"GET","path":"/api/rooms/1379/state","status":200,"resp":{"moveNo":0,"turn":"red","players":[{"u":"t_lj7in2t","side":"red","connected":true},{"u":"t_ftyjfat","side":"black","connected":true}]}}
+{"who":"t_lj7in2t","method":"POST","path":"/api/test/rooms/1379/deadline","hookHeader":"（造数口令，已省略）","body":{"msFromNow":9000},"status":200,"resp":{"version":5}}
+{"who":"t_lj7in2t","method":"POST","path":"/api/rooms/1379/xiangqi/resign","body":{},"status":200,"resp":{"version":11}}
+{"who":"t_ftyjfat","method":"POST","path":"/api/rooms/1379/xiangqi/resign","body":{},"status":409,"resp":{"error":{"code":"GAME_NOT_ACTIVE","message":"对局不在进行中"}}}
+{"who":"t_lj7in2t","method":"POST","path":"/api/rooms/1379/leave","body":{},"status":200,"resp":{"left":true,"settlement":null}}
+{"who":"t_ftyjfat","method":"POST","path":"/api/rooms/1379/leave","body":{},"status":200,"resp":{"left":true,"settlement":null}}

@@ -1,0 +1,13 @@
+{"who":"t_30qbvc0","method":"POST","path":"/api/auth/register","body":{"username":"t_30qbvc0","password":"***","confirmPassword":"***"},"status":201,"resp":{"user":{"id":669,"username":"t_30qbvc0","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T12:29:38.112Z"}}}
+{"who":"t_bl3rys1","method":"POST","path":"/api/auth/register","body":{"username":"t_bl3rys1","password":"***","confirmPassword":"***"},"status":201,"resp":{"user":{"id":670,"username":"t_bl3rys1","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T12:29:38.195Z"}}}
+{"who":"t_30qbvc0","method":"POST","path":"/api/rooms","body":{"game":"xiangqi","mode":"online","name":"R5LFq2w"},"status":201,"resp":{"room":{"id":"7173","game":"xiangqi","mode":"online"}}}
+{"who":"t_bl3rys1","method":"POST","path":"/api/rooms/7173/join","body":{},"status":200,"resp":{"room":{"id":"7173","game":"xiangqi","mode":"online"}}}
+{"who":"t_30qbvc0","method":"POST","path":"/api/rooms/7173/xiangqi/ready","body":{"ready":true},"status":200,"resp":{"version":2}}
+{"who":"t_bl3rys1","method":"POST","path":"/api/rooms/7173/xiangqi/ready","body":{"ready":true},"status":200,"resp":{"version":3}}
+{"who":"t_30qbvc0","method":"GET","path":"/api/rooms/7173/state","status":200,"resp":{"phase":"playing","players":[{"u":"t_30qbvc0","side":"red","connected":true},{"u":"t_bl3rys1","side":"black","connected":true}],"turn":"red","moveNo":0,"deadline":1796128238349}}
+{"who":"t_30qbvc0","method":"GET","path":"/api/rooms/7173/state","status":200,"resp":{"phase":"playing","players":[{"u":"t_30qbvc0","side":"red","connected":true},{"u":"t_bl3rys1","side":"black","connected":true}],"turn":"black","moveNo":1,"deadline":1796128261354}}
+{"who":"t_bl3rys1","method":"GET","path":"/api/rooms/7173/state","status":200,"resp":{"phase":"playing","players":[{"u":"t_30qbvc0","side":"red","connected":true},{"u":"t_bl3rys1","side":"black","connected":true}],"turn":"red","moveNo":2,"deadline":1796128264360}}
+{"who":"t_30qbvc0","method":"POST","path":"/api/rooms/7173/xiangqi/resign","body":{},"status":200,"resp":{"version":14}}
+{"who":"t_bl3rys1","method":"POST","path":"/api/rooms/7173/xiangqi/resign","body":{},"status":409,"resp":{"error":{"code":"GAME_NOT_ACTIVE","message":"对局不在进行中"}}}
+{"who":"t_30qbvc0","method":"POST","path":"/api/rooms/7173/leave","body":{},"status":200,"resp":{"left":true,"settlement":null}}
+{"who":"t_bl3rys1","method":"POST","path":"/api/rooms/7173/leave","body":{},"status":200,"resp":{"left":true,"settlement":null}}
