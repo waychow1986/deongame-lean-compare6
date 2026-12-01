@@ -5,9 +5,10 @@
 <title>DeonGame 原型目录</title>
 <link rel="stylesheet" href="style.css">
 <style>
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 24px 80px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 16px 80px; }
+  @media (max-width: 720px) { .wrap { padding: 18px 12px 60px; } td, th { padding: 6px 4px; } }
   h1 { margin: 0 0 6px; } h2 { margin: 32px 0 12px; font-size: 18px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 14px; }
   .grid .card h3 { margin: 0 0 6px; font-size: 16px; }
   .grid .card p { margin: 0 0 10px; color: var(--muted); line-height: 1.6; font-size: 13px; }
   .grid .card .links a { display: inline-block; margin: 0 10px 6px 0; font-size: 13px; }
@@ -21,8 +22,8 @@
 <body>
 <div class="wrap">
   <h1><span class="logo">Deon<span>Game</span></span> 界面原型</h1>
-  <div class="muted">第 1 轮 · 静态可点击原型，数据写死，不连后端。每页右下角的黄色面板可以切换该页的关键状态（为空、出错、数据很多、结算等）；黄色面板不是产品界面的一部分。</div>
-  <div class="alert alert-warn" style="margin-top:16px">画面中带 <span class="tbd"></span> 标记的是意图里没有写、原型先按推荐做法画出的规则，需要产品负责人决定。完整清单见 <a href="ROUNDS.md">ROUNDS.md</a>。</div>
+  <div class="muted">第 2 轮 · 静态可点击原型，数据写死，不连后端。每页右下角的黄色面板可以切换该页的关键状态（为空、出错、数据很多、结算等）；黄色面板不是产品界面的一部分。电脑和手机宽度都可以浏览。</div>
+  <div class="alert alert-ok" style="margin-top:16px">第 1 轮列出的 14 条待定规则，产品负责人已在第 2 轮全部按推荐定下，画面上不再有“待定”标记。各轮的修改与规则清单见 <a href="ROUNDS.md">ROUNDS.md</a>。</div>
 
   <h2>主流程</h2>
   <div class="flow">
@@ -49,7 +50,7 @@
     </div>
     <div class="card">
       <h3>中国象棋（盲棋）· 联机</h3>
-      <p>可实际点击走子：暗子按所在位置的棋子类型走，走完翻开；翻开后的士、象可过河、出九宫。</p>
+      <p>木质棋子，红方暗子为红漆、黑方暗子为黑漆。可实际点击走子：暗子按所在位置的棋子类型走，走完翻开；翻开后的士、象可过河、出九宫。</p>
       <div class="links"><a href="xiangqi.html?state=waiting">等待对手</a><a href="xiangqi.html?state=ready">双方就位</a><a href="xiangqi.html?state=playing">开局</a><a href="xiangqi.html?state=crossing">士象过河示例</a><a href="xiangqi.html?state=timeout">即将超时</a><a href="xiangqi.html?state=oppdrop">对手掉线</a><a href="xiangqi.html?state=win">赢 +10</a><a href="xiangqi.html?state=lose">输 −10</a><a href="xiangqi.html?state=losezero">0 分时输</a><a href="xiangqi.html?state=timeoutlose">超时判负</a><a href="xiangqi.html?state=draw">和棋</a></div>
     </div>
     <div class="card">
@@ -59,7 +60,7 @@
     </div>
     <div class="card">
       <h3>德州扑克牌桌</h3>
-      <p>2～9 名真人；固定带入 1000；账户筹码可为负、负数仍可入座。可点击下注推进一手牌。</p>
+      <p>2～9 名真人，9 个座位围着牌桌均匀分布；固定带入 1000；账户筹码可为负、负数仍可入座。可点击下注推进一手牌。</p>
       <div class="links"><a href="poker.html?state=waiting">等人开局</a><a href="poker.html?state=buyin">入座带入</a><a href="poker.html?state=preflop">翻牌前·轮到我</a><a href="poker.html?state=river">河牌</a><a href="poker.html?state=showdown">摊牌结算</a><a href="poker.html?state=lost">结算后变负数</a><a href="poker.html?state=full">满 9 人</a><a href="poker.html?state=autofold">超时自动弃牌</a><a href="poker.html?state=drop">玩家掉线</a><a href="poker.html?state=leave">离桌</a></div>
     </div>
   </div>

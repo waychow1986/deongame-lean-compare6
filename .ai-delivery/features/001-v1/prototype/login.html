@@ -28,7 +28,6 @@ var st = protoPanel([
   {id:'empty', label:'未填写就点登录'},
   {id:'error', label:'用户名或密码错误'},
   {id:'logout', label:'已退出登录'},
-  {id:'registered', label:'注册成功后回到登录（备选做法）'},
   {id:'dropped', label:'对局中掉线后重新登录'}
 ], '找回密码、第三方登录不在本次范围内，所以页面上不出现。');
 var A = document.getElementById('alert');
@@ -36,8 +35,7 @@ function showErr(m){ A.innerHTML = '<div class="alert alert-err">' + m + '</div>
 if (st === 'error') { document.getElementById('u').value = 'deon_wang'; document.getElementById('p').value = '••••••'; document.getElementById('p').classList.add('err'); showErr('用户名或密码错误，请重新输入。'); }
 if (st === 'empty') { document.getElementById('u').classList.add('err'); document.getElementById('p').classList.add('err'); document.getElementById('um').textContent = '请输入用户名'; document.getElementById('pm').textContent = '请输入密码'; }
 if (st === 'logout') A.innerHTML = '<div class="alert alert-info">你已退出登录。积分和德扑筹码保存在账号上，下次登录仍在。</div>';
-if (st === 'registered') { A.innerHTML = '<div class="alert alert-ok">注册成功，请登录。 <span class="tbd" title="规则 R2：注册成功后是自动登录进大厅，还是回登录页"></span></div>'; document.getElementById('u').value = 'deon_wang'; }
-if (st === 'dropped') A.innerHTML = '<div class="alert alert-warn">你有一局进行中的对局（中国象棋 · 房间 1024），行动限时剩余 <b>38 秒</b>。登录后将直接回到对局。 <span class="tbd" title="规则 R14：重新登录后直接回到对局"></span></div>';
+if (st === 'dropped') A.innerHTML = '<div class="alert alert-warn">你有一局进行中的对局（中国象棋 · 房间 1024），行动限时剩余 <b>38 秒</b>。登录后将直接回到对局。</div>';
 function doLogin() {
   var u = document.getElementById('u').value.trim(), p = document.getElementById('p').value;
   document.getElementById('um').textContent = ''; document.getElementById('pm').textContent = '';

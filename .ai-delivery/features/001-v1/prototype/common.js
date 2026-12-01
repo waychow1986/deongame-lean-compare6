@@ -31,15 +31,15 @@ function renderTopbar(opts) {
   el.className = 'topbar';
   el.innerHTML =
     '<a class="logo" href="lobby.html">Deon<span>Game</span></a>' +
-    (opts.crumb ? '<span class="muted">/ ' + opts.crumb + '</span>' : '') +
+    (opts.crumb ? '<span class="muted crumb">/ ' + opts.crumb + '</span>' : '') +
     '<div class="spacer"></div>' +
     '<div class="wallet">' +
-      '<span class="w" title="中国象棋积分">♜ 象棋积分<b>' + score + '</b></span>' +
-      '<span class="w" title="德州扑克账户筹码（累计盈亏，可为负）">♠ 德扑筹码<b class="' + (chips < 0 ? 'neg' : '') + '">' + fmtChips(chips) + '</b></span>' +
+      '<span class="w" title="中国象棋积分">♜<span class="lbl"> 象棋积分</span><b>' + score + '</b></span>' +
+      '<span class="w" title="德州扑克账户筹码（累计盈亏，可为负）">♠<span class="lbl"> 德扑筹码</span><b class="' + (chips < 0 ? 'neg' : '') + '">' + fmtChips(chips) + '</b></span>' +
     '</div>' +
     '<div class="user-menu" id="userMenu">' +
       '<button class="btn" style="padding:4px 10px 4px 4px;border-radius:99px" onclick="document.getElementById(\'userMenu\').classList.toggle(\'open\')">' +
-        '<span class="avatar">D</span>' + DEMO.user + ' ▾</button>' +
+        '<span class="avatar">D</span><span class="uname">' + DEMO.user + ' ▾</span></button>' +
       '<div class="dropdown card">' +
         '<div class="row" style="margin-bottom:12px"><span class="avatar">D</span><div><b>' + DEMO.user + '</b><div class="muted" style="font-size:12px">注册于 2026-12-01</div></div></div>' +
         '<div class="row" style="justify-content:space-between;margin:6px 0"><span class="muted">象棋积分</span><b>' + score + '</b></div>' +
@@ -56,7 +56,8 @@ function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
 function protoPanel(states, note, extraParams) {
   var cur = qs('state') || states[0].id;
   var p = document.createElement('div');
-  p.className = 'proto-panel' + (lsGet('protoCollapsed') === '1' ? ' collapsed' : '');
+  var col = lsGet('protoCollapsed'); if (col === null && window.innerWidth < 700) col = '1';
+  p.className = 'proto-panel' + (col === '1' ? ' collapsed' : '');
   var html = '<header>原型：切换画面状态<small>收起/展开</small></header><div class="body">';
   var lastGrp = null;
   states.forEach(function (s) {

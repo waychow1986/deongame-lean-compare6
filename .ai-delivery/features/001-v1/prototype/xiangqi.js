@@ -1,5 +1,11 @@
 /* 盲棋（揭棋）原型引擎：仅用于演示走法与界面，非生产代码 */
-var CELL = 56, OX = 56, OY = 56; // 棋盘 9 列 × 10 行，左上角交叉点 (56,56)
+var CELL = 56, OX = 56, OY = 56; // 棋盘 9 列 × 10 行；格宽随屏幕宽度计算（最大 56）
+function computeSize() {
+  var m = document.querySelector('main'); var avail = Math.min(m ? m.clientWidth : 560, 560);
+  CELL = Math.max(30, Math.floor(avail / 10)); OX = OY = CELL;
+  var B = document.getElementById('board'); B.style.width = (10 * CELL) + 'px'; B.style.height = (11 * CELL) + 'px';
+  B.style.setProperty('--pc', Math.round(CELL * 0.9) + 'px'); B.style.setProperty('--cell', CELL + 'px');
+}
 var NAMES = { r: {K:'帥',A:'仕',B:'相',N:'傌',R:'俥',C:'炮',P:'兵'}, b: {K:'將',A:'士',B:'象',N:'馬',R:'車',C:'砲',P:'卒'} };
 var TYPE_CN = {K:'将帅',A:'士',B:'象',N:'马',R:'车',C:'炮',P:'兵卒'};
 var START = [ // [col,row(红方视角，红在下 row 9),type]
@@ -85,17 +91,18 @@ var st, clocks = { r: 60, b: 60 }, tickH = null, oppOffline = false, aiTimer = n
 var baseScore = 1000;
 function px(c) { return OX + c * CELL; } function py(r) { return OY + r * CELL; }
 function drawGrid() {
-  var W = 560, H = 616, L = [], x0 = px(0), x8 = px(8), y0 = py(0), y9 = py(9);
+  var old = document.querySelector('#board svg'); if (old) old.remove();
+  var W = 10 * CELL, H = 11 * CELL, L = [], x0 = px(0), x8 = px(8), y0 = py(0), y9 = py(9);
   for (var r = 0; r < 10; r++) L.push('<line x1="' + x0 + '" y1="' + py(r) + '" x2="' + x8 + '" y2="' + py(r) + '"/>');
   for (var c = 0; c < 9; c++) {
     if (c === 0 || c === 8) L.push('<line x1="' + px(c) + '" y1="' + y0 + '" x2="' + px(c) + '" y2="' + y9 + '"/>');
     else { L.push('<line x1="' + px(c) + '" y1="' + y0 + '" x2="' + px(c) + '" y2="' + py(4) + '"/>'); L.push('<line x1="' + px(c) + '" y1="' + py(5) + '" x2="' + px(c) + '" y2="' + y9 + '"/>'); }
   }
   [[0,2],[7,9]].forEach(function (p) { L.push('<line x1="' + px(3) + '" y1="' + py(p[0]) + '" x2="' + px(5) + '" y2="' + py(p[1]) + '"/>'); L.push('<line x1="' + px(5) + '" y1="' + py(p[0]) + '" x2="' + px(3) + '" y2="' + py(p[1]) + '"/>'); });
-  var svg = '<svg width="' + W + '" height="' + H + '" stroke="#6b4a1c" stroke-width="1.6">' +
+  var svg = '<svg width="' + W + '" height="' + H + '" stroke="#5e3d14" stroke-width="' + (CELL > 44 ? 1.6 : 1.1) + '">' +
     '<rect x="' + (x0 - 6) + '" y="' + (y0 - 6) + '" width="' + (x8 - x0 + 12) + '" height="' + (y9 - y0 + 12) + '" fill="none" stroke-width="3"/>' + L.join('') +
-    '<text x="' + px(1.5) + '" y="' + (py(4.5) + 10) + '" fill="#6b4a1c" stroke="none" font-size="28" font-family="KaiTi,serif">楚 河</text>' +
-    '<text x="' + px(5.5) + '" y="' + (py(4.5) + 10) + '" fill="#6b4a1c" stroke="none" font-size="28" font-family="KaiTi,serif">漢 界</text></svg>';
+    '<text x="' + px(1.5) + '" y="' + (py(4.5) + Math.round(CELL * 0.18)) + '" fill="#6b4a1c" stroke="none" font-size="' + Math.round(CELL * 0.5) + '" font-family="KaiTi,serif">楚 河</text>' +
+    '<text x="' + px(5.5) + '" y="' + (py(4.5) + Math.round(CELL * 0.18)) + '" fill="#6b4a1c" stroke="none" font-size="' + Math.round(CELL * 0.5) + '" font-family="KaiTi,serif">漢 界</text></svg>';
   document.getElementById('board').insertAdjacentHTML('afterbegin', svg);
 }
 function render(flipAt) {
@@ -175,7 +182,7 @@ function playerCard(side, name, score, isMe) {
     (!isMe && oppOffline ? '<span class="badge" style="color:var(--bad);border-color:#82303b">掉线中</span>' : '') + '</div>' +
     '<div class="muted" style="font-size:12px;margin-top:2px"><span class="side ' + side + '" style="width:18px;height:18px;font-size:11px;vertical-align:middle">' + (side === 'r' ? '红' : '黑') + '</span> ' +
     (score != null ? '积分 ' + score : '一种难度') + (t ? ' · <b style="color:var(--brand)">' + (isMe ? '轮到你走' : '思考中…') + '</b>' : '') + '</div></div>' +
-    (showClock ? '<div class="clock' + (t && cl <= 10 ? ' warn' : '') + '">' + (t ? '0:' + ('0' + cl).slice(-2) : '1:00') + '</div>' : '<div class="muted" style="font-size:12px">不计时</div>') + '</div>';
+    (showClock ? '<div class="clock' + (t && cl <= 10 ? ' warn' : '') + '">' + (t ? Math.floor(cl / 60) + ':' + ('0' + cl % 60).slice(-2) : '1:00') + '</div>' : '<div class="muted" style="font-size:12px">不计时</div>') + '</div>';
 }
 function renderSide() {
   var oppScore = mode === 'ai' ? null : 1080;
@@ -191,12 +198,12 @@ function renderSide() {
 function renderActions() {
   var A = document.getElementById('actions');
   if (st === 'waiting' || st === 'ready') { A.innerHTML = '<a class="btn" style="width:100%;justify-content:center" href="lobby.html">离开房间</a>' +
-    '<div class="muted" style="font-size:12px;margin-top:8px;line-height:1.6">开局前可以随时离开。房间里没有人时自动关闭；房主离开时房间留给另一名玩家，由他成为房主 <span class="tbd" title="规则 R8：房间何时关闭、房主离开怎么办"></span></div>'; return; }
+    '<div class="muted" style="font-size:12px;margin-top:8px;line-height:1.6">开局前可以随时离开。房间里没有人时自动关闭；房主离开时房间留给另一名玩家，由他成为房主</div>'; return; }
   A.innerHTML = '<div class="row">' +
     '<button class="btn btn-danger" style="flex:1;justify-content:center" onclick="openModal(\'mResign\')">🏳 认输</button>' +
     (mode === 'online' ? '<button class="btn" style="flex:1;justify-content:center" onclick="askDraw()">🤝 求和</button>' : '') +
     '<button class="btn" style="flex:1;justify-content:center" onclick="openModal(\'mLeave\')">离开</button></div>' +
-    '<div class="muted" style="font-size:12px;margin-top:8px">认输、求和与中途离开的处理 <span class="tbd" title="规则 R5：认输按输棋计分；求和需对方同意，和棋积分不变；对局中离开按认输处理"></span></div>';
+    '<div class="muted" style="font-size:12px;margin-top:8px">认输、求和与中途离开的处理</div>';
 }
 function askDraw() { toast('已向对手发出求和，等待对方同意…'); setTimeout(function () { toast('对手拒绝了求和，对局继续'); }, 2200); }
 function startClock() {
@@ -232,7 +239,7 @@ function endGame(kind, reason) {
     '<div class="actions" style="justify-content:center">' +
     '<a class="btn" href="lobby.html">回到大厅</a>' +
     '<button class="btn btn-primary" onclick="closeModal(\'mResult\');' + (mode === 'ai' ? 'newGame()' : 'setState(\'ready\')') + '">再来一局</button></div>' +
-    (mode === 'online' ? '<div class="muted" style="font-size:12px;text-align:center;margin-top:10px">再来一局：双方留在房间，都点“准备”后重新随机开局 <span class="tbd" title="规则 R6：一局结束后能否在同一房间再来一局"></span></div>' : '');
+    (mode === 'online' ? '<div class="muted" style="font-size:12px;text-align:center;margin-top:10px">再来一局：双方留在房间，都点“准备”后重新随机开局</div>' : '');
   openModal('mResult');
   renderTopbar({ crumb: '中国象棋 · 盲棋', score: after });
 }
@@ -265,7 +272,7 @@ function init() {
       '<button class="btn" style="margin-top:6px" onclick="setState(\'ready\')">（原型）模拟 li_xiaoming 加入</button>');
   } else if (st === 'ready') {
     render();
-    overlay('<h2 style="margin:0">双方已就位</h2><div class="muted">两人都点“准备”后自动开局，红黑方随机分配，红方先走 <span class="tbd" title="规则 R3（红黑分配）、R4（准备后开局）"></span></div>' +
+    overlay('<h2 style="margin:0">双方已就位</h2><div class="muted">两人都点“准备”后自动开局，红黑方随机分配，红方先走</div>' +
       '<div class="row" style="gap:30px;margin:10px 0"><div><span class="avatar" style="width:52px;height:52px;font-size:20px">D</span><div style="margin-top:6px">deon_wang</div><div class="muted" style="font-size:12px">积分 1000</div><span class="badge" id="myReady">未准备</span></div>' +
       '<div style="font-size:26px;font-weight:900;color:var(--brand)">VS</div>' +
       '<div><span class="avatar" style="width:52px;height:52px;font-size:20px;background:linear-gradient(135deg,#ff8a5c,#d9466f)">L</span><div style="margin-top:6px">li_xiaoming</div><div class="muted" style="font-size:12px">积分 1080</div><span class="badge badge-ok">已准备</span></div></div>' +
@@ -319,6 +326,8 @@ st = protoPanel(mode === 'ai' ? [
   {id:'draw', label:'和棋（不变）'},
   {id:'playing', label:'→ 切换到人机对局', params:'mode=ai'}
 ], '对局中可直接点击走子；对手由原型脚本自动应着。“重新随机”可看到每局暗子排列不同。', mode === 'ai' ? 'mode=ai' : '');
-drawGrid();
+computeSize(); drawGrid();
+var _rw = window.innerWidth;
+window.addEventListener('resize', function () { if (window.innerWidth === _rw) return; _rw = window.innerWidth; computeSize(); drawGrid(); render(); });
 document.getElementById('board').onclick = function (e) { var p = nearest(e); if (p[0] >= 0 && p[0] <= 8 && p[1] >= 0 && p[1] <= 9) clickAt(p[0], p[1]); };
 init();

@@ -84,3 +84,20 @@ input.err { border-color: var(--bad); }
 .proto-panel a.cur { background: #d9a400; color: #fff; }
 .proto-panel .grp { margin-top: 6px; font-weight: 700; color: #8a6d00; }
 .proto-panel .note { color: #7a6420; margin-top: 8px; line-height: 1.5; }
+
+/* 窄屏（手机）适配 */
+html, body { overflow-x: hidden; }
+.wallet .w, .wallet .w b { white-space: nowrap; }
+@media (max-width: 720px) {
+  .topbar { padding: 0 10px; gap: 8px; height: 52px; }
+  .logo { font-size: 16px; }
+  .topbar .crumb, .topbar .uname, .wallet .lbl { display: none; }
+  .wallet { gap: 6px; flex: none; }
+  .wallet .w { padding: 3px 8px; font-size: 12px; }
+  .user-menu > button { padding: 2px !important; }
+  .avatar { width: 30px; height: 30px; }
+  .user-menu .dropdown { width: min(260px, 90vw); }
+  .proto-panel { width: 190px; right: 6px; bottom: 6px; }
+  .toast { top: 62px; max-width: 90vw; }
+}
+.layout > * { min-width: 0; }

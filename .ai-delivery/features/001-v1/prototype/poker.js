@@ -81,15 +81,60 @@ function cardHtml(c, cls) { var red = c.s === '♥' || c.s === '♦'; return '<d
 var WIN5 = ['Q♥','Q♣','Q♠','K♥','9♥'];
 
 /* ---------- 绘制 ---------- */
-var CX = 450, CY = 250, RX = 400, RY = 240;
-function seatPos(i) { var a = (90 + i * 40) * Math.PI / 180; return [CX + RX * Math.cos(a), CY + RY * Math.sin(a)]; }
+/* 牌桌几何：按容器宽度算出座位、下注筹码、中央区域的位置，保证互不重叠 */
+function pokerLayout(W) {
+  var c = W < 760;
+  // 窄屏座位宽度：保证相邻座位（最近的两对）左右错开
+  var swc = Math.floor(Math.min(78, (0.342 * W - 6.74) / 1.342, (0.3215 * W - 6.57) / 1.3215)) - 2;
+  var L = { compact: c, W: W, sw: c ? swc : 140, sh: c ? 110 : 144, cw: c ? 26 : 56, ch: c ? 37 : 78, cg: c ? 3 : 8,
+    scw: c ? 24 : 38, sch: c ? 34 : 54, fs: c ? (swc < 74 ? 10 : 11) : 13, cbw: c ? 148 : 340, cbh: c ? 132 : 165, chipW: 70, chipH: 22 };
+  var rx = W / 2 - L.sw / 2 - 4;
+  function rect(x, y, w, h) { return { l: x - w / 2, r: x + w / 2, t: y - h / 2, b: y + h / 2 }; }
+  function hit(p, q, gap) { return p.l < q.r + gap && q.l < p.r + gap && p.t < q.b + gap && q.t < p.b + gap; }
+  for (var ry = Math.max(L.sh, rx * 0.48); ry < 3000; ry += 4) {
+    var cx = W / 2, cy = ry + L.sh / 2 + 4, seats = [], chips = [], rs = [], ok = true;
+    for (var i = 0; i < 9; i++) {
+      var a = (90 + i * 40) * Math.PI / 180, x = cx + rx * Math.cos(a), y = cy + ry * Math.sin(a);
+      seats.push([x, y]); rs.push(rect(x, y, L.sw, L.sh));
+      var dx = cx - x, dy = cy - y, len = Math.sqrt(dx * dx + dy * dy), ux = dx / len, uy = dy / len;
+      var d = Math.min(Math.abs(ux) > 1e-6 ? (L.sw / 2) / Math.abs(ux) : 1e9, Math.abs(uy) > 1e-6 ? (L.sh / 2) / Math.abs(uy) : 1e9) + L.chipW / 2 * Math.abs(ux) + L.chipH / 2 * Math.abs(uy) + 8;
+      chips.push([x + ux * d, y + uy * d]);
+    }
+    var cen = rect(cx, cy, L.cbw, L.cbh);
+    for (i = 0; i < 9 && ok; i++) {
+      if (hit(rs[i], cen, 4)) ok = false;
+      for (var j = i + 1; j < 9 && ok; j++) if (hit(rs[i], rs[j], 4)) ok = false;
+      if (!c) { // 宽屏：下注筹码画在座位与中央之间
+        var cr = rect(chips[i][0], chips[i][1], L.chipW, L.chipH);
+        if (hit(cr, cen, 2)) ok = false;
+        for (j = 0; j < 9 && ok; j++) { if (hit(cr, rs[j], 2)) ok = false; if (j > i && hit(cr, rect(chips[j][0], chips[j][1], L.chipW, L.chipH), 2)) ok = false; }
+      }
+    }
+    if (ok) break;
+  }
+  L.rx = rx; L.ry = ry; L.cx = cx; L.cy = cy; L.H = Math.ceil(2 * ry + L.sh + 8); L.seats = seats; L.chips = chips;
+  return L;
+}
+var G;
+function applyLayout() {
+  var T = document.getElementById('table');
+  G = pokerLayout(T.clientWidth || 900);
+  T.style.height = G.H + 'px';
+  ['cw','ch','cg'].forEach(function (k) { T.style.setProperty('--' + k, G[k] + 'px'); });
+  T.style.setProperty('--sw-cw', G.scw + 'px'); T.style.setProperty('--sw-ch', G.sch + 'px'); T.style.setProperty('--fs', G.fs + 'px');
+  var F = document.getElementById('felt'), fw = G.rx * 1.62, fh = G.ry * 1.5;
+  F.style.left = (G.cx - fw / 2) + 'px'; F.style.top = (G.cy - fh / 2) + 'px'; F.style.width = fw + 'px'; F.style.height = fh + 'px';
+  F.style.borderWidth = (G.compact ? 8 : 14) + 'px';
+  var C = document.getElementById('center'); C.style.left = G.cx + 'px'; C.style.top = G.cy + 'px'; C.style.width = G.cbw + 'px';
+}
 function draw() {
   var T = document.getElementById('table');
+  if (!G || Math.abs((T.clientWidth || 900) - G.W) > 1) applyLayout();
   T.querySelectorAll('.seat,.betchip').forEach(function (e) { e.remove(); });
   var reveal = street === 4;
   P.forEach(function (p, i) {
-    var pos = seatPos(i), el = document.createElement('div');
-    el.style.left = pos[0] + 'px'; el.style.top = (pos[1] - 50) + 'px';
+    var pos = G.seats[i], el = document.createElement('div');
+    el.style.left = (pos[0] - G.sw / 2) + 'px'; el.style.top = (pos[1] - G.sh / 2) + 'px'; el.style.width = G.sw + 'px'; el.style.height = G.sh + 'px';
     if (!p) {
       el.className = 'seat empty';
       el.innerHTML = '<div class="box" onclick="' + (st === 'buyin' ? 'openModal(\'mBuyin\')' : st === 'full' ? '' : 'toast(\'你已经在座位上\')') + '">' + (st === 'buyin' ? '空位<br><small>点击入座</small>' : '空位') + '</div>';
@@ -98,23 +143,24 @@ function draw() {
     var acting = phase === 'me' && p.me || (st === 'drop' && i === 1 && phase === 'drop');
     el.className = 'seat' + (acting ? ' act' : '') + (p.folded ? ' fold' : '') + (reveal && p.win ? ' win' : '');
     var cards = '';
-    if (street >= 0 && !p.sitout) {
+    if (street >= 0) {
       if (p.me || (reveal && !p.folded)) cards = p.cards.map(function (c) { return cardHtml(c, 'sm' + (reveal && p.win && WIN5.indexOf(cardTxt(c)) >= 0 ? ' hi' : '')); }).join('');
       else if (!p.folded) cards = '<div class="pc-card sm back"></div><div class="pc-card sm back"></div>';
     }
-    var role = i === DEALER ? 'D' : '';
     var sub = p.tag ? p.tag : (i === SB ? '小盲' : i === BB ? '大盲' : '');
+    if (G.compact && p.bet && street < 4) sub = (sub ? sub + ' ' : '下注 ') + fmt(p.bet);
     if (p.offline) sub = '<span style="color:var(--bad)">掉线中</span>';
     if (reveal && !p.folded && p.hand) sub = '<b style="color:' + (p.win ? 'var(--ok)' : 'var(--text)') + '">' + p.hand + (p.win ? ' · 赢 ' + fmt(p.win) : '') + '</b>';
-    var timer = acting ? '<div class="timer"><i id="tbar" style="width:' + (100 * (p.me ? myLeft : 18) / 30) + '%"></i></div><div class="tag" id="tsec">' + (p.me ? myLeft : 18) + ' 秒</div>' : '';
-    el.innerHTML = '<div class="cards">' + cards + '</div><div class="box">' + (role ? '<span class="dbtn">D</span>' : '') +
-      '<div class="nm">' + p.name + (p.me ? '（我）' : '') + '</div><div class="stk">' + fmt(p.stack) + '</div><div class="tag">' + (sub || '&nbsp;') + '</div>' + timer + '</div>';
+    var secs = p.me ? myLeft : 18;
+    if (acting) sub = '<span id="tsec">' + secs + ' 秒</span>' + (p.offline ? ' · <span style="color:var(--bad)">掉线</span>' : '');
+    el.innerHTML = '<div class="box">' + (i === DEALER ? '<span class="dbtn" title="庄家">D</span>' : '') +
+      '<div class="cards">' + cards + '</div>' +
+      '<div class="nm"' + (p.me ? ' style="color:var(--brand)"' : '') + '>' + p.name + (p.me && !G.compact ? '（我）' : '') + '</div><div class="stk">' + fmt(p.stack) + '</div><div class="tag">' + (sub || '&nbsp;') + '</div>' +
+      (acting ? '<div class="timer"><i id="tbar" style="width:' + (100 * secs / 30) + '%"></i></div>' : '') + '</div>';
     T.appendChild(el);
-    if (p.bet && street < 4) {
-      var b = document.createElement('div'); b.className = 'seat betchip';
-      var bx = pos[0] + (CX - pos[0]) * .38, by = pos[1] + (CY - pos[1]) * .42;
-      b.style.left = bx + 'px'; b.style.top = by + 'px'; b.style.width = '80px'; b.style.marginLeft = '-40px';
-      b.innerHTML = '<span class="bet" style="position:static;transform:none">' + fmt(p.bet) + '</span>';
+    if (!G.compact && p.bet && street < 4) {
+      var b = document.createElement('div'); b.className = 'betchip';
+      b.style.left = G.chips[i][0] + 'px'; b.style.top = G.chips[i][1] + 'px'; b.textContent = fmt(p.bet);
       T.appendChild(b);
     }
   });
@@ -123,13 +169,13 @@ function draw() {
   var bc = ''; for (var k = 0; k < 5; k++) bc += k < shown ? cardHtml(BOARD[k], street === 4 && WIN5.indexOf(cardTxt(BOARD[k])) >= 0 ? 'hi' : '') : '<div class="pc-card slot"></div>';
   var pot = 0; P.forEach(function (p) { if (p) pot += p.contrib; });
   var cen = '';
-  if (street < 0) cen = '<div style="font-size:18px;font-weight:700">' + (st === 'waiting' ? '等待其他玩家入座…' : '下一手即将开始') + '</div><div class="muted" style="margin-top:6px">至少 2 名玩家入座才会开始发牌（当前 ' + P.filter(Boolean).length + '/9）</div><div class="muted" style="font-size:12px;margin-top:6px">满 2 人后 5 秒自动开始 <span class="tbd" title="规则 R10：开局方式"></span></div>';
+  if (street < 0) cen = '<div style="font-size:' + (G.compact ? 14 : 18) + 'px;font-weight:700">' + (st === 'waiting' ? '等待其他玩家入座…' : '下一手即将开始') + '</div><div class="muted" style="margin-top:6px;font-size:' + (G.compact ? 12 : 14) + 'px">至少 2 名玩家入座才会开始发牌（当前 ' + P.filter(Boolean).length + '/9）</div><div class="muted" style="font-size:12px;margin-top:6px">满 2 人后 5 秒自动开始</div>';
   else {
-    cen = '<div class="muted" style="font-size:12px;margin-bottom:6px">' + (street === 4 ? '摊牌' : SCRIPT[street].name) + '</div><div class="board-cards">' + bc + '</div><div class="pot">';
+    cen = '<div class="muted" style="font-size:12px;margin-bottom:' + (G.compact ? 3 : 6) + 'px">' + (street === 4 ? '摊牌' : SCRIPT[street].name) + '</div><div class="board-cards">' + bc + '</div><div class="pot">';
     if (street === 4) cen += '<span>主池 ' + fmt(_pots.main) + ' → tiger_k</span>' + (_pots.side ? '<span>' + (_pots.sideN > 1 ? '边池 ' : '退回 ') + fmt(_pots.side) + ' → tiger_k</span>' : '');
     else cen += '<span>底池 ' + fmt(pot) + '</span>';
     cen += '</div>';
-    if (street === 4) cen += '<div class="muted" style="font-size:12px;margin-top:8px">下一手将在 5 秒后自动开始 <span class="tbd" title="规则 R10"></span></div>';
+    if (street === 4) cen += '<div class="muted" style="font-size:' + (G.compact ? 11 : 12) + 'px;margin-top:6px">下一手 5 秒后自动开始</div>';
   }
   document.getElementById('center').innerHTML = cen;
   document.getElementById('seatCount').textContent = P.filter(Boolean).length + '/9 人';
@@ -149,10 +195,10 @@ function drawActions() {
     return;
   }
   var toCall = Math.min(curBet - me.bet, me.stack), minR = Math.min(Math.max(curBet * 2, 10) , me.bet + me.stack), maxR = me.bet + me.stack;
-  A.innerHTML = '<div><div style="font-weight:700;color:var(--brand)">轮到你行动</div><div class="muted" style="font-size:12px">剩余 <b id="mysec">' + myLeft + '</b> 秒，超时自动弃牌</div></div><span class="spacer"></span>' +
+  A.innerHTML = '<div class="turninfo"><div style="font-weight:700;color:var(--brand)">轮到你行动</div><div class="muted" style="font-size:12px">剩余 <b id="mysec">' + myLeft + '</b> 秒，超时自动弃牌</div></div><span class="spacer"></span>' +
     '<button class="btn btn-danger" onclick="myAction(\'fold\')">弃牌</button>' +
     (toCall <= 0 ? '<button class="btn" onclick="myAction(\'check\')">过牌</button>' : '<button class="btn btn-ok" onclick="myAction(\'call\')">跟注 ' + fmt(toCall) + '</button>') +
-    '<div style="display:flex;flex-direction:column;gap:4px"><input type="range" id="rng" min="' + minR + '" max="' + maxR + '" step="10" value="' + minR + '" oninput="document.getElementById(\'rv\').textContent=fmtChips(+this.value)">' +
+    '<div class="raise" style="display:flex;flex-direction:column;gap:4px"><input type="range" id="rng" min="' + minR + '" max="' + maxR + '" step="10" value="' + minR + '" oninput="document.getElementById(\'rv\').textContent=fmtChips(+this.value)">' +
     '<div class="row" style="gap:4px"><button class="btn btn-sm" onclick="setR(' + Math.max(minR, Math.round(potNow() / 2)) + ')">½池</button><button class="btn btn-sm" onclick="setR(' + Math.max(minR, potNow()) + ')">1池</button><button class="btn btn-sm" onclick="setR(' + maxR + ')">全下</button></div></div>' +
     '<button class="btn btn-primary" onclick="myAction(\'raise\',+document.getElementById(\'rng\').value)">' + (curBet ? '加注到 ' : '下注 ') + '<span id="rv">' + fmt(minR) + '</span></button>';
 }
@@ -171,7 +217,7 @@ function settle() {
     '<div class="kv"><span class="muted">桌上筹码</span><span>1,000 → ' + fmt(me.stack) + '</span></div>' +
     '<div class="kv"><span class="muted">账户筹码</span><span>' + '<span class="' + (before < 0 ? 'neg' : '') + '">' + fmt(before) + '</span> → <b class="neg">' + fmt(after) + '</b></span></div>' +
     '<div class="alert alert-info" style="margin-top:12px">账户筹码为负也可以继续玩，再输会继续往下扣。象棋积分不受影响（仍为 1000）。</div>' +
-    '<div class="muted" style="font-size:12px;line-height:1.6">桌上筹码输光（为 0）时，下一手开始前自动再带入 1,000，并计入账户筹码，不用离桌 <span class="tbd" title="规则 R11：桌上筹码输光后怎么办"></span></div>' +
+    '<div class="muted" style="font-size:12px;line-height:1.6">桌上筹码输光（为 0）时，下一手开始前自动再带入 1,000，并计入账户筹码，不用离桌</div>' +
     '<div class="actions"><a class="btn" href="lobby.html?state=poker">离桌回大厅</a><button class="btn btn-primary" onclick="closeModal(\'mSettle\')">继续下一手</button></div>';
   if (st === 'lost' || window._userPlayed) openModal('mSettle');
 }
@@ -219,7 +265,7 @@ function init() {
     if (st === 'autofold') {
       act(0, 'fold'); P[0].tag = '超时弃牌'; logs[logs.length - 1] = 'deon_wang 超时，自动弃牌'; phase = 'others';
       others(function (i, p) { if (!p.folded && !p.allin && p.bet < curBet) act(i, 'call'); });
-      banner('你 30 秒内没有行动，系统已自动替你弃牌。连续 2 手超时将自动离桌并释放座位 <span class="tbd" title="规则 R13：一直不行动的玩家如何处理"></span>', 'alert-warn');
+      banner('你 30 秒内没有行动，系统已自动替你弃牌。连续 2 手超时将自动离桌并释放座位', 'alert-warn');
     }
     if (st === 'lost') window._userPlayed = true;
     if (st === 'leave') openModal('mLeave');
@@ -239,3 +285,5 @@ st = protoPanel([
   {id:'leave', label:'离桌'}
 ], '在“翻牌前”状态下点击弃牌/跟注/加注，可以一路推进到摊牌和结算。其他玩家的动作由原型脚本给出。');
 init();
+var _pw = window.innerWidth;
+window.addEventListener('resize', function () { if (window.innerWidth === _pw) return; _pw = window.innerWidth; G = null; draw(); });

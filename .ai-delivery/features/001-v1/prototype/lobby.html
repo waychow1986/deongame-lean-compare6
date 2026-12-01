@@ -25,7 +25,20 @@
   .opt label.on { border-color: var(--brand); background: rgba(245,185,66,.08); }
   .opt input { display: none; } .opt small { display: block; color: var(--muted); margin-top: 4px; line-height: 1.5; }
   .kv { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .room.off { opacity: .7; }
   .pager { display: flex; justify-content: center; gap: 6px; margin-top: 16px; }
+  @media (max-width: 720px) {
+    .layout { grid-template-columns: 1fr; padding: 12px 12px 90px; gap: 12px; }
+    .games { display: flex; gap: 8px; } .games .g { flex: 1; margin: 0; padding: 10px; min-width: 0; }
+    .games .g .ico { font-size: 20px; } .games .g b { font-size: 13px; } .games .g small { display: none; }
+    aside .card { display: none; }
+    .toolbar { flex-wrap: wrap; } .toolbar h2 { width: 100%; font-size: 17px !important; } .toolbar input { flex: 1; width: auto; min-width: 0; }
+    .toolbar .spacer { display: none; } .filters .fnote { width: 100%; }
+    .rooms { grid-template-columns: 1fr; }
+    .opt { flex-direction: column; }
+    .empty { padding: 40px 14px; }
+    #mReconnect .modal, #mJoinFail .modal { width: auto !important; }
+  }
 </style></head>
 <body>
 <div id="topbar"></div>
@@ -52,8 +65,8 @@
       <button class="btn btn-primary" onclick="openCreate()">＋ 开房间</button>
     </div>
     <div class="toolbar filters">
-      <button class="on">全部</button><button>可加入</button><button>对局中</button>
-      <span class="muted" style="font-size:12px">对局中或已满的房间不能加入 <span class="tbd" title="规则 R7：大厅显示哪些房间、哪些能加入"></span></span>
+      <button class="on">全部</button><button>可加入</button><button>对局中/已满</button>
+      <span class="muted fnote" style="font-size:12px">对局中、已满的房间不能加入</span>
     </div>
     <div id="list"></div>
   </main>
@@ -73,23 +86,23 @@
         <label data-v="online" class="on"><input type="radio" name="m">👥 联机对战<small>等待另一名玩家加入；分出胜负计积分</small></label>
         <label data-v="ai"><input type="radio" name="m">🤖 和电脑对战<small>立即开局；不计积分</small></label>
       </div></div>
-    <div class="muted" style="font-size:12px" id="sideNote">红黑方开局时随机分配，红方先走 <span class="tbd" title="规则 R3：红黑方如何分配"></span></div>
+    <div class="muted" style="font-size:12px" id="sideNote">红黑方开局时随机分配，红方先走</div>
   </div>
   <div id="pkOpts" style="display:none">
     <div class="kv"><span class="muted">座位数</span><span>9（至少 2 人入座开始）</span></div>
-    <div class="kv"><span class="muted">盲注</span><span>小盲 5 / 大盲 10 <span class="tbd" title="规则 R9：德扑盲注额"></span></span></div>
+    <div class="kv"><span class="muted">盲注</span><span>小盲 5 / 大盲 10</span></div>
     <div class="kv"><span class="muted">每次入座带入</span><span>1,000（固定）</span></div>
     <div class="kv"><span class="muted">行动限时</span><span>30 秒，超时自动弃牌</span></div>
   </div>
   <div class="field" style="margin-top:14px" id="nameField"><label>房间名称</label><input id="roomName" value="deon_wang 的房间" maxlength="20">
-    <div class="hint">最多 20 个字，默认“用户名 的房间” <span class="tbd" title="规则 R7"></span></div></div>
+    <div class="hint">最多 20 个字，默认“用户名 的房间”</div></div>
   <div class="actions"><button class="btn" onclick="closeModal('mCreate')">取消</button><button class="btn btn-primary" onclick="doCreate()">创建并进入</button></div>
 </div></div>
 
 <!-- 加入失败 -->
 <div class="mask" id="mJoinFail"><div class="modal" style="width:380px">
   <h3>无法加入房间</h3>
-  <div class="alert alert-err">房间 1031 的对局已经开始（或人数已满），不能再加入。</div>
+  <div class="alert alert-err">你点“加入”的同时，房间 1021 已被其他玩家加入并开始对局，不能再加入。</div>
   <div class="muted" style="font-size:13px">房间列表已刷新，你可以换一个房间，或自己开一个。</div>
   <div class="actions"><button class="btn" onclick="closeModal('mJoinFail')">知道了</button><button class="btn btn-primary" onclick="closeModal('mJoinFail');openCreate()">开房间</button></div>
 </div></div>
@@ -100,7 +113,7 @@
   <h3>正在回到对局…</h3>
   <div class="muted" style="margin-bottom:12px">中国象棋 · 房间 1024 · 对手 li_xiaoming</div>
   <div class="alert alert-warn" style="text-align:left">对局还在进行，当前轮到你走，剩余 <b id="rcLeft">38</b> 秒。超过限时未回到对局将判负。</div>
-  <div class="muted" style="font-size:12px;margin-bottom:10px">登录后自动进入原对局 <span class="tbd" title="规则 R14：重新登录后直接回到对局（推荐）；备选：在大厅提示，由玩家点击回到对局"></span></div>
+  <div class="muted" style="font-size:12px;margin-bottom:10px">登录后自动进入原对局</div>
   <div class="actions" style="justify-content:center"><a class="btn btn-primary" href="xiangqi.html?state=back">立即回到对局</a></div>
 </div></div>
 
@@ -113,7 +126,7 @@ var st = protoPanel([
   {id:'many', label:'房间很多（分页）'},
   {id:'error', label:'加载失败'},
   {id:'create', label:'开房间弹窗', group:'操作'},
-  {id:'joinfail', label:'加入失败（已开始/已满）'},
+  {id:'joinfail', label:'加入失败（点击时房间刚满）'},
   {id:'reconnect', label:'掉线后重新登录回到对局'},
   {id:'profile', label:'个人信息（积分/筹码）'}
 ], '点“加入”进入对应房间；点“开房间”选择游戏与对战方式。');
@@ -137,16 +150,18 @@ else rooms = [xqRoom(0,'wait'), xqRoom(1,'wait'), xqRoom(2,'play'), xqRoom(3,'wa
 if (st === 'many') { rooms = []; for (var i = 0; i < 24; i++) rooms.push(xqRoom(i, i % 3 === 2 ? 'play' : 'wait')); }
 
 function roomHtml(r) {
-  var badge = r.status === 'wait' ? '<span class="badge badge-ok">等待中</span>' : r.status === 'full' ? '<span class="badge badge-full">已满</span>' : '<span class="badge badge-busy">对局中</span>';
+  // 能加入：象棋只有“等待中”；德扑有空位即可入座（牌局进行中则从下一手开始参与）
+  var canJoin = isPk ? r.cnt < r.max : r.status === 'wait';
+  var badge = canJoin ? '<span class="badge badge-ok">' + (isPk && r.status === 'play' ? '可入座' : '等待中') + '</span>'
+    : r.status === 'full' || (isPk && r.cnt >= r.max) ? '<span class="badge badge-full">已满</span>' : '<span class="badge badge-busy">对局中</span>';
   var seats = ''; for (var i = 0; i < r.max; i++) seats += '<i class="' + (i < r.cnt ? 'f' : '') + '"></i>';
-  var canJoin = isPk ? r.cnt < 9 : r.status === 'wait';
   var href = isPk ? 'poker.html?state=buyin' : 'xiangqi.html?state=ready';
-  return '<div class="room"><div class="t"><b>' + r.name + '</b><span class="spacer"></span>' + badge + '</div>' +
+  var right = canJoin ? '<a class="btn btn-sm btn-primary" href="' + href + '">' + (isPk ? '入座' : '加入') + '</a>'
+    : '<span class="muted" style="font-size:12px">' + (r.status === 'full' || (isPk && r.cnt >= r.max) ? '人数已满' : '对局进行中') + '</span>';
+  return '<div class="room' + (canJoin ? '' : ' off') + '"><div class="t"><b>' + r.name + '</b><span class="spacer"></span>' + badge + '</div>' +
     '<div class="no">房间号 ' + r.no + ' · 房主 ' + r.host + (isPk ? '' : '（积分 ' + r.hostScore + '）') + '</div>' +
-    '<div class="row"><div class="seats">' + seats + '</div><span class="muted" style="font-size:12px">' + r.cnt + '/' + r.max + '</span><span class="spacer"></span>' +
-    (canJoin ? '<a class="btn btn-sm btn-primary" href="' + href + '">' + (isPk ? '入座' : '加入') + '</a>'
-             : '<button class="btn btn-sm" ' + (r.status === 'full' ? 'disabled' : 'onclick="openModal(\'mJoinFail\')"') + '>' + (r.status === 'full' ? '已满' : '加入') + '</button>') +
-    '</div>' + (isPk && r.status === 'play' && r.cnt < 9 ? '<div class="muted" style="font-size:12px">牌局进行中，入座后从下一手开始参与</div>' : '') + '</div>';
+    '<div class="row"><div class="seats">' + seats + '</div><span class="muted" style="font-size:12px">' + r.cnt + '/' + r.max + '</span><span class="spacer"></span>' + right + '</div>' +
+    (isPk && canJoin && r.status === 'play' ? '<div class="muted" style="font-size:12px">牌局进行中，入座后从下一手开始参与</div>' : '') + '</div>';
 }
 var L = document.getElementById('list');
 if (st === 'empty') {
@@ -170,7 +185,7 @@ function syncCreate() {
   document.getElementById('xqOpts').style.display = cGame === 'xq' ? '' : 'none';
   document.getElementById('pkOpts').style.display = cGame === 'pk' ? '' : 'none';
   document.getElementById('nameField').style.display = (cGame === 'xq' && cMode === 'ai') ? 'none' : '';
-  document.getElementById('sideNote').innerHTML = cMode === 'ai' && cGame === 'xq' ? '你执红先走，电脑执黑 <span class="tbd" title="规则 R3：人机对局时玩家执红还是随机"></span>' : '红黑方开局时随机分配，红方先走 <span class="tbd" title="规则 R3：红黑方如何分配"></span>';
+  document.getElementById('sideNote').innerHTML = cMode === 'ai' && cGame === 'xq' ? '你执红先走，电脑执黑' : '红黑方开局时随机分配，红方先走';
   document.getElementById('roomName').value = 'deon_wang 的' + (cGame === 'pk' ? '牌桌' : '房间');
 }
 function openCreate() { syncCreate(); openModal('mCreate'); }
