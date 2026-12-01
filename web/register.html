@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>注册 - DeonGame</title>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/auth.css"></head>
+<body>
+<main class="auth-wrap">
+  <div class="auth">
+    <span class="logo">Deon<span>Game</span></span>
+    <div class="sub">对战游戏大厅 · 注册新账号</div>
+    <div class="games"><span class="badge">♜ 中国象棋 · 盲棋</span><span class="badge">♠ 德州扑克</span></div>
+    <div class="card" id="formCard">
+      <h1 style="margin:0 0 16px;font-size:20px">注册</h1>
+      <div id="alert" role="alert"></div>
+      <form id="f" novalidate>
+        <div class="field"><label for="u">用户名</label><input id="u" name="username" placeholder="3～16 位，中文、字母、数字或下划线" autocomplete="username" maxlength="40">
+          <div class="hint">用户名就是在大厅和对局里显示的名字，注册后不可修改。</div><div class="msg" id="um"></div></div>
+        <div class="field"><label for="p">密码</label><input id="p" name="password" type="password" placeholder="6～32 位" autocomplete="new-password" maxlength="64"><div class="msg" id="pm"></div></div>
+        <div class="field"><label for="p2">确认密码</label><input id="p2" name="confirmPassword" type="password" placeholder="再输入一次密码" autocomplete="new-password" maxlength="64"><div class="msg" id="p2m"></div></div>
+        <button id="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px" type="submit">注册</button>
+      </form>
+      <div class="foot">已有账号？<a href="/login">登录</a></div>
+    </div>
+    <div class="card" id="okCard" style="display:none;text-align:center" role="status">
+      <div style="font-size:42px" aria-hidden="true">🎉</div>
+      <h2 style="margin:6px 0">注册成功</h2>
+      <div class="muted" style="margin-bottom:16px">欢迎你，<b id="newName"></b></div>
+      <div class="row" style="justify-content:center;gap:24px;margin-bottom:18px">
+        <div><div class="muted" style="font-size:12px">象棋初始积分</div><div style="font-size:24px;font-weight:700" id="newScore">1000</div></div>
+        <div><div class="muted" style="font-size:12px">德扑账户筹码</div><div style="font-size:24px;font-weight:700" id="newChips">0</div></div>
+      </div>
+      <div class="muted" style="font-size:12px;margin-bottom:14px">已自动登录，<span id="cd">3</span> 秒后进入大厅</div>
+      <a class="btn btn-primary" href="/lobby">立即进入大厅</a>
+    </div>
+  </div>
+</main>
+<script src="/app.js"></script>
+<script src="/register.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+  .layout { max-width: 1180px; margin: 0 auto; padding: 22px 24px 120px; display: grid; grid-template-columns: 240px 1fr; gap: 20px; }
+  .games .g { display: block; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); margin-bottom: 10px; cursor: pointer; color: var(--text); }
+  .games .g:hover { text-decoration: none; border-color: #4a5a80; }
+  .games .g.on { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand) inset; }
+  .games .g .ico { font-size: 28px; }
+  .games .g b { display: block; margin-top: 4px; font-size: 15px; }
+  .games .g small { color: var(--muted); }
+  .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .toolbar input { width: 220px; }
+  .filters button { padding: 6px 12px; }
+  .filters button.on { border-color: var(--brand); color: var(--brand); }
+  .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .room { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .room .t { display: flex; align-items: center; gap: 8px; } .room .t b { font-size: 15px; }
+  .room .no { color: var(--muted); font-size: 12px; }
+  .seats { display: flex; gap: 4px; } .seats i { width: 14px; height: 14px; border-radius: 50%; background: #2a3550; display: inline-block; } .seats i.f { background: var(--ok); }
+  .empty { text-align: center; padding: 70px 20px; color: var(--muted); background: var(--panel); border: 1px dashed var(--line); border-radius: 12px; }
+  .empty .big { font-size: 46px; }
+  .opt { display: flex; gap: 10px; } .opt label { position: relative; flex: 1; border: 1px solid var(--line); border-radius: 10px; padding: 12px; cursor: pointer; }
+  .opt label.on { border-color: var(--brand); background: rgba(245,185,66,.08); }
+  .opt input { position: absolute; opacity: 0; width: 1px; height: 1px; } .opt small { display: block; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+  .kv { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .room.off { opacity: .7; }
+  .pager { display: flex; justify-content: center; gap: 6px; margin-top: 16px; }
+  @media (max-width: 720px) {
+    .layout { grid-template-columns: 1fr; padding: 12px 12px 90px; gap: 12px; }
+    .games { display: flex; gap: 8px; } .games .g { flex: 1; margin: 0; padding: 10px; min-width: 0; }
+    .games .g .ico { font-size: 20px; } .games .g b { font-size: 13px; } .games .g small { display: none; }
+    aside .card { display: none; }
+    .toolbar { flex-wrap: wrap; } .toolbar h2 { width: 100%; font-size: 17px !important; } .toolbar input { flex: 1; width: auto; min-width: 0; }
+    .toolbar .spacer { display: none; } .filters .fnote { width: 100%; }
+    .rooms { grid-template-columns: 1fr; }
+    .opt { flex-direction: column; }
+    .empty { padding: 40px 14px; }
+    #mReconnect .modal, #mJoinFail .modal { width: auto !important; }
+  }
+  .games .g { width: 100%; text-align: left; font: inherit; }
+  .opt label:focus-within { outline: 2px solid var(--brand); }
+  .room .t b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .layout { padding-bottom: 60px; }

@@ -1,0 +1,60 @@
+  .layout { max-width: 1180px; margin: 0 auto; padding: 14px 20px 120px; }
+  .roomhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; position: relative; z-index: 5; }
+  .roomhead h2 { margin: 0; font-size: 18px; }
+  .tablewrap { position: relative; width: 100%; margin: 0 auto; }
+  .felt { position: absolute; border-radius: 50%;
+    background: radial-gradient(ellipse at center, #22844f 0, #145d37 68%, #0d4127 100%); border: 14px solid #5b3a1e;
+    box-shadow: 0 0 0 4px #2d1c0e, 0 20px 50px rgba(0,0,0,.6), inset 0 0 40px rgba(0,0,0,.5); }
+  .center { position: absolute; transform: translate(-50%,-50%); text-align: center; z-index: 1; }
+  .board-cards { display: flex; gap: var(--cg); justify-content: center; }
+  .pot { margin-top: 8px; display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .pot span { background: rgba(0,0,0,.4); padding: 3px 10px; border-radius: 99px; font-size: 13px; white-space: nowrap; }
+  .pc-card { width: var(--cw); height: var(--ch); border-radius: 6px; background: #fff; color: #111; display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+    font-weight: 800; font-size: calc(var(--cw) * .4); box-shadow: 0 2px 5px rgba(0,0,0,.4); line-height: 1; flex: none; }
+  .pc-card small { font-size: calc(var(--cw) * .4); margin-top: 2px; } .pc-card.red { color: #d0182a; }
+  .pc-card.back { background: repeating-linear-gradient(45deg, #2c4fa8 0 5px, #213c84 5px 10px); border: 2px solid #fff; }
+  .pc-card.slot { background: rgba(255,255,255,.07); border: 2px dashed rgba(255,255,255,.22); box-shadow: none; }
+  .pc-card.sm { width: var(--sw-cw); height: var(--sw-ch); font-size: calc(var(--sw-cw) * .42); border-radius: 4px; }
+  .pc-card.sm small { font-size: calc(var(--sw-cw) * .42); margin-top: 1px; }
+  .pc-card.hi { box-shadow: 0 0 0 3px var(--brand), 0 2px 5px rgba(0,0,0,.4); }
+  /* 座位：手牌在框内上方，名字、筹码、状态在下方，互不遮挡 */
+  .seat { position: absolute; z-index: 2; }
+  .seat .box { height: 100%; background: rgba(15,20,32,.94); border: 2px solid var(--line); border-radius: 10px; padding: 4px 5px; position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; overflow: hidden; text-align: center; }
+  .seat.act .box { border-color: var(--brand); box-shadow: 0 0 14px rgba(245,185,66,.55); }
+  .seat.win .box { border-color: var(--ok); box-shadow: 0 0 16px rgba(60,207,126,.6); }
+  .seat.fold .box > * { opacity: .45; }
+  .seat .cards { display: flex; gap: 3px; justify-content: center; height: var(--sw-ch); flex: none; }
+  .seat .nm { font-size: var(--fs); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .seat .stk { font-size: var(--fs); color: var(--brand); font-variant-numeric: tabular-nums; }
+  .seat .tag { font-size: calc(var(--fs) - 1px); color: var(--muted); line-height: 1.25; }
+  .seat .dbtn { position: absolute; right: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; color: #111; font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .seat .timer { width: 100%; height: 4px; border-radius: 2px; background: #2a3550; overflow: hidden; flex: none; } .seat .timer i { display: block; height: 100%; background: var(--brand); }
+  .seat.empty .box { border-style: dashed; background: rgba(15,20,32,.55); color: var(--muted); justify-content: center; cursor: pointer; font-size: var(--fs); }
+  .betchip { position: absolute; transform: translate(-50%,-50%); z-index: 1; background: #f5b942; color: #1b1300; font-weight: 700; font-size: 12px; padding: 2px 8px; border-radius: 99px; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,.4); }
+  .actionbar { margin: 12px auto 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .actionbar .btn { padding: 10px 16px; font-size: 15px; }
+  .actionbar input[type=range] { width: 160px; padding: 0; }
+  .infos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .log { font-size: 12px; line-height: 1.8; max-height: 220px; overflow: auto; }
+  .kv { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  @media (max-width: 720px) {
+    .layout { padding: 10px 10px 90px; }
+    .roomhead h2 { width: 100%; font-size: 16px; } .roomhead .badge { font-size: 11px; }
+    .infos { grid-template-columns: 1fr; }
+    .actionbar { padding: 10px; gap: 8px; } .actionbar > .btn { flex: 1; justify-content: center; padding: 10px 8px; font-size: 14px; }
+    .actionbar .turninfo { width: 100%; } .actionbar .spacer { display: none; }
+    .actionbar .raise { width: 100%; display: flex; flex-direction: column; gap: 6px; } .actionbar input[type=range] { width: 100%; }
+    .seat .dbtn { width: 15px; height: 15px; font-size: 9px; right: 2px; top: auto; bottom: 2px; }
+  }
+  /* 实现补充 */
+  .seat.empty .box { padding: 4px; }
+  .seat.empty .box button { font-size: var(--fs); padding: 4px 8px; }
+  .seat .box .cards [role=img] { flex: none; }
+  .seat.off .box { border-color: #82303b; }
+  .center .msg { font-weight: 700; }
+  .pot span.win { background: rgba(60,207,126,.25); }
+  .actionbar .raise .row .btn { padding: 4px 10px; font-size: 12px; }
+  .actionbar input[type=range] { accent-color: var(--brand); }
+  .actionbar .pc-card.sm { width: 30px; height: 42px; font-size: 13px; border-radius: 4px; }
+  .actionbar .pc-card.sm small { font-size: 13px; }

@@ -1,0 +1,47 @@
+import { createApp } from './app.js';
+import { ConfigError, readConfig } from './config.js';
+import { createPool } from './db/pool.js';
+import { migrate } from './db/migrate.js';
+import { log } from './log.js';
+
+async function main(): Promise<void> {
+  let cfg;
+  try {
+    cfg = readConfig();
+  } catch (err) {
+    log.fatal(err instanceof ConfigError ? err.message : '读取配置失败', { event: 'config_error' });
+    process.exit(1);
+  }
+  const pool = createPool(cfg.db);
+  try {
+    const applied = await migrate(pool);
+    log.info('数据库迁移完成', { event: 'migrated', applied });
+  } catch (err) {
+    log.fatal('数据库迁移失败', { event: 'migrate_failed', err });
+    process.exit(1);
+  }
+  const app = createApp({ db: pool, testHooksKey: cfg.testHooksKey });
+  const port = await app.listen(cfg.port, '0.0.0.0');
+  log.info('服务已启动', { event: 'started', port, testHooks: cfg.testHooksKey !== null });
+
+  const shutdown = async (signal: string) => {
+    log.info('正在退出', { event: 'shutdown', signal });
+    const t = setTimeout(() => process.exit(0), 5000);
+    t.unref();
+    await app.close().catch(() => undefined);
+    await pool.end().catch(() => undefined);
+    process.exit(0);
+  };
+  process.on('SIGTERM', () => void shutdown('SIGTERM'));
+  process.on('SIGINT', () => void shutdown('SIGINT'));
+}
+
+process.on('uncaughtException', (err) => {
+  log.fatal('未捕获的异常', { event: 'uncaught_exception', err });
+  process.exit(1);
+});
+process.on('unhandledRejection', (err) => {
+  log.error('未处理的 Promise 拒绝', { event: 'unhandled_rejection', err: err instanceof Error ? err : String(err) });
+});
+
+void main();

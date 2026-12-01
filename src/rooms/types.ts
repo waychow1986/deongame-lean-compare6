@@ -1,0 +1,89 @@
+import type { Clock } from '../clock.js';
+import type { BalanceEntry } from '../db/users.js';
+
+export type GameKind = 'xiangqi' | 'poker';
+export type Mode = 'online' | 'ai';
+
+export interface MemberInfo {
+  userId: number;
+  username: string;
+  xiangqiScore: number;
+  pokerChips: number;
+}
+
+export interface RoomSummary {
+  id: string;
+  game: GameKind;
+  name: string;
+  owner: { username: string; xiangqiScore: number | null };
+  players: number;
+  capacity: 2 | 9;
+  status: 'waiting' | 'playing' | 'open' | 'full';
+  joinable: boolean;
+  createdAt: number;
+}
+
+export interface ActiveRoom {
+  roomId: string;
+  game: GameKind;
+  mode: Mode | null;
+  name: string;
+  inGame: boolean;
+  myTurnDeadline: number | null;
+}
+
+export interface Settlement {
+  rated: boolean;
+  applied: boolean;
+  /** 结算写库进行中（只读展示字段，见实现报告“实现中自定的事项”） */
+  pending: boolean;
+  entries: BalanceEntry[];
+}
+
+export interface Timing {
+  turnMs: number;
+  actionMs: number;
+  handGapMs: number;
+  aiDelayMs: number;
+  idleRemoveMs: number;
+  pollMs: number;
+}
+
+/** 房间实现访问外部的接口（由注册表提供）。 */
+export interface RoomHost {
+  clock: Clock;
+  timing: Timing;
+  bump(roomId: string): void;
+  isOnline(userId: number): boolean;
+  userInfo(userId: number): MemberInfo | undefined;
+  updateUserInfo(entries: { userId: number; xiangqiScore?: number; pokerChips?: number }[]): void;
+  settleXiangqi(winnerId: number, loserId: number): Promise<BalanceEntry[]>;
+  applyPokerDeltas(deltas: { userId: number; delta: number }[]): Promise<BalanceEntry[]>;
+  /** 房间主动移出一名成员（例如德扑连续超时离桌）；房间空了会被关闭。 */
+  removeMember(roomId: string, userId: number): void;
+}
+
+export interface GameRoom {
+  readonly id: string;
+  readonly game: GameKind;
+  readonly mode: Mode | null;
+  readonly name: string;
+  readonly createdAt: number;
+  ownerId: number | null;
+  version: number;
+  memberIds(): number[];
+  hasMember(userId: number): boolean;
+  /** 列表中显示的摘要；不出现在列表中的（人机对局）返回 null */
+  summary(): RoomSummary | null;
+  snapshot(viewerId: number): unknown;
+  /** 加入为成员；不可加入时抛 ApiError */
+  join(user: MemberInfo): void;
+  /** 成员离开；返回离开产生的结算（象棋对局中离开按认输） */
+  leave(userId: number): Promise<Settlement | null>;
+  /** 是否在进行中的对局里（不在对局中的成员掉线超时会被移出） */
+  inGame(userId: number): boolean;
+  myTurnDeadline(userId: number): number | null;
+  /** 掉线时是否免于被移出（S1）；未实现时按 inGame 判断 */
+  keepWhileOffline?(userId: number): boolean;
+  dispose(): void;
+}

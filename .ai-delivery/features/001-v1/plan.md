@@ -81,6 +81,14 @@ e2e/playwright.config.ts  e2e/*.spec.ts  e2e/support/*.ts   端到端用例（�
 docs/api.md               接口契约（内容与本计划 §4、§7.2 一致）
 ```
 
+实现时的非实质调整（文件拆分，不改变接口、数据模型与行为）：
+
+- 应用装配 `createApp` 放在 `src/app.ts`（`http/server.ts` 只做通用的 HTTP 处理）；房间公共类型放在 `src/rooms/types.ts`；登录态解析放在 `src/auth/session-context.ts`。
+- 象棋、德扑接口分别放在 `src/xiangqi/routes.ts`、`src/poker/routes.ts`。
+- 没有单独的 `scoring.ts`：象棋积分结算（±10、下限 0）在 `db/users.ts` 的结算事务中，德扑每手盈亏在 `poker/hand.ts` 中计算。
+- 大厅样式单独放在 `web/lobby.css`。
+- `lint` 中的页面脚本语法检查与 `build` 中的迁移文件复制由 `scripts/check-web.mjs`、`scripts/copy-migrations.mjs` 完成（`node --check` 一次只接受一个文件）。
+
 `package.json` 脚本：
 
 | 脚本 | 命令 |

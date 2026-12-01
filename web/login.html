@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录 - DeonGame</title>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/auth.css"></head>
+<body>
+<main class="auth-wrap">
+  <div class="auth">
+    <span class="logo">Deon<span>Game</span></span>
+    <div class="sub">对战游戏大厅</div>
+    <div class="games"><span class="badge">♜ 中国象棋 · 盲棋</span><span class="badge">♠ 德州扑克</span></div>
+    <div class="card">
+      <h1 style="margin:0 0 16px;font-size:20px">登录</h1>
+      <div id="alert" role="alert"></div>
+      <form id="f" novalidate>
+        <div class="field"><label for="u">用户名</label><input id="u" name="username" placeholder="请输入用户名" autocomplete="username" maxlength="40"><div class="msg" id="um"></div></div>
+        <div class="field"><label for="p">密码</label><input id="p" name="password" type="password" placeholder="请输入密码" autocomplete="current-password" maxlength="64"><div class="msg" id="pm"></div></div>
+        <button id="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px" type="submit">登录</button>
+      </form>
+      <div class="foot">还没有账号？<a href="/register">注册</a></div>
+    </div>
+  </div>
+</main>
+<script src="/app.js"></script>
+<script src="/login.js"></script>
+</body>
+</html>
