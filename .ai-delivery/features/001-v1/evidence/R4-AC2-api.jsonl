@@ -1,0 +1,10 @@
+{"who":"t_dbdn3wv","method":"POST","path":"/api/auth/register","body":{"username":"t_dbdn3wv","password":"***","confirmPassword":"***"},"status":201,"resp":{"user":{"id":562,"username":"t_dbdn3wv","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T11:56:22.315Z"}}}
+{"who":"t_8t6307q","method":"POST","path":"/api/auth/register","body":{"username":"t_8t6307q","password":"***","confirmPassword":"***"},"status":201,"resp":{"user":{"id":563,"username":"t_8t6307q","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T11:56:22.366Z"}}}
+{"who":"t_dbdn3wv","method":"POST","path":"/api/rooms/5434/leave","body":{},"status":200,"resp":{"left":true,"settlement":null}}
+{"who":"t_8t6307q","method":"POST","path":"/api/rooms/5434/leave","body":{},"status":200,"resp":{"left":true,"settlement":null}}
+{"who":"t_hxghgi8","method":"POST","path":"/api/auth/register","body":{"username":"t_hxghgi8","password":"***","confirmPassword":"***"},"status":201,"resp":{"user":{"id":564,"username":"t_hxghgi8","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T11:56:31.036Z"}}}
+{"who":"t_pkpwxb9","method":"POST","path":"/api/auth/register","body":{"username":"t_pkpwxb9","password":"***","confirmPassword":"***"},"status":201,"resp":{"user":{"id":565,"username":"t_pkpwxb9","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T11:56:31.084Z"}}}
+{"who":"t_hxghgi8","pageerror":"AbortError: signal is aborted without reason"}
+{"who":"t_pkpwxb9","pageerror":"AbortError: signal is aborted without reason"}
+{"who":"t_hxghgi8","method":"POST","path":"/api/rooms/3279/leave","body":{},"status":200,"resp":{"left":true,"settlement":null}}
+{"who":"t_pkpwxb9","method":"POST","path":"/api/rooms/3279/leave","body":{},"status":200,"resp":{"left":true,"settlement":null}}

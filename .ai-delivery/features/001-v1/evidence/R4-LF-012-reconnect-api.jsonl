@@ -1,0 +1,12 @@
+{"who":"t_qm0b79o","method":"POST","path":"/api/auth/register","body":{"username":"t_qm0b79o","password":"***","confirmPassword":"***"},"status":201,"resp":{"user":{"id":578,"username":"t_qm0b79o","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T12:03:17.585Z"}}}
+{"who":"t_oam2mz5","method":"POST","path":"/api/auth/register","body":{"username":"t_oam2mz5","password":"***","confirmPassword":"***"},"status":201,"resp":{"user":{"id":579,"username":"t_oam2mz5","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T12:03:17.637Z"}}}
+{"who":"t_qm0b79o","method":"POST","path":"/api/rooms","body":{"game":"xiangqi","mode":"online","name":"LF012ln4"},"status":201,"resp":{"room":{"id":"2541","game":"xiangqi","mode":"online"}}}
+{"who":"t_oam2mz5","method":"POST","path":"/api/rooms/2541/join","body":{},"status":200,"resp":{"room":{"id":"2541","game":"xiangqi","mode":"online"}}}
+{"who":"t_qm0b79o","method":"POST","path":"/api/rooms/2541/xiangqi/ready","body":{"ready":true},"status":200,"resp":{"version":2}}
+{"who":"t_oam2mz5","method":"POST","path":"/api/rooms/2541/xiangqi/ready","body":{"ready":true},"status":200,"resp":{"version":3}}
+{"who":"t_hflhm2n","method":"POST","path":"/api/auth/register","body":{"username":"t_hflhm2n","password":"***","confirmPassword":"***"},"status":201,"resp":{"user":{"id":580,"username":"t_hflhm2n","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T12:03:37.877Z"}}}
+{"who":"t_2rkv2tf","method":"POST","path":"/api/auth/register","body":{"username":"t_2rkv2tf","password":"***","confirmPassword":"***"},"status":201,"resp":{"user":{"id":581,"username":"t_2rkv2tf","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T12:03:37.924Z"}}}
+{"who":"t_hflhm2n","method":"POST","path":"/api/rooms","body":{"game":"xiangqi","mode":"online","name":"LF012a8i"},"status":201,"resp":{"room":{"id":"6250","game":"xiangqi","mode":"online"}}}
+{"who":"t_2rkv2tf","method":"POST","path":"/api/rooms/6250/join","body":{},"status":200,"resp":{"room":{"id":"6250","game":"xiangqi","mode":"online"}}}
+{"who":"t_hflhm2n","method":"POST","path":"/api/rooms/6250/xiangqi/ready","body":{"ready":true},"status":200,"resp":{"version":2}}
+{"who":"t_2rkv2tf","method":"POST","path":"/api/rooms/6250/xiangqi/ready","body":{"ready":true},"status":200,"resp":{"version":3}}

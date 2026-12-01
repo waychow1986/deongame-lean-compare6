@@ -1,0 +1,8 @@
+{"who":"t_74g4ij6","method":"POST","path":"/api/auth/register","body":{"username":"t_74g4ij6","password":"***","confirmPassword":"***"},"status":201,"resp":{"user":{"id":576,"username":"t_74g4ij6","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T12:01:14.225Z"}}}
+{"who":"t_a0uryws","method":"POST","path":"/api/auth/register","body":{"username":"t_a0uryws","password":"***","confirmPassword":"***"},"status":201,"resp":{"user":{"id":577,"username":"t_a0uryws","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T12:01:14.277Z"}}}
+{"who":"t_74g4ij6","method":"POST","path":"/api/rooms","body":{"game":"xiangqi","mode":"online","name":"LF图例lwg"},"status":201,"resp":{"room":{"id":"6751","game":"xiangqi","mode":"online"}}}
+{"who":"t_a0uryws","method":"POST","path":"/api/rooms/6751/join","body":{},"status":200,"resp":{"room":{"id":"6751","game":"xiangqi","mode":"online"}}}
+{"who":"t_74g4ij6","method":"POST","path":"/api/rooms/6751/xiangqi/ready","body":{"ready":true},"status":200,"resp":{"version":2}}
+{"who":"t_a0uryws","method":"POST","path":"/api/rooms/6751/xiangqi/ready","body":{"ready":true},"status":200,"resp":{"version":3}}
+{"who":"t_74g4ij6","method":"POST","path":"/api/rooms/6751/leave","body":{},"status":200,"resp":{"left":true,"settlement":{"rated":true,"applied":true,"pending":false,"entries":[{"userId":577,"username":"t_a0uryws","before":1000,"after":1010,"delta":10},{"userId":576,"username":"t_74g4ij6","before":1000,"after":990,"delta":-10}]}}}
+{"who":"t_a0uryws","method":"POST","path":"/api/rooms/6751/leave","body":{},"status":200,"resp":{"left":true,"settlement":null}}

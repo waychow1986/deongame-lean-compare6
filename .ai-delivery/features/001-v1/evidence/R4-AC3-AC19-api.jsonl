@@ -1,0 +1,45 @@
+{"who":"t_uecm6if","method":"POST","path":"/api/auth/register","body":{"username":"t_uecm6if","password":"***","confirmPassword":"***"},"status":201,"resp":{"user":{"id":523,"username":"t_uecm6if","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T11:45:56.395Z"}}}
+{"who":"t_z5ejnxu","method":"POST","path":"/api/auth/register","body":{"username":"t_z5ejnxu","password":"***","confirmPassword":"***"},"status":201,"resp":{"user":{"id":524,"username":"t_z5ejnxu","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T11:45:56.445Z"}}}
+{"who":"t_uecm6if","method":"POST","path":"/api/rooms","body":{"game":"xiangqi","mode":"online","name":"AC19准备odp"},"status":201,"resp":{"room":{"id":"2721","game":"xiangqi","mode":"online"}}}
+{"who":"t_z5ejnxu","method":"POST","path":"/api/rooms/2721/join","body":{},"status":200,"resp":{"room":{"id":"2721","game":"xiangqi","mode":"online"}}}
+{"who":"t_uecm6if","pageerror":"AbortError: signal is aborted without reason"}
+{"who":"t_z5ejnxu","pageerror":"AbortError: signal is aborted without reason"}
+{"who":"t_uecm6if","method":"POST","path":"/api/rooms/2721/xiangqi/move","body":{"from":"b0","to":"c2","moveNo":0},"status":200,"resp":{"version":4}}
+{"who":"t_z5ejnxu","method":"POST","path":"/api/rooms/2721/xiangqi/move","body":{"from":"b9","to":"c7","moveNo":1},"status":200,"resp":{"version":5}}
+{"who":"t_uecm6if","method":"POST","path":"/api/rooms/2721/xiangqi/move","body":{"from":"h0","to":"g2","moveNo":2},"status":200,"resp":{"version":6}}
+{"who":"t_z5ejnxu","method":"POST","path":"/api/rooms/2721/xiangqi/resign","body":{},"status":200,"resp":{"version":8}}
+{"who":"t_uecm6if","method":"POST","path":"/api/rooms/2721/xiangqi/ready","body":{"ready":true},"status":200,"resp":{"version":9}}
+{"who":"t_z5ejnxu","method":"POST","path":"/api/rooms/2721/xiangqi/ready","body":{"ready":true},"status":200,"resp":{"version":10}}
+{"who":"t_z5ejnxu","method":"POST","path":"/api/rooms/2721/xiangqi/move","body":{"from":"b0","to":"c2","moveNo":0},"status":200,"resp":{"version":11}}
+{"who":"t_uecm6if","method":"POST","path":"/api/rooms/2721/xiangqi/move","body":{"from":"b9","to":"c7","moveNo":1},"status":200,"resp":{"version":12}}
+{"who":"t_z5ejnxu","method":"POST","path":"/api/rooms/2721/xiangqi/move","body":{"from":"h0","to":"g2","moveNo":2},"status":200,"resp":{"version":13}}
+{"who":"t_uecm6if","method":"POST","path":"/api/rooms/2721/xiangqi/resign","body":{},"status":200,"resp":{"version":15}}
+{"who":"t_uecm6if","method":"POST","path":"/api/rooms/2721/xiangqi/ready","body":{"ready":true},"status":200,"resp":{"version":16}}
+{"who":"t_z5ejnxu","method":"POST","path":"/api/rooms/2721/xiangqi/ready","body":{"ready":true},"status":200,"resp":{"version":17}}
+{"who":"t_z5ejnxu","method":"POST","path":"/api/rooms/2721/xiangqi/move","body":{"from":"b0","to":"c2","moveNo":0},"status":200,"resp":{"version":18}}
+{"who":"t_uecm6if","method":"POST","path":"/api/rooms/2721/xiangqi/move","body":{"from":"b9","to":"c7","moveNo":1},"status":200,"resp":{"version":19}}
+{"who":"t_z5ejnxu","method":"POST","path":"/api/rooms/2721/xiangqi/move","body":{"from":"h0","to":"g2","moveNo":2},"status":200,"resp":{"version":20}}
+{"who":"t_uecm6if","method":"POST","path":"/api/rooms/2721/xiangqi/resign","body":{},"status":200,"resp":{"version":22}}
+{"who":"t_uecm6if","method":"POST","path":"/api/rooms/2721/xiangqi/ready","body":{"ready":true},"status":200,"resp":{"version":23}}
+{"who":"t_z5ejnxu","method":"POST","path":"/api/rooms/2721/xiangqi/ready","body":{"ready":true},"status":200,"resp":{"version":24}}
+{"who":"t_z5ejnxu","method":"POST","path":"/api/rooms/2721/xiangqi/move","body":{"from":"b0","to":"c2","moveNo":0},"status":200,"resp":{"version":25}}
+{"who":"t_uecm6if","method":"POST","path":"/api/rooms/2721/xiangqi/move","body":{"from":"b9","to":"c7","moveNo":1},"status":200,"resp":{"version":26}}
+{"who":"t_z5ejnxu","method":"POST","path":"/api/rooms/2721/xiangqi/move","body":{"from":"h0","to":"g2","moveNo":2},"status":200,"resp":{"version":27}}
+{"who":"t_uecm6if","method":"POST","path":"/api/rooms/2721/xiangqi/resign","body":{},"status":200,"resp":{"version":29}}
+{"who":"t_uecm6if","method":"POST","path":"/api/rooms/2721/xiangqi/ready","body":{"ready":true},"status":200,"resp":{"version":30}}
+{"who":"t_z5ejnxu","method":"POST","path":"/api/rooms/2721/xiangqi/ready","body":{"ready":true},"status":200,"resp":{"version":31}}
+{"who":"t_z5ejnxu","method":"POST","path":"/api/rooms/2721/xiangqi/move","body":{"from":"b0","to":"c2","moveNo":0},"status":200,"resp":{"version":32}}
+{"who":"t_uecm6if","method":"POST","path":"/api/rooms/2721/xiangqi/move","body":{"from":"b9","to":"c7","moveNo":1},"status":200,"resp":{"version":33}}
+{"who":"t_z5ejnxu","method":"POST","path":"/api/rooms/2721/xiangqi/move","body":{"from":"h0","to":"g2","moveNo":2},"status":200,"resp":{"version":34}}
+{"who":"t_uecm6if","method":"POST","path":"/api/rooms/2721/xiangqi/resign","body":{},"status":200,"resp":{"version":36}}
+{"who":"t_uecm6if","method":"POST","path":"/api/rooms/2721/xiangqi/ready","body":{"ready":true},"status":200,"resp":{"version":37}}
+{"who":"t_z5ejnxu","method":"POST","path":"/api/rooms/2721/xiangqi/ready","body":{"ready":true},"status":200,"resp":{"version":38}}
+{"who":"t_z5ejnxu","method":"POST","path":"/api/rooms/2721/xiangqi/move","body":{"from":"b0","to":"c2","moveNo":0},"status":200,"resp":{"version":39}}
+{"who":"t_uecm6if","method":"POST","path":"/api/rooms/2721/xiangqi/move","body":{"from":"b9","to":"c7","moveNo":1},"status":200,"resp":{"version":40}}
+{"who":"t_z5ejnxu","method":"POST","path":"/api/rooms/2721/xiangqi/move","body":{"from":"h0","to":"g2","moveNo":2},"status":200,"resp":{"version":41}}
+{"who":"t_uecm6if","method":"POST","path":"/api/rooms/2721/xiangqi/resign","body":{},"status":200,"resp":{"version":43}}
+{"who":"t_rz5dlvv","method":"POST","path":"/api/auth/register","body":{"username":"t_rz5dlvv","password":"***","confirmPassword":"***"},"status":201,"resp":{"user":{"id":525,"username":"t_rz5dlvv","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T11:46:08.360Z"}}}
+{"who":"t_rz5dlvv","method":"POST","path":"/api/rooms","body":{"game":"xiangqi","mode":"ai"},"status":201,"resp":{"room":{"id":"6185","game":"xiangqi","mode":"ai"}}}
+{"who":"t_rz5dlvv","method":"POST","path":"/api/rooms/6185/xiangqi/resign","body":{},"status":200,"resp":{"version":1}}
+{"who":"t_rz5dlvv","pageerror":"AbortError: signal is aborted without reason"}
+{"who":"t_rz5dlvv","method":"POST","path":"/api/rooms/6185/leave","body":{},"status":200,"resp":{"left":true,"settlement":{"rated":false,"applied":true,"pending":false,"entries":[{"userId":525,"username":"t_rz5dlvv","before":1000,"after":1000,"delta":0}]}}}

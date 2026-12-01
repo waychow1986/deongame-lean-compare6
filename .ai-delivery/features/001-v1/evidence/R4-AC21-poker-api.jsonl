@@ -1,0 +1,20 @@
+{"who":"t_rns6pcl","method":"POST","path":"/api/auth/register","body":{"username":"t_rns6pcl","password":"***","confirmPassword":"***"},"status":201,"resp":{"user":{"id":549,"username":"t_rns6pcl","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T11:51:40.587Z"}}}
+{"who":"t_kp576cf","method":"POST","path":"/api/auth/register","body":{"username":"t_kp576cf","password":"***","confirmPassword":"***"},"status":201,"resp":{"user":{"id":550,"username":"t_kp576cf","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T11:51:40.640Z"}}}
+{"who":"t_dhuzq0e","method":"POST","path":"/api/auth/register","body":{"username":"t_dhuzq0e","password":"***","confirmPassword":"***"},"status":201,"resp":{"user":{"id":551,"username":"t_dhuzq0e","xiangqiScore":1000,"pokerChips":0,"createdAt":"2026-12-01T11:51:40.687Z"}}}
+{"who":"t_rns6pcl","method":"POST","path":"/api/rooms","body":{"game":"poker","name":"AC21中途l03"},"status":201,"resp":{"room":{"id":"4085","game":"poker","mode":null}}}
+{"who":"t_kp576cf","method":"POST","path":"/api/rooms/4085/join","body":{},"status":200,"resp":{"room":{"id":"4085","game":"poker","mode":null}}}
+{"who":"t_rns6pcl","method":"POST","path":"/api/rooms/4085/poker/sit","body":{"seat":0},"status":200,"resp":{"version":2}}
+{"who":"t_kp576cf","method":"POST","path":"/api/rooms/4085/poker/sit","body":{"seat":1},"status":200,"resp":{"version":3}}
+{"who":"t_dhuzq0e","method":"GET","path":"/api/rooms?game=poker&filter=all&q=4085","status":200,"resp":{"rooms":[{"id":"4085","game":"poker","name":"AC21中途l03","owner":{"username":"t_rns6pcl","xiangqiScore":null},"players":2,"bots":0,"capacity":9,"status":"open","joinable":true,"createdAt":1796125900696}],"page":1,"pageSize":12,"total":1}}
+{"who":"t_dhuzq0e","pageerror":"AbortError: signal is aborted without reason"}
+{"who":"t_rns6pcl","method":"POST","path":"/api/rooms/4085/poker/action","body":{"action":"call","actionSeq":0},"status":200,"resp":{"version":8}}
+{"who":"t_kp576cf","method":"POST","path":"/api/rooms/4085/poker/action","body":{"action":"check","actionSeq":1},"status":200,"resp":{"version":9}}
+{"who":"t_kp576cf","method":"POST","path":"/api/rooms/4085/poker/action","body":{"action":"check","actionSeq":2},"status":200,"resp":{"version":10}}
+{"who":"t_rns6pcl","method":"POST","path":"/api/rooms/4085/poker/action","body":{"action":"check","actionSeq":3},"status":200,"resp":{"version":12}}
+{"who":"t_kp576cf","method":"POST","path":"/api/rooms/4085/poker/action","body":{"action":"check","actionSeq":4},"status":200,"resp":{"version":13}}
+{"who":"t_rns6pcl","method":"POST","path":"/api/rooms/4085/poker/action","body":{"action":"check","actionSeq":5},"status":200,"resp":{"version":14}}
+{"who":"t_kp576cf","method":"POST","path":"/api/rooms/4085/poker/action","body":{"action":"check","actionSeq":6},"status":200,"resp":{"version":15}}
+{"who":"t_rns6pcl","method":"POST","path":"/api/rooms/4085/poker/action","body":{"action":"check","actionSeq":7},"status":200,"resp":{"version":16}}
+{"who":"t_rns6pcl","method":"POST","path":"/api/rooms/4085/leave","body":{},"status":200,"resp":{"left":true,"settlement":null}}
+{"who":"t_kp576cf","method":"POST","path":"/api/rooms/4085/leave","body":{},"status":200,"resp":{"left":true,"settlement":null}}
+{"who":"t_dhuzq0e","method":"POST","path":"/api/rooms/4085/leave","body":{},"status":200,"resp":{"left":true,"settlement":null}}
