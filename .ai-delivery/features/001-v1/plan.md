@@ -1,552 +1,399 @@
-# DeonGame V1 编码计划
+# DeonGame V1 编码计划（验收退回后修订）
 
-依据：意图第 3 版（AC1～AC14、Q1～Q5、意图假设 1～8）、规格 `spec.md`（FR-001～FR-053、AC15～AC20、LF-001～LF-011、A-01～A-10）、已批准原型第 3 轮（`prototype/`，提交 bd3065a）、项目宪章。仓库中没有已有代码，也没有 `.ai-delivery/system-current.md`，本计划从零建设；下文“现状”一律指仓库实际内容（只有 README）。
+依据：意图第 5 版（AC1～AC17，意图假设 1～11）、规格 `spec.md`（本次改动的条款：FR-036、FR-040、FR-041、FR-044、FR-048、FR-060～FR-068、A-11～A-14、LF-010、LF-012～LF-017、AC12、AC15、AC16、AC17、AC21、AC24）、已批准原型第 5 轮（`prototype/`，提交 99f8936）、项目宪章。
 
-本计划写出的非生产文件（随计划一起批准）：
+**现状依据**：仓库中还没有 `.ai-delivery/system-current.md`，现状按仓库代码判断。现有接口契约在 `docs/api.md`；首版的架构决定（单服务、内存房间状态、长轮询、服务端判定规则、造数入口、日志规则等）写在首版编码计划中（提交 ac90e7e 中的本文件）。这些都**沿用，不在本计划中重写**。本计划只写这次改什么。
 
-- `docs/dependencies.json`：依赖声明（PostgreSQL 一项，应用机密 `TEST_HOOKS_KEY` 一项）。
-- `scripts/probe/postgres.sh`：PostgreSQL 探测脚本（已在本会话用临时的本地 PostgreSQL 19 实测：SCRAM 认证成功、口令错误、库不存在、地址不通、TLS `require` 五种情况结果正确）。
-- `docs/deployment.json`：部署声明（1 个服务、错误日志规则）。
-- `.ai-delivery/features/001-v1/runtime/deployment.json`：开发者命令。
+本次只做三件事（意图第 5 版，验收退回意见 admin 第 1～3 条）：
 
-## 1. 架构与关键决定
+| # | 改动 | 规格 | 验收标准 |
+|---|---|---|---|
+| A | 德扑结算每手只记一次：结算写库加幂等键，并改为持续重试；补一条复现“重试导致重复记账”的测试 | FR-044、FR-048、A-11、LF-016 | AC16、AC23 |
+| B | 德扑电脑玩家补位：房主加入、移除；电脑玩家自动行动；人数按真人加电脑合计；没有真人时牌桌关闭 | FR-010、FR-011、FR-015、FR-040、FR-041、FR-060～FR-068、A-12～A-14、LF-010、LF-014、LF-015、LF-017 | AC12、AC15、AC21、AC24（AC10、AC11 中有关电脑玩家的部分） |
+| C | 象棋房间页的提示横幅移到标题行下方、占用正常版面，棋盘按剩余高度重新计算；短暂提示放到屏幕底部；德扑页横幅同样移到标题行下方 | FR-036、LF-006、LF-012、LF-013 | AC17 |
+
+本计划随附写出（或修改）的非生产文件：
+
+- `docs/dependencies.json`：只改 `postgres` 一项的 `purpose` 与 `sharing.description` 两段文字，写明新增的结算记录表。接入字段、形态、探测脚本都不变。
+- `docs/deployment.json`：不改。服务、端口、健康检查、错误日志规则都沿用；新增的日志仍按现有的 `level`/`msg` 写法，见 §9。
+- `.ai-delivery/features/001-v1/runtime/deployment.json`：命令不变，只在 §8.2 更新用时。
+
+## 1. 关键决定
 
 | # | 决定 | 理由（指回） |
 |---|---|---|
-| D1 | **单个服务 `deongame`**：Node.js + TypeScript，一个进程同时提供页面（静态文件）、JSON 接口和房间状态推送。 | 宪章“最简单架构”；需求只有一个产品，没有拆服务的理由。 |
-| D2 | **账号与会话存 PostgreSQL**（`users`、`sessions` 两张表）；**房间、对局、牌局状态只在进程内存中**，不写库。 | FR-004/意图假设 5 要求积分、筹码、用户名持久；对局记录与回放是范围外（意图 nonGoals），不需要持久化对局。服务重启时进行中的对局丢失，见风险 K3。 |
-| D3 | **服务只能运行 1 个实例**（内存状态）。 | D2 的直接结果；本次没有并发规模要求（规格“性能……当前没有获批准的额外要求”）。 |
-| D4 | **状态推送用 HTTP 长轮询，不用 WebSocket**：`GET /api/rooms/{id}/state?after={version}` 在状态版本变化时立即返回，否则最多挂起 25 秒后返回原版本。 | 平台只说明网关“以 HTTP 转发到服务端口”，没有说明是否支持 WebSocket 升级，本环境无法验证；回合制游戏用长轮询即可做到“一方走子后另一方立即看到”（AC7、FR-029）。同一个接口也用于首次加载和掉线重连后取当前局面（AC14），只有一种传输方式。 |
-| D5 | **在线状态（是否掉线）按请求活动判定**：玩家有挂起的长轮询，或 8 秒内发过任何已登录请求，就算在线；否则判为“掉线中”。 | FR-050 需要向对手显示“掉线中”；长轮询每 25 秒内必然重发，页面关闭后最迟约 8 秒被发现。 |
-| D6 | **所有规则判定都在服务端**：走子合法性、可走位置（`legalMoves`）、下注范围（`myOptions`）由服务端算出并放进状态快照；页面只负责显示与提交。暗子真实种类、未亮出的底牌、牌堆从不离开服务端。 | FR-023、FR-043“任何途径都无法得知”；避免在页面重复实现规则。 |
-| D7 | **前端用原生 HTML/CSS/JS，不引入框架、不需要构建**：以原型第 3 轮的页面、`style.css`、`auth.css` 为底稿改写，去掉原型状态面板与写死的数据，改为调用接口。 | LF-001～LF-011 以原型为准，直接沿用原型的结构与样式最能保证观感一致；最简单做法。 |
-| D8 | **登录会话用 HttpOnly Cookie**（`dg_session`，随机 32 字节，库中只存 SHA-256），每个账号只保留最新一个会话：登录或注册时删除该账号的其他会话。 | A-02“以最新的登录为准，之前的登录被退出”；宪章“凭据保留在服务端”。 |
-| D9 | **密码用 Node 自带的 `crypto.scrypt` 加盐哈希**（N=16384、r=8、p=1，16 字节盐，64 字节结果），比较用 `timingSafeEqual`；用户名不存在时也对一个固定的假哈希做一次计算，不让响应时间泄露用户名是否存在。 | 宪章“凭据保留在服务端、不记录 secret”；FR-003“不说明是哪一项错”。不引入额外的哈希库。 |
-| D10 | **计时全部由服务端定时器执行**：每个房间持有一个“当前回合截止时间”，到点由服务端判负（象棋）或弃牌（德扑），快照中给出截止时间与服务端当前时间，页面据此倒计时。时钟通过一个可替换的 `Clock` 接口取得，单元测试用假时钟。 | AC13、FR-035、FR-047；页面关闭时也要能判超时，只能由服务端执行。 |
-| D11 | **测试环境专用造数入口 `/api/test/*`**，只有注入了应用机密 `TEST_HOOKS_KEY` 时才开放，并要求请求头 `X-Test-Hooks-Key` 相同；否则一律 404。 | 可测性约定：随机局面（暗子排列、牌序）、罕见状态（积分为 0）、要等很久的状态（60 秒/30 秒超时）需要只在测试环境开放的造数入口。正式环境不提供该机密，入口不存在。 |
-| D12 | 运行时依赖只有 `pg`（PostgreSQL 驱动）；HTTP 用 Node 自带 `node:http`，不引入 Web 框架。开发依赖：`typescript`、`@types/node`、`@types/pg`、`vitest`、`@playwright/test`（固定 **1.65.1**，与 Agent Pod 预装的 Chromium 1255 匹配，已实测）。版本在实现时用 `npm i` 取当时的最新版并提交 `package-lock.json`；`@playwright/test` 必须精确固定为 1.65.1。 | 最简单做法；减少依赖。 |
-| D13 | 镜像基于 `node:22-bookworm-slim` 多阶段构建，运行阶段 `USER 10001`，监听 8080。代码只使用 Node 22 已有的能力（Agent Pod 实际为 Node 26，开发与测试在 26 上运行，见风险 K7）。 | 平台要求非 root 数值 UID；平台文档写明 Node 22。 |
+| R1 | **每手结算用幂等键**：每手开始时生成一个随机的手标识 `handId`（UUID v4）。结算事务先把每名真人的结算记录写进新表 `poker_hand_settlements`（主键 `(hand_id, user_id)`，冲突时不写入），只有记录确实是本次新写入的，才改 `users.poker_chips`。同一 `handId` 不论重试多少次、并发几次，每人的账户筹码只变化一次。 | FR-048、AC16“写库已成功但未收到确认而重试时不再变化”。只有数据库里能留下“这一手已经记过”的事实，才能在“提交成功但确认丢失”时判断出已经记过。内存标记做不到这一点，因为失败时内存并不知道提交其实已经成功。 |
+| R2 | **结算持续重试**：失败后按 0.2、0.4、0.8 … 秒退避重试，最长间隔 5 秒，直到成功，不设次数上限。每次重试用同一个 `handId`。确认计入之前，快照中 `settlementPending=true`，页面显示本手盈亏，账户筹码“结算后”显示“结算中…”。 | A-11“系统持续自动重试，直到这一手的盈亏确认计入；不会出现先多扣再改回”。首版重试 3 次就放弃，会留下“没计入”的一手，与 FR-048“恰好一次”不符。 |
+| R3 | **象棋积分结算不改**，仍用首版的 3 次重试。 | 规格范围外边界写明“象棋积分结算同样保证每局只记一次：建议，未纳入”。本次不扩大范围，见风险 K4。 |
+| R4 | **牌桌关闭时结算未结束这一手里已离桌的真人**：牌桌因最后一名真人离开而关闭时，如果有一手还在进行（只剩电脑玩家在打），就立即按同一 `handId` 结算已离桌真人的盈亏（等于其已投入额的负数）。电脑玩家之间不再继续打。 | FR-048“本手中途离桌……的真人玩家，这一手的盈亏同样恰好计入一次”。有电脑玩家后，真人离桌时这一手可能还没结束，而牌桌关闭会清掉定时器（FR-068）。离桌者已经弃牌，其盈亏在离桌时已经确定，提前结算不改变数值。 |
+| R5 | **电脑玩家只存在于牌桌内存中**：座位记录区分真人与电脑（`kind`），电脑玩家没有账户，不写库，编号按本桌加入顺序递增（“电脑 1”“电脑 2”……，移除后编号不复用）。 | FR-061、FR-065、A-12；首版房间状态本来就只在内存中。 |
+| R6 | **电脑玩家的决策函数只接收自己能看到的信息**：自己的底牌、已发出的公共牌、底池、需跟注额、可选动作范围。它拿不到牌桌、牌堆或别人的底牌。动作一律经与真人相同的 `act()` 校验。 | FR-043“任何途径都无法提前得知”（电脑玩家也不能）；FR-064“符合规则的行动”。 |
+| R7 | **电脑玩家 1～3 秒内行动**：轮到电脑时排一个随机 1,000～3,000 毫秒的定时器，到时决策并行动。电脑玩家的回合不设 30 秒限时，快照中 `actionDeadline=null`。决策出错时（理论上不会）改为能过牌就过牌、否则弃牌，并写 `error` 日志。 | FR-064、AC24“1～3 秒内行动，不会超时”。 |
+| R8 | **“真人玩家”按房间成员计**：牌桌在没有真人成员（已入座或未入座的真人）时关闭，沿用首版房间注册表“成员为空即关闭”的做法。离桌确认框在离开者是最后一名真人成员时，给出 FR-068 的提示。 | FR-015、FR-068、A-13。电脑玩家不是成员，所以不会阻止牌桌关闭，也不会成为房主。 |
+| R9 | **象棋横幅放进正常版面**：`#banner` 移到 `<main>` 中房间标题行与状态行之间，去掉 `position: fixed`。横幅内容每次变化（出现、消失、换文字）后，都按棋盘上沿到可视区域底部的实际高度重新计算格宽并重画棋盘。去掉桌面宽度下格宽“至少 44 像素”的高度下限，只保留绝对下限 30 像素。 | FR-036、LF-006、LF-012。首版为了不挤占棋盘高度让横幅浮在上方，结果盖住了标题。按实际剩余高度计算，才能同时满足“不遮挡”和“一屏内”。 |
+| R10 | **象棋页的短暂提示（toast）放到屏幕底部**（只改象棋页，其他页面不变）。 | FR-036“短暂提示显示在屏幕底部”。 |
+| R11 | **测试环境造数入口新增一个“结算确认丢失”故障注入**（`POST /api/test/poker/{roomId}/settlement-fault`）：指定这张牌桌接下来 N 次结算事务在提交成功之后，由服务端当作失败处理并重试。和首版的造数入口一样，只在注入了 `TEST_HOOKS_KEY` 时存在。 | AC16 的情形（提交成功但确认丢失）在测试环境里无法自然出现，属于“罕见状态”。没有这个入口，端到端用例和第 9 步独立核验都无法在测试环境中复现它。这是为可测性增加的唯一能力。 |
 
 ## 2. 改哪些文件与顺序
 
-### 2.1 目录结构（全部新建）
+### 2.1 文件清单
 
-```
-package.json  package-lock.json  tsconfig.json  tsconfig.build.json  vitest.config.ts
-Dockerfile  .dockerignore  .gitignore
-src/
-  main.ts                 入口：读配置、连库、执行迁移、启动 HTTP、处理退出信号与未捕获异常
-  config.ts               从环境变量读依赖与机密（见 §8.3），缺失时 fatal 日志后退出
-  log.ts                  JSON 行日志（level、msg、event 等字段），不记录密码、令牌、Cookie、请求体
-  clock.ts                Clock 接口（now、setTimeout、clearTimeout）与系统实现
-  db/pool.ts              pg 连接池（按 SSLMODE 决定 TLS）；健康检查 SELECT 1
-  db/migrate.ts           按序执行 src/db/migrations/*.sql，记录在 schema_migrations，用咨询锁防并发
-  db/migrations/001_init.sql
-  db/users.ts             用户读写、积分与筹码结算（事务）
-  db/sessions.ts          会话创建、查找、删除
-  http/server.ts          node:http 服务器、路由表、JSON 读写、错误包装、访问日志
-  http/router.ts          极简路由（方法 + 路径模板）
-  http/errors.ts          ApiError 与错误码（§4.2）
-  http/security.ts        Origin 校验、Content-Type 校验、Cookie 读写、请求体大小上限（16 KB）
-  http/static.ts          页面与静态资源（web/ 目录），页面路由的登录检查与跳转
-  auth/validation.ts      用户名、密码、房间名校验
-  auth/passwords.ts       scrypt 哈希与校验
-  auth/routes.ts          /api/auth/*、/api/me
-  presence.ts             在线判定（D5），掉线/重连事件
-  rooms/registry.ts       房间注册表：房间号分配、成员归属（一人一房，A-01）、列表筛选分页、空房关闭与房主移交
-  rooms/routes.ts         /api/rooms*（列表、创建、加入、离开、状态长轮询）
-  rooms/longpoll.ts       版本号与挂起请求的唤醒
-  xiangqi/types.ts        棋子、坐标（ICCS：列 a～i、行 0～9）、走子
-  xiangqi/setup.ts        开局布子与按方打乱（crypto.randomInt + Fisher-Yates）
-  xiangqi/rules.ts        走法生成（暗子按位置走法、明子按真实种类、士象不受九宫/河界限制）、将军、照面、合法走子、将死/困毙
-  xiangqi/draws.ts        长将、重复局面、自然限着、只剩将帅（A-04 的实现口径见 §5.1）
-  xiangqi/notation.ts     着法记录文字
-  xiangqi/ai.ts           电脑对手（只用公开信息，§5.2）
-  xiangqi/game.ts         对局控制器：准备、开局、走子、认输、求和、离开、超时、结算、再来一局、快照
-  poker/cards.ts          牌、洗牌
-  poker/evaluator.ts      七选五牌型评估与中文牌型名
-  poker/hand.ts           一手牌的纯状态机：盲注、发牌、下注轮、最小加注、全下、边池、退还未跟注部分、摊牌分池
-  poker/table.ts          牌桌控制器：座位、入座、自动开局、行动限时、连续超时离桌、自动再带入、离桌、结算、快照
-  scoring.ts              象棋积分与德扑筹码结算的纯函数（±10 下限 0；每手盈亏）
-  testhooks/routes.ts     /api/test/*（D11）
-web/
-  login.html register.html lobby.html xiangqi.html poker.html
-  style.css auth.css xiangqi.css poker.css
-  app.js        公共：api() 封装、错误提示、顶栏与个人信息、长轮询循环、倒计时、会话被替换的处理
-  login.js register.js lobby.js xiangqi.js poker.js
-test/unit/*.test.ts         单元测试（无外部依赖）
-test/integration/*.test.ts  集成测试（真实 PostgreSQL dev 实例 + 进程内启动的服务 + 真实 HTTP）
-test/integration/helpers.ts 每次运行建临时模式 it_<随机>、测完删除
-e2e/playwright.config.ts  e2e/*.spec.ts  e2e/support/*.ts   端到端用例（对着 AIDH_SERVICE_DEONGAME_URL）
-docs/api.md               接口契约（内容与本计划 §4、§7.2 一致）
-```
+| 文件 | 新建/修改 | 改什么 |
+|---|---|---|
+| `src/db/migrations/002_poker_hand_settlements.sql` | 新建 | §3 的结算记录表 |
+| `src/db/users.ts` | 修改 | `applyPokerDeltas` 改为 `settlePokerHand(db, { handId, roomId, handNo, entries }, opts?)`（§5.1），`opts.afterCommit` 只供故障注入使用；`tx()` 在 `COMMIT` 成功后调用 `afterCommit`。`settleXiangqi` 不改 |
+| `src/poker/settlement.ts` | 新建 | `settleWithRetry`：按 R2 退避、持续重试；用 `Clock` 计时（单元测试可用假时钟）；记录尝试次数；按 §9 写日志 |
+| `src/rooms/types.ts` | 修改 | `RoomHost.applyPokerDeltas` 改为 `settlePokerHand(input, opts?)`；`Timing` 增加 `botDelayMinMs`、`botDelayMaxMs`；`RoomSummary` 增加 `bots` |
+| `src/rooms/registry.ts` | 修改 | 提供新的 `settlePokerHand`（直接调用 `db/users.ts`，**不再套 `withRetry`**，重试由 `settlement.ts` 负责）；象棋仍用 `withRetry` |
+| `src/app.ts` | 修改 | `AppOptions` 增加 `botDelayMinMs`、`botDelayMaxMs`（只在测试代码中传入，正式值 1,000/3,000） |
+| `src/poker/hand.ts` | 修改 | `SeatIn`、`HPlayer` 的 `userId` 改为 `number \| null`，增加 `botNo: number \| null`；`deltas()` 带上 `botNo`。规则不变 |
+| `src/poker/bot.ts` | 新建 | 电脑玩家决策（§5.3） |
+| `src/poker/table.ts` | 修改 | 座位区分真人与电脑；加入、移除电脑玩家；开局条件；电脑玩家行动定时器；`handId`；结算改用 `settleWithRetry`；`dispose()` 时按 R4 结算；快照与摘要增加字段（§4） |
+| `src/poker/routes.ts` | 修改 | 新增 `POST /api/rooms/{id}/poker/bots`、`POST /api/rooms/{id}/poker/bots/remove` |
+| `src/xiangqi/game.ts` | 修改 | `summary()` 返回 `bots: 0`（类型要求），其他不改 |
+| `src/testhooks/routes.ts` | 修改 | 新增 `POST /api/test/poker/{roomId}/settlement-fault` |
+| `web/poker.html` `web/poker.js` `web/poker.css` | 修改 | 横幅移到标题行下方；电脑玩家座位、加入与移除按钮、补位按钮、人数标签；移除确认框；最后一名真人离桌的提示；结算框写明手号、“只记一次”、电脑玩家说明、结算中状态（§6） |
+| `web/lobby.html` `web/lobby.js` `web/lobby.css` | 修改 | 德扑卡片：电脑玩家座位圆点为蓝色、注明“其中电脑玩家 N 名”；开房间弹窗的德扑说明（LF-004、LF-015） |
+| `web/xiangqi.html` `web/xiangqi.css` `web/xiangqi.js` | 修改 | 横幅位置与重算棋盘（R9）、底部短暂提示（R10）、求和相关横幅（§6.1） |
+| `docs/api.md` | 修改 | 同步 §4、§7 的契约变化 |
+| `test/unit/poker-bot.test.ts` | 新建 | §8.1 |
+| `test/unit/poker-settlement-retry.test.ts` | 新建 | §8.1 |
+| `test/unit/poker-table-bots.test.ts` | 新建 | 假时钟加假 `RoomHost` 测试牌桌：电脑玩家 1,000～3,000 毫秒内行动、不设 30 秒限时、加入与移除的时机、开局条件（§8.1 AC24、K6） |
+| `test/unit/poker.test.ts` | 修改 | 含电脑玩家的手：每手 `Σdelta = 0` |
+| `test/integration/helpers.ts` | 修改 | 增加 `faultyPool(pool)`：包装连接池，可设定“下一次涉及 `poker_chips` 的事务在 `COMMIT` 成功后抛错” |
+| `test/integration/poker-settlement.test.ts` | 新建 | **复现测试**与幂等测试（§8.1） |
+| `test/integration/poker-bots.test.ts` | 新建 | §8.1 |
+| `e2e/poker-bots.spec.ts` | 新建 | §8.1 |
+| `e2e/poker-settlement.spec.ts` | 新建 | §8.1 |
+| `e2e/xiangqi-banner.spec.ts` | 新建 | §8.1 |
+| `e2e/support/api.ts` | 修改 | 增加加入/移除电脑玩家、故障注入、取快照等辅助函数 |
+| `e2e/poker.spec.ts` | 修改 | 只改“牌桌已满”弹窗文字的断言（文字改为含“真人与电脑玩家合计”）；其他断言不动 |
 
-实现时的非实质调整（文件拆分，不改变接口、数据模型与行为）：
+不改：持续集成、`Dockerfile`、`package.json` 的依赖与脚本、`docs/deployment.json`、探测脚本、象棋规则与电脑对手、账号与大厅的其他接口。
 
-- 应用装配 `createApp` 放在 `src/app.ts`（`http/server.ts` 只做通用的 HTTP 处理）；房间公共类型放在 `src/rooms/types.ts`；登录态解析放在 `src/auth/session-context.ts`。
-- 象棋、德扑接口分别放在 `src/xiangqi/routes.ts`、`src/poker/routes.ts`。
-- 没有单独的 `scoring.ts`：象棋积分结算（±10、下限 0）在 `db/users.ts` 的结算事务中，德扑每手盈亏在 `poker/hand.ts` 中计算。
-- 大厅样式单独放在 `web/lobby.css`。
-- `lint` 中的页面脚本语法检查与 `build` 中的迁移文件复制由 `scripts/check-web.mjs`、`scripts/copy-migrations.mjs` 完成（`node --check` 一次只接受一个文件）。
+### 2.2 实现顺序（每步先写会失败的测试，再实现；每步完成后在本地提交一次）
 
-`package.json` 脚本：
-
-| 脚本 | 命令 |
-|---|---|
-| `lint` | `tsc -p tsconfig.json --noEmit && node --check web/*.js` |
-| `build` | `tsc -p tsconfig.build.json`（输出 `dist/`，并把 `src/db/migrations/*.sql` 复制到 `dist/db/migrations/`） |
-| `start` | `node dist/main.js` |
-| `test:unit` | `vitest run test/unit` |
-| `test:integration` | `vitest run test/integration --no-file-parallelism` |
-| `test:e2e` | `playwright test -c e2e/playwright.config.ts` |
-
-### 2.2 实现顺序（每步先写失败的测试，再实现；每完成一组验收标准在本地提交一次）
-
-| 步 | 内容 | 验收标准 | 主要文件 |
+| 步 | 内容 | 先写的测试 | 验收标准 |
 |---|---|---|---|
-| 1 | 脚手架：package.json、tsconfig、Dockerfile、日志、配置、连接池、迁移、`/healthz`、静态文件服务 | 部署声明健康检查 | `src/main.ts` `config.ts` `log.ts` `db/*` `http/*` `Dockerfile` |
-| 2 | 注册、登录、退出、`/api/me`、会话替换、页面登录跳转；登录页、注册页 | AC1、AC15、FR-001～FR-005 | `auth/*` `db/users.ts` `db/sessions.ts` `web/login.*` `web/register.*` `web/app.js` |
-| 3 | 房间注册表与大厅：列表/筛选/搜索/分页、开房间、加入、离开、空房关闭、房主移交、一人一房、长轮询；大厅页 | AC2、AC18、FR-010～FR-015 | `rooms/*` `presence.ts` `web/lobby.*` |
-| 4 | 象棋规则引擎（纯函数）：布子与打乱、暗子位置走法、明子走法、士象全盘、将军/照面/自杀走子、将死/困毙、和棋判定 | AC3～AC6、FR-022～FR-028、FR-030、FR-032 | `xiangqi/types.ts` `setup.ts` `rules.ts` `draws.ts` `notation.ts` |
-| 5 | 联机对局控制器：准备、随机红黑、走子同步、认输、求和、离开、再来一局、积分结算、60 秒限时；象棋页 | AC7、AC9、AC13（象棋）、AC16、AC17、FR-020、FR-029～FR-035 | `xiangqi/game.ts` `scoring.ts` `db/users.ts` `web/xiangqi.*` |
-| 6 | 电脑对手与人机对局 | AC8、AC9（人机不计分）、FR-021、FR-053 | `xiangqi/ai.ts` `xiangqi/game.ts` |
-| 7 | 德扑牌型评估与一手牌状态机（纯函数） | AC10、FR-042、FR-043 | `poker/cards.ts` `evaluator.ts` `hand.ts` |
-| 8 | 牌桌控制器：入座/带入、满 9 人、2 人开局与 5 秒间隔、30 秒限时与自动弃牌、连续 2 手超时离桌、自动再带入、离桌视为弃牌、每手结算到账户筹码；德扑页 | AC10～AC13、AC19、AC20、FR-040～FR-047 | `poker/table.ts` `scoring.ts` `web/poker.*` |
-| 9 | 掉线与重连：在线判定、“掉线中”显示、超时处理、登录页“有进行中的对局”提示与直接回到对局 | AC14、FR-050～FR-053、A-02、A-08、A-10 | `presence.ts` `auth/routes.ts` `web/login.js` `web/app.js` |
-| 10 | 测试环境造数入口 | 可测性约定 §7 | `testhooks/routes.ts` |
-| 11 | 端到端用例与视觉核对（Playwright 在本地启动的服务上截图核对 LF-001～LF-011，桌面 1440×900 与手机 390×844 两种视口） | AC1～AC20、LF-001～LF-011 | `e2e/*` |
+| 1 | **复现缺陷**：先写 `poker-settlement.test.ts` 的复现用例和 `faultyPool`，在**未修改的代码**上运行，确认它失败（账户筹码变化了两倍的盈亏），并把失败输出摘要记进实现报告 | 复现用例 | AC16 |
+| 2 | 结算幂等：迁移 002、`settlePokerHand`、`settleWithRetry`、牌桌接入 `handId`、`dispose()` 时结算（R4）、故障注入入口 | 复现用例转为通过；幂等、并发、持续重试单元测试 | AC16、AC23 |
+| 3 | `hand.ts` 支持电脑座位；`bot.ts` 决策 | `poker-bot.test.ts`、`poker.test.ts` 增补 | AC15（规则部分） |
+| 4 | 牌桌控制与接口：加入、移除、开局条件、电脑行动定时器、关闭、快照与摘要字段 | `poker-bots.test.ts` | AC12、AC15、AC21、AC24 |
+| 5 | 德扑页与大厅页界面（含横幅移到标题行下方、结算框） | `poker-bots.spec.ts`、`poker-settlement.spec.ts` | AC15、AC16、AC24，LF-010、LF-013～LF-017 |
+| 6 | 象棋横幅与短暂提示 | `xiangqi-banner.spec.ts` | AC17，LF-006、LF-012 |
+| 7 | 全量回归：单元、集成测试，以及在本地启动的服务上跑全部端到端用例（含首版用例）；在 1280×720、390×844 下截图，对照原型第 5 轮核对 LF-010、LF-012～LF-017 | — | 全部 |
 
-第 10 步的入口在第 4～8 步写集成测试时就会用到，实现时可以提前；顺序只是建议。
+第 1 步必须在其他改动之前完成，这样复现测试“在旧代码上失败”有据可查（技能 tdd）。
 
-## 3. 数据模型（PostgreSQL，`src/db/migrations/001_init.sql`）
+## 3. 数据模型
+
+### 3.1 新表（`src/db/migrations/002_poker_hand_settlements.sql`）
 
 ```sql
-CREATE TABLE users (
-  id             BIGSERIAL PRIMARY KEY,
-  username       TEXT        NOT NULL UNIQUE,          -- 原样保存，按原样比较唯一（区分大小写）
-  password_hash  TEXT        NOT NULL,                 -- 'scrypt$16384$8$1$<盐 base64>$<结果 base64>'
-  xiangqi_score  INTEGER     NOT NULL DEFAULT 1000 CHECK (xiangqi_score >= 0),
-  poker_chips    BIGINT      NOT NULL DEFAULT 0,       -- 可为负，没有下限
-  created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+CREATE TABLE poker_hand_settlements (
+  hand_id       UUID        NOT NULL,                 -- 每手开始时由服务生成（crypto.randomUUID），同一手的所有重试共用
+  user_id       BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  room_id       TEXT        NOT NULL,                 -- 牌桌房间号（只用于排查，房间号会复用，不参与唯一性）
+  hand_no       INTEGER     NOT NULL,                 -- 本桌手号（与页面“第 N 手”一致）
+  delta         BIGINT      NOT NULL,                 -- 本手盈亏
+  chips_before  BIGINT      NOT NULL,                 -- 计入前的账户筹码
+  chips_after   BIGINT      NOT NULL,                 -- 计入后的账户筹码 = chips_before + delta
+  settled_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (hand_id, user_id)
 );
-CREATE TABLE sessions (
-  token_hash     BYTEA       PRIMARY KEY,              -- SHA-256(会话令牌)，库中不存令牌原文
-  user_id        BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
-  expires_at     TIMESTAMPTZ NOT NULL                  -- 创建后 30 天
-);
-CREATE INDEX sessions_user_id ON sessions(user_id);
--- schema_migrations(version TEXT PRIMARY KEY, applied_at TIMESTAMPTZ) 由 migrate.ts 创建
 ```
 
-- 积分结算（FR-033）：同一事务内 `SELECT … FOR UPDATE` 取双方结算前积分，赢家 `+10`，输家 `GREATEST(score − 10, 0)`，返回结算前、结算后的值。和棋与人机对局不访问库。
-- 筹码结算（FR-044）：每手结束时一个事务内对本手每名参与者执行 `poker_chips = poker_chips + delta`，返回前后值；`delta` 之和为 0（规格“守恒”）。
-- 结算写库失败时最多重试 3 次（间隔 200 ms），仍失败写 `error` 日志，快照中 `settlement.applied=false`，页面提示“结算暂未完成”；对局状态照常结束。
-- 内存中的房间成员记录缓存用户名、积分、筹码，登录与每次结算后刷新，用于房间列表的“房主积分”与房间内显示。
+- 每名真人玩家每手一行。电脑玩家没有账户，不写入。
+- 表只给结算幂等用，不对外提供查询接口。对局记录与回放属于意图范围外。
+- `users`、`sessions` 表不变。`users.poker_chips` 仍是账户筹码的唯一来源，`/api/me`、顶栏、大厅都从它读取。
+- 删除测试账号时（造数入口），这些行随 `ON DELETE CASCADE` 一起删除。
 
-## 4. 接口契约
+### 3.2 结算事务（`settlePokerHand`，一次事务）
 
-位置：本节即接口契约；实现时同时写进 `docs/api.md`（与本节一致，供第 9 步核验与以后的系统现状引用）。
+输入：`{ handId: string(UUID), roomId: string, handNo: number, entries: { userId: number, delta: number }[] }`（只含真人）。
 
-### 4.1 通用约定
+按 `userId` 升序，对每一项执行：
 
-- 所有接口在 `/api/` 下，请求与响应都是 JSON（UTF-8）。改变状态的请求一律 `POST`/`PUT`/`DELETE`，必须带 `Content-Type: application/json`（否则 415 `UNSUPPORTED_MEDIA_TYPE`）；带 `Origin` 头时其主机必须与请求的 `Host`（经网关时为 `X-Forwarded-Host`）一致（否则 403 `FORBIDDEN_ORIGIN`）。请求体上限 16 KB。
-- 登录态：Cookie `dg_session`（HttpOnly、SameSite=Lax、Path=/、Max-Age 30 天；请求经 HTTPS 网关转发时（`X-Forwarded-Proto: https`）加 Secure）。
-- 时间一律为 Unix 毫秒整数；每个状态快照带 `serverNow`，页面用它校正本机时钟后倒计时。
-- 错误响应：`{ "error": { "code": "<错误码>", "message": "<给玩家看的中文说明>", "reason"?: "<细分原因>", "fields"?: { "<字段>": "<字段错误码>" }, "details"?: { … } } }`。
+1. `SELECT poker_chips FROM users WHERE id = $1 FOR UPDATE`：账号不存在（已被删除）就跳过。
+2. `INSERT INTO poker_hand_settlements(hand_id, user_id, room_id, hand_no, delta, chips_before, chips_after) VALUES (…, before, before + delta) ON CONFLICT (hand_id, user_id) DO NOTHING`。
+3. 插入了 1 行时，执行 `UPDATE users SET poker_chips = before + delta WHERE id = $1`，返回 `{ before, after, alreadyApplied: false }`。插入了 0 行时（这一手已经记过），不改 `users`，读出已有记录的 `chips_before`、`chips_after`，返回 `{ alreadyApplied: true }`。
 
-### 4.2 错误码
+`COMMIT` 成功后返回 `BalanceEntry[]`（字段与首版相同：`userId`、`username`、`before`、`after`、`delta`）。并发的两次同 `handId` 结算会在第 1 步的行锁上排队，后到的一次在第 2 步看到冲突，不重复计入。
 
-| HTTP | code | 含义 / 何时 |
+### 3.3 内存中的牌桌状态（`src/poker/table.ts`）
+
+```
+SeatPlayer =
+  | { kind: 'human', userId: number, stack: number, waitingNextHand: boolean, timeoutStreak: number }
+  | { kind: 'bot',   botNo: number,  stack: number, waitingNextHand: boolean, removing: boolean }
+PokerTable 新增：nextBotNo（从 1 起递增）、handId（当前一手）、settlement: { handId, attempts, pending, applied } | null、
+                settlementFault（剩余的“确认丢失”注入次数，只由造数入口设置）
+```
+
+## 4. 接口契约（只列变化；其余见 `docs/api.md`）
+
+实现时把本节同步写进 `docs/api.md`。只新增接口和字段，已有字段的含义不变；唯一改变的是 `hand.result.deltas` 不再包含电脑玩家（首版也没有电脑玩家）。
+
+### 4.1 新增错误码
+
+| HTTP | code | 何时 |
 |---|---|---|
-| 400 | `BAD_REQUEST` | JSON 无法解析、字段类型不对 |
-| 400 | `VALIDATION_FAILED` | 字段不合格，`fields` 中逐项给出：`REQUIRED`、`USERNAME_FORMAT`、`PASSWORD_FORMAT`、`PASSWORD_MISMATCH`、`ROOM_NAME_TOO_LONG` |
-| 401 | `UNAUTHENTICATED` | 未登录或会话失效 |
-| 401 | `SESSION_REPLACED` | 该账号已在别处登录，本会话被退出（A-02） |
-| 401 | `INVALID_CREDENTIALS` | 用户名或密码错误，`message` 固定为“用户名或密码错误，请重新输入。” |
-| 403 | `FORBIDDEN_ORIGIN` | Origin 不符 |
-| 403 | `NOT_IN_ROOM` | 访问不是自己所在房间的状态或操作 |
-| 404 | `NOT_FOUND` | 路径不存在（未开放的 `/api/test/*` 也返回它） |
-| 404 | `ROOM_NOT_FOUND` | 房间不存在或已关闭 |
-| 409 | `USERNAME_TAKEN` | 用户名已被占用（`fields.username = "USERNAME_TAKEN"`） |
-| 409 | `ALREADY_IN_ROOM` | 已在另一个房间（A-01），`details.roomId`、`details.game` |
-| 409 | `ROOM_NOT_JOINABLE` | 象棋房间已有 2 人（`reason: "PLAYING"`）；房间刚关闭见 `ROOM_NOT_FOUND` |
-| 409 | `ROOM_FULL` | 德扑牌桌 9 个座位都有人，`message` 为“牌桌已满” |
-| 409 | `SEAT_TAKEN` | 选的座位刚被别人坐下 |
-| 409 | `NOT_YOUR_TURN` | 还没轮到你，`message` 为“还没轮到你走”（象棋）/“还没轮到你行动”（德扑） |
-| 409 | `GAME_NOT_ACTIVE` | 对局/本手不在进行中（已结束、未开局） |
-| 409 | `STALE_STATE` | 请求携带的 `moveNo`/`actionSeq` 与当前不符（页面状态过期，应重新取状态） |
-| 409 | `DRAW_OFFER_PENDING` / `NO_DRAW_OFFER` | 已有未答复的求和 / 没有可答复的求和 |
-| 409 | `NOT_AVAILABLE_IN_AI` | 人机对局不支持求和 |
-| 422 | `ILLEGAL_MOVE` | 象棋走子不合规则，`reason` 见 §4.5，`message` 为具体中文原因 |
-| 422 | `INVALID_ACTION` | 德扑当前不能做该动作（如有人下注时选过牌），`reason`：`CANNOT_CHECK`、`NOTHING_TO_CALL`、`CANNOT_BET`、`CANNOT_RAISE` |
-| 422 | `AMOUNT_OUT_OF_RANGE` | 下注/加注额不在范围内，`details.min`、`details.max` |
-| 415 | `UNSUPPORTED_MEDIA_TYPE` | 见 4.1 |
-| 500 | `INTERNAL` | 未预期的错误（写 `error` 日志） |
+| 403 | `NOT_OWNER` | 非房主加入或移除电脑玩家，`message`：“只有房主可以加入或移除电脑玩家” |
+| 404 | `BOT_NOT_FOUND` | 要移除的座位上没有电脑玩家 |
 
-### 4.3 账号（FR-001～FR-005，AC1、AC15）
+`ROOM_FULL`（409）沿用，`message` 改为“牌桌已坐满 9 人（真人与电脑玩家合计）”。真人入座、真人加入、加入电脑玩家三处共用。
 
-公共对象 `Me`：`{ "id": number, "username": string, "xiangqiScore": number, "pokerChips": number, "createdAt": string(ISO) }`
-
-公共对象 `ActiveRoom`：`{ "roomId": string, "game": "xiangqi"|"poker", "mode": "online"|"ai"|null, "name": string, "inGame": boolean, "myTurnDeadline": number|null }`（`inGame`：象棋对局进行中或德扑本手中仍有牌；`myTurnDeadline`：当前轮到我时的截止时间）
+### 4.2 新增接口
 
 | 方法与路径 | 请求 | 成功响应 | 错误 |
 |---|---|---|---|
-| `POST /api/auth/register` | `{ username, password, confirmPassword }` | 201 `{ user: Me }`，设置 Cookie（注册即登录，FR-002） | 400 `VALIDATION_FAILED`；409 `USERNAME_TAKEN` |
-| `POST /api/auth/login` | `{ username, password }` | 200 `{ user: Me, activeRoom: ActiveRoom\|null }`，设置 Cookie，删除该账号其他会话 | 400 `VALIDATION_FAILED`（`REQUIRED`）；401 `INVALID_CREDENTIALS` |
-| `POST /api/auth/logout` | `{}` | 204，清除 Cookie，删除会话；所在对局按掉线处理（A-08） | — |
-| `GET /api/me` | — | 200 `{ user: Me, activeRoom: ActiveRoom\|null, serverNow }` | 401 `UNAUTHENTICATED`/`SESSION_REPLACED` |
+| `POST /api/rooms/{id}/poker/bots` | `{ seat?: 0…8 }`（省略时取座位号最小的空位） | 201 `{ version, seat, botNo, name: "电脑 N" }`。没有进行中的一手时立即计入在座人数（满 2 人且至少 1 名真人在座，就按首版规则 5 秒后开局，FR-063）。有进行中的一手时 `waitingNextHand=true`，从下一手开始参与 | 403 `NOT_IN_ROOM`/`NOT_OWNER`；409 `ROOM_FULL`/`SEAT_TAKEN`；400 `BAD_REQUEST`（座位号不合法） |
+| `POST /api/rooms/{id}/poker/bots/remove` | `{ seat: 0…8 }` | 200 `{ version, removed: "now" \| "after_hand" }`。这名电脑玩家不在进行中的一手里时立即离座（`now`）；在里面时标记 `removing=true`，打完这一手后离座（`after_hand`，FR-067）。对已标记的电脑玩家重复调用，同样返回 `after_hand` | 403 `NOT_IN_ROOM`/`NOT_OWNER`；404 `BOT_NOT_FOUND`；400 `BAD_REQUEST` |
 
-校验（`auth/validation.ts`）：用户名先去掉首尾空白，按码点计 3～16 个，正则 `^[\p{Script=Han}A-Za-z0-9_]+$`（u 标志）；密码按码点计 6～32 个，不去空白；`confirmPassword` 必须与 `password` 完全相同。多个字段同时不合格时 `fields` 全部列出。
+两个接口都按首版通用约定执行：必须是 JSON，校验 Origin，必须已登录。
 
-### 4.4 大厅与房间（FR-010～FR-015，AC2、AC18）
+### 4.3 `PokerSnapshot` 的变化（`GET /api/rooms/{id}/state`）
 
-房间号：随机 4 位数字字符串（1000～9999，与现存房间不重复）。
-
-公共对象 `RoomSummary`：
 ```
-{ "id": "1024", "game": "xiangqi"|"poker", "name": string,
-  "owner": { "username": string, "xiangqiScore": number|null },   // 象棋房间给房主积分，德扑为 null
-  "players": number, "capacity": 2|9,
-  "status": "waiting"|"playing"|"open"|"full",
-  "joinable": boolean, "createdAt": number }
-```
-`status` 取值（公开观察点，FR-011）：象棋 1 人为 `waiting`（`joinable=true`），2 人为 `playing`（`joinable=false`，页面显示“对局进行中”）；德扑没有进行中的一手为 `waiting`，有进行中的一手且有空位为 `open`（页面注明“入座后从下一手开始参与”），9 个座位都有人为 `full`（`joinable=false`，页面显示“人数已满”）。人机对局不出现在列表中（FR-013）。
-
-| 方法与路径 | 请求 | 成功响应 | 错误 |
-|---|---|---|---|
-| `GET /api/rooms?game=xiangqi\|poker&filter=all\|joinable\|busy&q=&page=1` | `q` 按房间号前缀或房主用户名包含匹配 | 200 `{ rooms: RoomSummary[], page, pageSize: 12, total }`，按创建时间倒序 | 400 `BAD_REQUEST` |
-| `POST /api/rooms` | 象棋 `{ game:"xiangqi", mode:"online"\|"ai", name? }`；德扑 `{ game:"poker", name? }` | 201 `{ room: { id, game, mode } }`；开房人成为房主并进入房间（人机对局立即开局，FR-021）。`name` 去首尾空白后为空时取默认“用户名 的房间/的牌桌”，最多 20 个码点；人机对局忽略 `name` | 400 `VALIDATION_FAILED`（`ROOM_NAME_TOO_LONG`）；409 `ALREADY_IN_ROOM` |
-| `POST /api/rooms/{id}/join` | `{}` | 200 `{ room: { id, game, mode } }`；象棋成为第 2 人；德扑成为“站立”成员（还没选座，见 §4.6） | 404 `ROOM_NOT_FOUND`；409 `ROOM_NOT_JOINABLE`/`ROOM_FULL`/`ALREADY_IN_ROOM` |
-| `POST /api/rooms/{id}/leave` | `{}` | 200 `{ left: true, settlement: Settlement\|null }`；象棋对局中离开按认输结算（FR-031），德扑本手中离开视为弃牌（FR-046）；房间无人即关闭，房主离开时由剩下的玩家中最早进入的一人接任（FR-015） | 403 `NOT_IN_ROOM` |
-| `GET /api/rooms/{id}/state?after={version}` | `after` 省略时立即返回；给出时，版本大于 `after` 立即返回，否则最多挂起 25 秒返回当前版本 | 200 `{ version, serverNow, me: Me, room: XiangqiSnapshot\|PokerSnapshot }`（按请求者裁剪，§4.5、§4.6） | 403 `NOT_IN_ROOM`；404 `ROOM_NOT_FOUND`；401 |
-
-一人一房（A-01）：已在房间（包括德扑站立成员、人机对局）的玩家开房或加入时返回 `ALREADY_IN_ROOM`。大厅页加载时若 `/api/me` 的 `activeRoom` 不为空，直接进入该房间页面（R14，“回到大厅”即离开房间）。
-
-页面路由（`http/static.ts`）：`/` → 已登录跳 `/lobby`，否则 `/login`；`/lobby`、`/xiangqi?room={id}`、`/poker?room={id}` 未登录时 302 到 `/login`（FR-003）；`/login`、`/register` 不要求登录。
-
-### 4.5 中国象棋（FR-020～FR-035，AC3～AC9、AC13、AC16、AC17）
-
-坐标：ICCS 写法，列 `a`～`i`（红方从左到右），行 `0`～`9`（红方底线为 0），如 `e0` 为帅的原位、`e9` 为将的原位。页面在执黑时把棋盘旋转 180° 显示，接口坐标不变。棋子种类：`king` `advisor` `elephant` `horse` `chariot` `cannon` `pawn`。
-
-`XiangqiSnapshot`（按请求者裁剪；**暗子只给 `side` 与 `hidden:true`，任何字段都不含暗子种类**，FR-023）：
-```
-{ "roomId", "game": "xiangqi", "mode": "online"|"ai", "name", "version", "serverNow",
-  "phase": "waiting"|"ready"|"playing"|"ended",           // 公开观察点：等待对手 / 双方就位待准备 / 对局中 / 已结束
-  "players": [ { "userId": number|null, "username": string, "xiangqiScore": number|null,
-                 "isAi": boolean, "isOwner": boolean, "side": "red"|"black"|null,
-                 "ready": boolean, "connected": boolean } ],   // 电脑：userId=null、username="电脑"、xiangqiScore=null、connected=true
-  "mySide": "red"|"black"|null,
-  "game": null | {
-    "gameNo": number, "turn": "red"|"black", "moveNo": number,          // moveNo = 已走步数
-    "board": [ { "sq": "e0", "side": "red", "hidden": false, "type": "king" } |
-               { "sq": "a0", "side": "red", "hidden": true } ],
-    "lastMove": { "from", "to" } | null,
-    "inCheck": "red"|"black"|null,                                       // 公开观察点：将军提示
-    "captured": { "red": [type…], "black": [type…] },                    // 被吃的一方的棋子，按被吃顺序，全部已翻开
-    "moves": [ { "no", "side", "from", "to", "text", "revealed": type|null, "captured": type|null } ],
-    "turnDeadline": number|null,                                         // 电脑走棋时为 null（不计时）
-    "legalMoves": { "<from>": ["<to>", …] },                             // 只在轮到请求者时给出，否则 {}
-    "drawOffer": { "from": "red"|"black" } | null,
-    "lastDrawDeclinedBy": "red"|"black"|null,                            // 求和被拒，求和方据此提示
-    "result": null | { "winner": "red"|"black"|null,
-                       "reason": "checkmate"|"stalemate"|"timeout"|"resign"|"leave"|"draw_agreed"|"perpetual_check"|"repetition"|"move_limit"|"bare_kings",
-                       "settlement": Settlement }
-  } }
-```
-`Settlement`：`{ "rated": boolean, "applied": boolean, "entries": [ { "userId", "username", "before", "after", "delta" } ] }`（人机对局 `rated=false`、`entries` 为玩家一人且 `delta=0`；和棋 `rated=true`、`delta=0`）。
-
-| 方法与路径 | 请求 | 成功响应 | 错误 |
-|---|---|---|---|
-| `POST /api/rooms/{id}/xiangqi/ready` | `{ ready: boolean }` | 200 `{ version }`；双方都 `ready` 时立即开局、随机红黑（FR-020）；对局结束后再次双方准备即再来一局（FR-034） | 409 `GAME_NOT_ACTIVE`（对局中）；`NOT_AVAILABLE_IN_AI` |
-| `POST /api/rooms/{id}/xiangqi/move` | `{ from, to, moveNo }` | 200 `{ version }` | 409 `NOT_YOUR_TURN`/`GAME_NOT_ACTIVE`/`STALE_STATE`；422 `ILLEGAL_MOVE` |
-| `POST /api/rooms/{id}/xiangqi/resign` | `{}` | 200 `{ version }`（认输方判负，FR-031） | 409 `GAME_NOT_ACTIVE` |
-| `POST /api/rooms/{id}/xiangqi/draw-offer` | `{}` | 200 `{ version }` | 409 `DRAW_OFFER_PENDING`/`NOT_AVAILABLE_IN_AI`/`GAME_NOT_ACTIVE` |
-| `POST /api/rooms/{id}/xiangqi/draw-response` | `{ accept: boolean }` | 200 `{ version }`；同意即和棋（`draw_agreed`），拒绝则继续并记 `lastDrawDeclinedBy`；被求和方直接走子也视为拒绝 | 409 `NO_DRAW_OFFER` |
-| `POST /api/rooms/{id}/xiangqi/rematch` | `{}` | 200 `{ version }`；只用于人机对局，立即开新局（FR-034） | 409 `GAME_NOT_ACTIVE`（对局未结束） |
-
-`ILLEGAL_MOVE` 的 `reason` 与 `message`：
-
-| reason | message（示例） |
-|---|---|
-| `NO_PIECE` | 起点没有棋子 |
-| `NOT_YOUR_PIECE` | 只能走自己的棋子 |
-| `HIDDEN_PATTERN` | 这枚暗子在马位上，只能按马的走法走（按位置种类替换“马”） |
-| `PIECE_PATTERN` | 象不能这样走（塞象眼）/ 马不能这样走（蹩马腿）/ 炮吃子必须隔一个棋子 / 兵没过河只能向前走 …… |
-| `OWN_PIECE` | 不能吃自己的棋子 |
-| `SELF_CHECK` | 这样走后自己的将帅会被将，不能走（含将帅照面） |
-
-### 4.6 德州扑克（FR-040～FR-047，AC10～AC13、AC19、AC20）
-
-牌的写法：两个字符，点数 `2`～`9` `T` `J` `Q` `K` `A` + 花色 `s` `h` `d` `c`，如 `As`、`Td`。固定设置：9 座、至少 2 人、盲注 5/10、带入 1,000、行动 30 秒、手间隔 5 秒（FR-012、FR-041、FR-042）。
-
-入座流程（FR-040）：大厅点“入座” → 进入 `/poker?room={id}` 页面，先弹入座确认（显示带入 1,000、自己的账户筹码、“筹码不与真钱挂钩”），此时还不是成员；确认后 `join` 成为站立成员，页面显示牌桌，点空座位 `sit` 坐下。开房人创建后即为站立成员，同样确认后选座。站立成员不占座位、不计入人数，60 秒内不坐下且掉线即被移出（§5.5）。
-
-`PokerSnapshot`（按请求者裁剪；**他人底牌只在摊牌亮出后出现在 `shown`，弃牌者的底牌从不出现，未发的公共牌与牌堆从不出现**，FR-043）：
-```
-{ "roomId", "game": "poker", "name", "version", "serverNow",
-  "config": { "seats": 9, "smallBlind": 5, "bigBlind": 10, "buyIn": 1000, "actionSeconds": 30, "minPlayers": 2 },
-  "status": "waiting"|"playing",                     // 公开观察点：等待入座 / 牌局进行中
-  "nextHandAt": number|null,                         // 下一手开始时间（满 2 人后、或上一手结束后 5 秒）
-  "me": { "userId", "seat": number|null, "accountChips": number },
-  "seats": [ { "seat": 0…8, "player": null | {
-      "userId", "username", "isOwner", "stack",       // stack = 桌上筹码
-      "connected", "inHand", "folded", "allIn",
-      "bet",                                          // 本轮已下注
-      "lastAction": "fold"|"check"|"call"|"bet"|"raise"|"allin"|"timeout_fold"|"sb"|"bb"|null,
-      "waitingNextHand": boolean, "timeoutStreak": number } } ],
-  "hand": null | {
-    "handNo", "phase": "preflop"|"flop"|"turn"|"river"|"showdown"|"complete",   // 公开观察点
-    "buttonSeat", "sbSeat", "bbSeat",
-    "board": [card…],                                 // 已发出的公共牌（0/3/4/5 张）
-    "pots": [ { "amount", "eligibleSeats": [n…] } ],  // 主池在前，边池依次在后
-    "currentBet", "toActSeat": number|null, "actionDeadline": number|null, "actionSeq": number,
-    "myHole": [card, card] | null,
-    "myOptions": null | { "canFold": true, "canCheck": bool, "callAmount": number,
-                          "canBet": bool, "canRaise": bool, "minRaiseTo": number, "maxRaiseTo": number },  // 只在轮到请求者时给出；…To 为本轮下注总额
-    "shown": { "<seat>": [card, card] },             // 摊牌时自动亮出的底牌（A-05）
+"me":     { …首版字段, "isOwner": boolean },                        // 新增：页面据此显示加入/移除电脑玩家的按钮
+"counts": { "seated": number, "bots": number, "humanMembers": number },  // 新增：在座人数（含电脑）、其中电脑数、房间里的真人成员数
+"seats": [ { "seat", "player": null | {
+    "kind": "human" | "bot",                                        // 新增
+    "userId": number | null,                                        // 电脑玩家为 null
+    "botNo": number | null,                                         // 新增；真人为 null
+    "username": string,                                             // 电脑玩家为 "电脑 N"
+    "removing": boolean,                                            // 新增；电脑玩家已被移除、打完本手后离座
+    …其余首版字段不变（电脑玩家 connected 恒为 true，timeoutStreak 恒为 0，isOwner 恒为 false） } } ],
+"hand": null | {
+    …首版字段,
+    "withBots": boolean,                                            // 新增：本手有电脑玩家参与（结算框说明用，FR-066）
+    "actionDeadline": number | null,                                // 轮到电脑玩家时为 null（R7）
     "result": null | {
-      "pots": [ { "amount", "winners": [ { "seat", "username", "amount", "handName": string|null } ] } ],  // 无人跟到摊牌时 handName=null
-      "deltas": [ { "userId", "username", "before", "after", "delta", "applied": boolean } ] },           // 账户筹码结算前后（FR-044）
-    "log": [string…] } }                              // 本手记录（中文）
+      "pots": …首版,
+      "deltas": [ { "userId", "username", "before", "after", "delta", "applied" } ],   // 只含真人；applied=true 后 before/after 为数据库确认值
+      "settlementPending": boolean,                                 // 首版已有：仍在写库或重试中
+      "settlementAttempts": number } }                              // 新增：本手结算已尝试写库的次数（≥1），公开观察点
 ```
-牌型名（`handName`）：皇家同花顺、同花顺、四条、葫芦、同花、顺子、三条、两对、一对、高牌。
 
-| 方法与路径 | 请求 | 成功响应 | 错误 |
-|---|---|---|---|
-| `POST /api/rooms/{id}/poker/sit` | `{ seat: 0…8 }` | 200 `{ version }`；桌上筹码 1,000；有一手正在进行时 `waitingNextHand=true` | 409 `SEAT_TAKEN`/`ROOM_FULL`；403 `NOT_IN_ROOM` |
-| `POST /api/rooms/{id}/poker/action` | `{ action: "fold"\|"check"\|"call"\|"bet"\|"raise"\|"allin", amount?: number, actionSeq }`（`bet`/`raise` 的 `amount` 为本轮下注总额） | 200 `{ version }` | 409 `NOT_YOUR_TURN`/`GAME_NOT_ACTIVE`/`STALE_STATE`；422 `INVALID_ACTION`/`AMOUNT_OUT_OF_RANGE` |
+- 他人底牌规则不变：电脑玩家的底牌与真人一样，只在摊牌亮出后出现在 `shown`，弃牌后从不出现（FR-043）。
+- 日志 `hand.log` 中的手号行“第 N 手”沿用；电脑玩家入座、离座各写一行，例如“电脑 1 入座（电脑玩家，每手按 1,000 参与）”“电脑 2 打完本手后离座”。
 
-离桌即 `POST /api/rooms/{id}/leave`（§4.4）。
+### 4.4 `RoomSummary` 的变化（`GET /api/rooms`）
 
-## 5. 规则实现要点
+- 新增 `bots: number`（德扑为在座电脑玩家数，象棋恒为 0）。
+- `players` 为在座人数（真人加电脑），`status`、`joinable` 按它计算：`players ≥ 9` 时为 `full`，`joinable=false`。计算规则与首版相同，只是在座人数含电脑玩家（FR-010、FR-011）。
 
-### 5.1 盲棋规则（`xiangqi/*`）
+### 4.5 牌桌规则的变化（服务端，`table.ts`）
 
-- **开局**（FR-022、A-03）：帅 `e0`、将 `e9` 明摆；每方其余 15 个开局位置（车 a/i、马 b/h、相 c/g、仕 d/f、炮 b2/h2、兵 a3/c3/e3/g3/i3，黑方对称）上的 15 枚棋子用 `crypto.randomInt` 做 Fisher-Yates 打乱后盖住。服务端每枚棋子记录 `{ side, type（真实）, hidden, posType（开局位置种类） }`。
-- **暗子走法**（FR-024）：暗子一定还在它的开局位置上，按 `posType` 生成走法，含该走法的全部正常限制：马蹩腿、象塞眼且（因开局位置在本方）走一步不会过河、仕在九宫内斜一步、炮隔一子吃、兵卒未过河只能向前一步、车直线不越子。暗子第一步可以吃子。走完 `hidden=false`，双方看到真实种类。被吃的暗子随吃子翻开进入 `captured`（FR-025）。
-- **明子走法**（FR-026、FR-027）：按真实种类。**士**：全盘斜走一步，不受九宫限制；**象**：全盘田字，可以过河，仍受塞象眼限制；将帅只在本方九宫；兵卒按当前位置判断是否过河（过河后可向前或横走，不能后退）。翻开后若是兵卒且位于本方底线等位置，同样按此规则（向前一步）。
-- **将军与合法性**（FR-028）：攻击判定中暗子按 `posType` 走法计算攻击范围（暗子若移动只能按位置走法走，这与通行揭棋规则一致，且不泄露真实种类）。走后本方将帅被攻击或将帅同列无子照面的走子拒绝（`SELF_CHECK`）。
-- **终局**（FR-030）：轮到的一方没有任何合法走法：被将为 `checkmate`，否则 `stalemate`，该方负。
-- **其他和棋与胜负**（FR-032、A-04；规格只要求“以通行竞赛规则为准、不另定数值”，以下是采用的实现口径）：
-  - 同一局面（棋子位置、明暗、轮走方都相同）第 3 次出现时：若在这段循环中只有一方每一步都在将军，**将军方负**（`perpetual_check`）；否则判和（`repetition`）。
-  - **自然限着**：连续 120 步（60 回合）没有吃子也没有翻开暗子，判和（`move_limit`）。
-  - 双方都只剩将帅，判和（`bare_kings`）。
-  - 通行竞赛规则中的“长捉”等更细的禁着裁决不实现（见风险 K5）。
-- **着法记录** `text`：如“红：马二进三”（按中文纵线记法，暗子用位置种类）后接“（暗子·马位，翻开为【车】）”或“吃【炮】”。
+- 开新一手的条件（FR-041）：在座人数 ≥ 2，**且至少 1 名真人在座**（掉线中的真人算在座，A-13）。条件满足时按首版规则 5 秒后开始；到时不满足就回到 `waiting`。
+- 每手开始时：电脑玩家的桌上筹码重置为 1,000（FR-065）；真人桌上筹码为 0 时自动再带入（首版 FR-045，不变）；标记 `removing` 的电脑玩家此前已在上一手结束时离座。
+- 每手结束时（顺序）：(1) 桌上筹码回写座位；(2) 启动结算（R1、R2），只含真人；(3) 移走 `removing` 的电脑玩家；(4) 首版的连续 2 手超时自动离桌；(5) 安排下一手。
+- 最后一名真人成员离开房间时，由首版注册表关闭房间。关闭时 `dispose()` 清掉所有定时器（含电脑玩家行动定时器）；有进行中的一手时，按 R4 立即结算这一手中真人的盈亏（同一 `handId`）。
 
-### 5.2 电脑对手（`xiangqi/ai.ts`，FR-021、AC8）
+## 5. 实现要点
 
-- 只用公开信息：暗子按“该方尚未翻开的棋子种类的平均子力”估值（由开局 15 子减去已翻开、已被吃的种类算出，这些对双方都公开），不读取暗子真实种类。
-- 一种难度：带 α-β 剪枝的 3 层搜索 + 吃子延伸，估值为子力（车 9、炮 4.5、马 4、象 2、士 2、兵 1，过河兵 2）加少量位置分，同分随机选择；节点数上限 20,000，超过即用当前最好着，保证单步计算在约 200 ms 内，不阻塞其他房间。
-- 轮到电脑后延迟 800 ms 再走（页面显示“思考中…”）；电脑不计时（FR-035）。
-- 单元测试保证：任何局面都只走合法着；一步杀时必然走杀着；与“随机走子”对手自动对弈 50 局全部在规则内结束（有胜负或和棋）。
+### 5.1 结算幂等与重试（A：FR-044、FR-048、A-11）
 
-### 5.3 一手德扑（`poker/hand.ts`、`poker/evaluator.ts`）
+- `table.ts` 在 `startNextHand()` 中生成 `handId = randomUUID()`，与 `handNo` 一起保存。
+- `onHandEnd()`：`entries` 取 `hand.result.deltas` 中 `userId !== null` 的项（只含真人），然后调用 `settleWithRetry({ handId, roomId, handNo, entries })`。这一手的 `settlement` 状态先置为 `{ pending: true, attempts: 0 }`，每次尝试写库前 `attempts++` 并推送新快照。成功后用数据库返回的 `before/after` 填 `deltas`，`applied=true`，`pending=false`，再用 `host.updateUserInfo` 更新顶栏缓存。
+- `settleWithRetry(fn, clock)`：第 k 次失败后等待 `min(200 × 2^(k−1), 5000)` 毫秒再试，直到成功；不设次数上限。房间被关闭后也继续重试，直到成功，因为结算不依附于房间。进程退出时停止（见风险 K3）。
+- 故障注入（R11）：牌桌的 `settlementFault > 0` 时，本次尝试传 `opts.afterCommit = () => { throw new Error('simulated ack loss') }`，并把 `settlementFault` 减 1。`tx()` 在 `COMMIT` 返回之后调用它，模拟“提交已成功、调用方收到失败”。正常运行时 `settlementFault` 恒为 0，不传该参数。
+- `dispose()`（R4）：如果 `hand && !hand.result`，就对这一手中 `left=true` 的真人，以 `delta = −committed` 调用同一个 `settleWithRetry`（同一 `handId`）。按 R8，关闭时房间里已没有真人成员，所以这一手中的真人都已离桌。
+- 象棋：`registry.ts` 中的 `settleXiangqi` 照旧用 `withRetry`（R3）。
 
-- 纯状态机，输入：参与座位与各自桌上筹码、庄家位、牌堆；输出：每个动作后的新状态。
-- **庄家与盲注**（FR-042）：第一手庄家为座位号最小的参与者；之后每手移到下一位参与者（顺时针 = 座位号递增并循环）。小盲为庄家下一位、大盲再下一位；**只有 2 人时**庄家下小盲，翻牌前先行动，翻牌后后行动。
-- **发牌顺序**（测试造数依赖此顺序）：从小盲位开始按座位顺序每人一张，发两圈；翻牌前烧 1 张、翻 3 张；转牌烧 1 张、发 1 张；河牌烧 1 张、发 1 张。牌堆用 `crypto.randomInt` 洗牌。
-- **下注**：无限注；最小下注为大盲 10；最小加注额 = 本轮上一次完整加注的增量（至少大盲）；全下不足完整加注时不重新开放已行动玩家的加注权；一次下注不超过桌上筹码（`AMOUNT_OUT_OF_RANGE`）。
-- **底池**：按各人本手投入额分层形成主池与边池；弃牌者的投入计入底池但不参与分配；没有被跟注的部分退回（FR-042）。
-- **结束**：只剩一人未弃牌即赢得全部底池且不亮牌；否则发完公共牌（全员全下时直接发完）后摊牌，所有未弃牌者自动亮牌（A-05），每个池在有资格者中比较七选五最好牌型；平分时余下的零头按庄家左侧起的座位顺序给第一位赢家。
-- **盈亏**：每名参与者本手 `delta = 本手结束时桌上筹码 − 本手开始时桌上筹码`（离桌者为其已投入的负数）；单元测试断言每手 `Σdelta = 0`。
+### 5.2 电脑玩家的加入、移除与行动（B：FR-060～FR-068）
 
-### 5.4 牌桌控制（`poker/table.ts`）
+- `addBot(uid, seat?)`：`uid !== ownerId` 时抛 `NOT_OWNER`；在座人数 ≥ 9 时抛 `ROOM_FULL`；指定的座位有人时抛 `SEAT_TAKEN`。成功后把 `{ kind:'bot', botNo: nextBotNo++, stack: 1000, waitingNextHand: handActive(), removing: false }` 放进座位，写一行本手记录，调用 `maybeScheduleNext()`，推送新快照。
+- `removeBot(uid, seat)`：先检查房主，再找这个座位上的电脑玩家；不在进行中的一手里时立即清空座位（`seated < 2` 或没有真人在座时取消下一手）；在里面时只置 `removing=true`。
+- `maybeScheduleNext()` 与 `startNextHand()` 的条件改为 §4.5 的“≥ 2 人且至少 1 名真人在座”。
+- 行动调度：`armActionTimer()` 发现 `toAct` 是电脑座位时，不设 30 秒限时（`actionDeadline=null`），改排一个随机延时 `randomInt(botDelayMinMs, botDelayMaxMs + 1)` 的定时器。定时器到点后检查 `handNo` 与 `actionSeq` 没变，就调用 `decideBot(view)`，再经 `act()` 执行。如果 `act()` 抛错（不应发生），改为能过牌就过牌、否则弃牌，并写 `error` 日志（事件 `poker_bot_error`）。
+- 真人行动、超时、离桌的处理不变，`timeoutStreak` 只对真人计。
 
-- 入座人数从 1 变为 2 时，`nextHandAt = now + 5 s`；每手结束（`complete`）后 `nextHandAt = now + 5 s`，到时若在座且未离开的玩家 ≥ 2 人则开新手，否则回到 `waiting`（FR-041）。
-- 新手开始前：桌上筹码为 0 的玩家自动再带入 1,000（FR-045；账户筹码不因再带入变化，A-07）；本手进行中入座的玩家从这一手开始参与。
-- 行动限时 30 秒（FR-047）：到时自动弃牌（即使可以过牌，A-06），`lastAction="timeout_fold"`，该玩家下次取状态时页面提示“你已超时，被自动弃牌”。玩家本手主动行动过一次即把 `timeoutStreak` 清 0；一手内发生超时弃牌即 +1；手结束时 `timeoutStreak ≥ 2` 的玩家自动离桌、座位释放。
-- 离桌（FR-046）：本手中离桌立即视为弃牌、座位释放，已投入不退；其 `delta` 在本手结束时与其他人一起结算到账户。
-- 每手结束（FR-044）：一个事务写入所有参与者的账户筹码（§3），`result.deltas` 给出前后值；随后向在座者推送新状态（`me.accountChips` 更新，顶栏同步）。
+### 5.3 电脑玩家决策（`src/poker/bot.ts`，FR-064，一种策略水平）
 
-### 5.5 计时、在线与重连（FR-035、FR-047、FR-050～FR-053、A-02、A-08、A-10）
+```
+decideBot(view: { hole: [string,string], board: string[], phase, pot: number, toCall: number, stack: number,
+                  bigBlind: number, options: Options }, rnd = Math.random): { action: ActionKind, amount?: number }
+```
 
-- 象棋每步 60 秒：每次轮到真人一方时设截止时间 `turnDeadline = now + 60 s`；到点判该方负（`timeout`），联机按 FR-033 结算。人机对局只给玩家计时。
-- 掉线不暂停：在线判定见 D5。轮到掉线玩家时照常倒计时；掉线时没轮到他的，轮到他时才开始 60/30 秒（FR-053）。玩家重新打开页面或重新登录后，`/api/me` 的 `activeRoom` 不为空，大厅与登录页直接把他带回房间页面（R14）。
-- 登录页提示（FR-051）：登录页加载时若浏览器仍有有效会话且 `activeRoom.inGame=true`，或登录成功响应中 `activeRoom.inGame=true`，显示“你有一局进行中的对局（中国象棋 · 房间 1024），行动限时剩余 38 秒。”（没轮到自己时不显示剩余秒数，改为“正在回到对局”），1 秒后自动进入房间。
-- 会话替换（A-02）：同一账号新登录后，旧会话的下一次请求（包括挂起的长轮询，立即被唤醒）返回 401 `SESSION_REPLACED`，旧页面提示“账号已在别处登录”并回到登录页；新登录直接回到进行中的对局。
-- 主动退出登录（A-08）：删除会话，房间成员关系保留，按掉线处理。
-- **不在对局中的成员**（象棋 `waiting`/`ready`/`ended` 的玩家、德扑站立成员、德扑没有牌局时的在座玩家）掉线超过 60 秒即移出房间（房间无人则关闭，FR-015）；对局中的成员不移出，按超时规则处理。这是规格没有写明的补充，理由与记录见 §11 自定事项 S1。
+- 牌力：翻牌前按底牌打分（对子、同花、连张、高张），分为强、中、弱三档；翻牌后用 `best7(hole + board)` 的牌型类别分档：两对及以上为强，一对为中，高牌为弱。
+- 动作：
+  - 强牌：可以下注就下注，可以加注就加注，金额约为底池的 1/2～1 倍，并限制在 `[minRaiseTo, maxRaiseTo]` 内；不能下注或加注时跟注。
+  - 中等牌：可以过牌就过牌；需跟注额不超过底池的一半时跟注，否则弃牌。
+  - 弱牌：可以过牌就过牌；需跟注额不超过 2 个大盲时，以 30% 的概率跟注，否则弃牌；能免费下注时有 10% 的概率按最小额诈唬。
+  - 算出的金额等于 `maxRaiseTo` 时用 `allin`。
+- 只用 `view` 中的信息（R6）；`rnd` 可注入，便于单元测试固定结果。
+- 不追求打得好：意图假设 6 和规格 FR-064 只要求一种策略水平，并且行动符合规则。
+
+### 5.4 象棋横幅（C：FR-036、LF-006、LF-012）
+
+- `web/xiangqi.html`：删除 `<body>` 下的 `#banner`；在 `<main>` 中 `.roomhead` 之后、`#status` 之前放 `<div id="banner" class="xq-banner" role="region" aria-label="提示"></div>`。
+- `web/xiangqi.css`：删除 `#banner { position: fixed … }` 那两条规则；增加原型第 5 轮 `xiangqi.html` 中的 `.xq-banner` 样式（空时 `display:none`，`.alert` 内为弹性布局，按钮靠右；窄屏下按钮换到下一行、字号 12）。在本页把 `.toast` 改为 `top:auto; bottom:22px`。
+- `web/xiangqi.js`：
+  - `banner(kind, nodes)` 在内容变化后调用 `relayout()`，即 `computeSize(); drawGrid(); renderBoard();`。内容与上次相同时不重画，避免每 250 毫秒的倒计时导致闪烁。倒计时数字只更新 `[data-countdown]`，不重建横幅。
+  - `computeSize()`：`hLimit = (innerHeight − 棋盘上沿 − 8) / 10.6`；`CELL = max(30, floor(min(84, 可用宽度 / 9.6, hLimit)))`，去掉首版“桌面至少 44”的下限（R9）。`resize` 事件在宽度或高度变化时都重算（首版只看宽度）。
+  - 横幅内容（文字沿用原型第 5 轮）：对手求和时显示“🤝 对手 {名} 请求和棋。同意后对局结束，双方积分不变。”和按钮“同意和棋”“拒绝”；自己求和后显示“🤝 已向对手发出求和，等待对方回应…”；对手拒绝时显示“对手拒绝了求和，对局继续。”和按钮“知道了”（首版用短暂提示，现在改为横幅，与 FR-036 一致）；即将超时、对手掉线、对手已重新连接、自己回到对局的横幅沿用首版文字。
+  - “还没轮到你走”、走法不对、只能走自己的棋子等提示仍用 `DG.toast`，按上面的样式显示在屏幕底部。
+- `web/poker.html`、`web/poker.css`：`#banner` 同样移到 `<main>` 中 `.roomhead` 之后、`#table` 之前（LF-013）。德扑牌桌按宽度计算大小，与高度无关，不需要重算。
 
 ## 6. 界面
 
-- 以原型第 3 轮为底稿：`style.css`、`auth.css` 原样迁入 `web/` 后删去 `.proto-panel` 等原型专用样式；各页面的版式、配色、木质棋子、暗子红漆金圈/黑漆银圈、椭圆牌桌、座位分布、手机宽度单列排布沿用原型（LF-001～LF-011）。去掉原型中的“（原型）”按钮、黄色状态面板与写死的数据，改为调用 §4 接口。
-- 象棋棋盘尺寸按原型第 3 轮的“按可用宽度与屏幕高度放大”算法（LF-006）；执黑时旋转棋盘。
-- 页面在长轮询返回新快照时整体重绘对应区域；倒计时每 250 ms 用 `deadline − (Date.now() + (serverNow − 本机收到时刻))` 刷新，剩余 < 10 秒加“即将超时”样式（FR-035）。
-- 操作被拒时用原型的 `toast` 显示接口返回的 `message`，局面不变（FR-024、FR-026、FR-028、FR-029）。
-- 规格“其余辅助显示”由实现按惯例决定，并在实现报告中列出。
+以原型第 5 轮为准（`prototype/poker.html`、`poker.js`、`lobby.html`、`xiangqi.html`）。首版已有的页面结构不改，只增加或调整下面的元素。
 
-### 6.1 关键控件的无障碍角色与可见名称（可测性约定，端到端用例与核验按此定位）
+### 6.1 德扑页（LF-010、LF-013、LF-014、LF-016、LF-017）
 
-| 页面 | 控件 | 角色 | 可见名称 / 无障碍名称 |
-|---|---|---|---|
-| 登录 | 用户名、密码输入框 | `textbox`（密码为 password 输入框） | 标签“用户名”“密码” |
-| 登录 | 提交 | `button` | “登录” |
-| 注册 | 用户名、密码、确认密码 | `textbox` | 标签“用户名”“密码”“确认密码” |
-| 注册 | 提交 | `button` | “注册” |
-| 顶栏 | 积分、筹码 | 文本，`data-testid="wallet-score"`、`"wallet-chips"` | 数值（负数带“−”） |
-| 顶栏 | 头像菜单 | `button` | “个人信息”；菜单内 `button` “退出登录” |
-| 大厅 | 游戏卡片 | `button`（`aria-pressed`） | “中国象棋 · 盲棋”“德州扑克” |
-| 大厅 | 刷新、开房间 | `button` | “刷新”“开房间” |
-| 大厅 | 筛选 | `button`（`aria-pressed`） | “全部”“可加入”“对局中/已满” |
-| 大厅 | 房间卡片 | `article`，`aria-label="房间 {房间号}"` | 内含房间名、状态、“加入”/“入座” `button`（不可加入时没有按钮，只有文字“对局进行中”/“人数已满”） |
-| 开房间弹窗 | 弹窗 | `dialog` | “开房间”；选项 `radio`：“中国象棋 · 盲棋”“德州扑克”“联机对战”“和电脑对战”；`textbox` “房间名”；`button` “取消”“创建并进入” |
-| 象棋 | 棋盘 | `grid`，`aria-label="棋盘"` | 每个落点为 `gridcell`；有棋子的落点内为 `button`，名称“{坐标} {红/黑}{棋子名或“暗子”}”（如“b0 红暗子”“e9 黑将”）；选中棋子后可走位置为 `button`“走到 {坐标}” |
-| 象棋 | 状态 | `status`（`aria-live="polite"`） | “轮到你走”“对手思考中…”“将军”等 |
-| 象棋 | 按钮 | `button` | “准备”“取消准备”“认输”“求和”“离开”；求和答复“同意”“拒绝”；结果框 `dialog` 内“回到大厅”“再来一局” |
-| 象棋 | 结果框 | `dialog`，名称为结果（“你赢了”“你输了”“和棋”） | 内含原因与“象棋积分 {前} → {后}（{变化}）” |
-| 德扑 | 入座确认 | `dialog` “入座确认” | `button` “带入 1,000 入座”“返回大厅” |
-| 德扑 | 座位 | `region`，`aria-label="座位 {n+1}"` | 空座位内 `button` “坐这里”；底牌 `img`，名称为牌名（如“黑桃 A”）或“盖着的牌” |
-| 德扑 | 公共牌、底池 | `region` “公共牌”“底池” | 牌同上 |
-| 德扑 | 操作 | `button` | “弃牌”“过牌”/“跟注 {额}”“下注”/“加注到 {额}”“全下”；滑块 `slider` “加注额”；快捷 `button` “½池”“1池” |
-| 德扑 | 离桌 | `button` “离桌”，确认 `dialog` 内 `button` “离桌回大厅”“留下” | |
+- 标题行：人数标签为“x/9 人”，有电脑玩家时加“ · 含电脑 N”。房主另有按钮“🤖 加入电脑玩家”，坐满 9 人时禁用，提示文字为“已坐满 9 人”。横幅在标题行下方。
+- 座位：电脑座位加类名 `bot`（蓝色边框），名字为“🤖 电脑 N”，副标签为“电脑玩家”；`removing` 时副标签为“本手结束后离座”；轮到它时显示“思考中…”，不显示倒计时条。房主视角下，电脑座位左上角有“×”按钮。空座位上：房主看到“＋ 电脑玩家”按钮；还没入座的真人看到首版的“坐这里”；房主自己还没入座时两个按钮都有。
+- 中央：在座人数 < 2 时显示“至少 2 人入座才会开始发牌（当前 x/9，含电脑玩家）”；房主看到时，另有“🤖 加入电脑玩家补位”按钮。
+- 移除确认框 `mBotRm`：有进行中的一手且这名电脑玩家在其中时，写“电脑 N 会把这一手打完，本手结束后离座。”；否则写“电脑 N 将立即离座。”。按钮为“取消”“移除”。
+- 离桌确认框：`counts.humanMembers === 1` 时，另加一段提示“你是桌上最后一名真人玩家。离开后牌桌关闭，桌上的电脑玩家一并移出，大厅不再显示这张牌桌。”（FR-068）；有电脑玩家时提示中带上数量。
+- “牌桌已满”弹窗：文字为“这张牌桌已经坐满 9 人（真人与电脑玩家合计），无法入座。”
+- 结算框：标题为“第 N 手结算”（首版已有）。框内增加一行“每一手的盈亏只计入账户筹码一次；网络或服务异常时会自动重试，但不会重复计入。”。`hand.withBots` 时再加一行“和电脑玩家的输赢照常计入你的账户筹码；电脑玩家没有账户，每手按 1,000 参与。”。`settlementPending` 时也弹出结算框，“账户筹码”一行显示“{before} → 结算中…（自动重试中）”，等 `applied` 后更新为确认后的数值（A-11）。去掉首版“结算暂未完成，请稍后在顶栏查看”的提示，因为现在会持续重试。
+
+### 6.2 大厅（LF-004、LF-015）
+
+- 德扑房间卡片：座位圆点前 `players − bots` 个为真人色，接着 `bots` 个为蓝色（`i.bot`）；`bots > 0` 时人数旁注明“其中电脑玩家 N 名”。
+- 游戏卡片与开房间弹窗：德扑小字改为“2～9 人 · 可加电脑补位”。德扑设置行改为“座位数：9（真人与电脑合计，至少 2 人入座开始）”，并增加一行“电脑玩家：进桌后由房主加入或移除”。
+
+### 6.3 关键控件的无障碍角色与可见名称（端到端用例与核验按此定位；首版已有的不变）
+
+| 控件 | 角色 | 可见名称 / 无障碍名称 |
+|---|---|---|
+| 标题行加入电脑玩家 | `button` | “🤖 加入电脑玩家”（`aria-label`：“加入电脑玩家”） |
+| 中央补位按钮 | `button` | “🤖 加入电脑玩家补位”（`aria-label`：“加入电脑玩家补位”） |
+| 空座位加电脑 | `button` | “＋ 电脑玩家”（`aria-label`：“在座位 {n} 加入电脑玩家”，n 为 1～9） |
+| 电脑座位 | `region` | `aria-label`：“座位 {n} · 电脑 {N}” |
+| 移除电脑玩家 | `button` | “×”（`aria-label`：“移除 电脑 {N}”） |
+| 移除确认框 | `dialog` | `aria-label`：“移除电脑玩家”；按钮“取消”“移除” |
+| 结算框中的“只记一次”说明 | 文本 | `data-testid="settle-once-note"` |
+| 结算框中的账户筹码 | 文本 | `data-testid="settle-account"`（首版已有） |
+| 象棋横幅区域 | `region` | `aria-label`：“提示”（`#banner`） |
+| 象棋房间标题 / 房间号 | 文本 | `#roomTitle`、`#roomNo`（首版已有） |
+| 对手求和横幅按钮 | `button` | “同意和棋”“拒绝” |
+| 对手拒绝横幅按钮 | `button` | “知道了” |
+| 象棋底部短暂提示 | `status` | `#toast`（首版已有，位置改到底部） |
 
 ## 7. 可测性约定
 
 ### 7.1 接口契约位置
-本计划 §4（实现时同步写入 `docs/api.md`）。
+
+`docs/api.md`。本次在其中增补 §4 与 §7.2 的内容。
 
 ### 7.2 造数与清理
-- **默认走公开接口**：测试账号用 `POST /api/auth/register` 创建，用户名形如 `t_` + 8 位随机小写字母数字（共 10 个字符，满足 FR-001），每个用例自建账号、自开房间，互不依赖，可重复执行。
-- **清理**：用例结束时离开房间（`POST /api/rooms/{id}/leave`），再用造数入口删除自己创建的账号（只允许删除 `t_` 开头的用户名）。
-- **只在测试环境开放的造数入口**（D11；需要注入应用机密 `TEST_HOOKS_KEY`，请求头 `X-Test-Hooks-Key`；未注入或不符时 404 `NOT_FOUND`）：
+
+- 默认仍走公开接口：账号经注册接口自建，牌桌经开房间接口自建，电脑玩家经 §4.2 的公开接口加入，结束时离开房间并用首版造数入口删除 `t_` 账号。电脑玩家随牌桌关闭一并移出，不需要单独清理。
+- 首版已有的只在测试环境开放的造数入口沿用（固定牌序与庄家位、缩短当前行动限时、设定账户筹码等）。固定牌序对含电脑玩家的手同样有效：电脑玩家按座位顺序拿牌，与真人相同。
+- **新增一个只在测试环境开放的入口**（R11；条件与首版相同：注入了 `TEST_HOOKS_KEY`，并且请求头 `X-Test-Hooks-Key` 相同，否则 404 `NOT_FOUND`）：
 
 | 方法与路径 | 请求 | 作用 | 用于 |
 |---|---|---|---|
-| `GET /api/test/xiangqi/{roomId}/layout` | — | 返回当前对局全部棋子的真实种类 `{ pieces: [ { sq, side, type, hidden } ] }` | AC3（连开多局比较暗子排列，玩家接口看不到） |
-| `POST /api/test/xiangqi/{roomId}/position` | `{ pieces: [ { sq, side, type, hidden } ], turn: "red"\|"black" }` | 把进行中的对局换成指定局面：明子可放在任意位置；暗子必须位于该方的某个开局位置（`posType` 取该位置的种类，`type` 为其真实种类），否则 400 `BAD_REQUEST`；清空重复局面历史，当前回合重新计时 | AC4～AC8（指定暗子真实种类、士象翻开后在对方阵地、一步杀局面） |
-| `POST /api/test/rooms/{roomId}/deadline` | `{ msFromNow: number }`（≥ 0） | 把当前回合（象棋）或当前行动（德扑）的截止时间改为现在 + 指定毫秒 | AC13、AC14、AC20（不必真等 60/30 秒；另有 1 个用例真等，见 §8.1 AC13 行） |
-| `POST /api/test/poker/{roomId}/next-hand` | `{ deck?: [card…]（牌堆前缀，按 §5.3 发牌顺序消耗，其余随机）, buttonSeat?: number }` | 指定下一手的牌序与庄家位 | AC10、AC11、AC19、AC20（确定的摊牌、边池、输光） |
-| `PUT /api/test/users/{username}/balances` | `{ xiangqiScore?: number(≥0), pokerChips?: number }` | 直接设定积分与账户筹码 | AC9（积分为 0）、AC11（账户为负） |
-| `DELETE /api/test/users/{username}` | — | 先让该用户离开所在房间，再删除其会话与账号；只接受 `t_` 开头 | 清理 |
+| `POST /api/test/poker/{roomId}/settlement-fault` | `{ ackLoss: 1…5 }` | 这张牌桌接下来 `ackLoss` 次结算写库在提交成功之后被当作失败处理，然后按 R2 重试 | AC16（在测试环境复现“已提交但没收到确认”的重试） |
 
-### 7.3 公开观察点（产品有意改变行为的状态）
+响应 200 `{ ok: true, ackLoss }`；房间不存在时 404 `ROOM_NOT_FOUND`；不是德扑牌桌或 `ackLoss` 不合法时 400 `BAD_REQUEST`。
+
+### 7.3 公开观察点（本次新增或含义扩展的）
 
 | 状态 | 从哪里读 | 取值 |
 |---|---|---|
-| 积分、账户筹码 | `GET /api/me` 的 `user.xiangqiScore`、`user.pokerChips`；页面顶栏 `wallet-score`/`wallet-chips` 与个人信息 | 整数；筹码可为负 |
-| 是否有进行中的对局 | `GET /api/me` 的 `activeRoom`（`inGame`、`myTurnDeadline`） | 见 §4.3 |
-| 房间状态 | `GET /api/rooms` 的 `status`、`joinable` | `waiting`/`playing`/`open`/`full` |
-| 象棋对局阶段与结果 | `GET /api/rooms/{id}/state` 的 `room.phase`、`room.game.result.reason`、`settlement` | §4.5 |
-| 暗子与翻开 | 同上 `room.game.board[].hidden`/`type`、`moves[].revealed` | §4.5 |
-| 将军 | `room.game.inCheck` | `red`/`black`/`null` |
-| 德扑牌桌与本手阶段 | `room.status`、`room.hand.phase`、`room.hand.result`、`seats[].player.lastAction`（含 `timeout_fold`）、`timeoutStreak` | §4.6 |
-| 在线状态 | `room.players[].connected`（象棋）、`seats[].player.connected`（德扑） | `true`/`false` |
+| 结算是否确认计入、尝试了几次 | `GET /api/rooms/{id}/state` 的 `room.hand.result.settlementPending`、`settlementAttempts`、`deltas[].applied/before/after` | `true`/`false`；整数 ≥ 1 |
+| 账户筹码（只记一次后的数值） | `GET /api/me` 的 `user.pokerChips`（首版已有） | 整数，可为负 |
+| 座位是真人还是电脑、是否待离座 | `room.seats[].player.kind`、`botNo`、`removing` | `human`/`bot` |
+| 在座人数、电脑数、真人成员数 | `room.counts.seated/bots/humanMembers`；大厅 `GET /api/rooms` 的 `players`、`bots`、`status` | 整数；`waiting`/`open`/`full` |
+| 当前是不是房主 | `room.me.isOwner` | `true`/`false` |
+| 本手有没有电脑玩家 | `room.hand.withBots` | `true`/`false` |
+| 电脑玩家行动 | `room.hand.toActSeat` 指向电脑座位时 `actionDeadline=null`；行动后 `actionSeq` 加 1，`seats[].player.lastAction` 更新 | 首版取值 |
+| 牌桌已关闭 | 大厅列表中不再出现；`GET /api/rooms/{id}/state` 返回 404 `ROOM_NOT_FOUND` | — |
 
 ### 7.4 端到端用例怎么运行
-- Playwright 1.65.1 + Chromium（`PLAYWRIGHT_BROWSERS_PATH` 中预装的 1255），`e2e/playwright.config.ts` 读取 `AIDH_SERVICE_DEONGAME_URL` 作为 `baseURL`（本地运行时可设为 `http://localhost:8080`），`AIDH_SECRET_TEST_HOOKS_KEY` 作为造数口令；不关闭证书校验。
-- 多人场景用同一浏览器的多个独立上下文（每个上下文一名玩家）；联机同步断言用页面上的棋盘/牌桌元素（§6.1），接口只用于造数与读观察点。
-- `workers: 4`、`retries: 0`（平台自动重跑一次失败的命令）、单个用例超时 120 秒（真等超时的用例 180 秒）。
-- 运行：`npm run test:e2e`；单个文件：`npx playwright test -c e2e/playwright.config.ts e2e/xiangqi-online.spec.ts`。
+
+沿用首版：Playwright 1.65.1 + 预装 Chromium；`baseURL` 取 `AIDH_SERVICE_DEONGAME_URL`，造数口令取 `AIDH_SECRET_TEST_HOOKS_KEY`；每个用例自建账号与牌桌，互不依赖。`npm run test:e2e` 运行全部；单个文件如 `npx playwright test -c e2e/playwright.config.ts e2e/poker-bots.spec.ts`。新用例按需在用例内设置视口（`test.use({ viewport })`），不改全局配置。
 
 ## 8. 怎么证明做对
 
-### 8.1 验收标准与测试对照
+### 8.1 验收标准与测试对照（只列本次新增或修改的测试；首版的测试全部保留并要继续通过）
 
-| 验收标准 | 单元测试（`test/unit`） | 集成测试（`test/integration`，真实 PostgreSQL） | 端到端用例（`e2e/`，对着测试环境） |
+| 验收标准 | 单元测试（`test/unit`） | 集成测试（`test/integration`，真实 PostgreSQL dev 实例） | 端到端用例（`e2e/`，对着测试环境） |
 |---|---|---|---|
-| AC1、AC15 | 用户名/密码校验（中文、边界长度 3/16/6/32、非法字符） | 注册→Cookie→`/api/me` 为 1000/0；重复用户名 409；错误密码 401；退出后 401；再登录数值不变；会话替换 | `auth.spec.ts`：注册进大厅顶栏 1000/0；错误密码留在登录页并提示；格式错误与重复用户名被拒；退出后再登录；未登录访问 `/lobby` 被带到登录页 |
-| AC2、AC18 | 注册表：状态/可加入计算、空房关闭、房主移交、一人一房 | 开房→另一人列表可见→加入→双方状态互见；加入已满/对局中被拒；离开后关闭 | `lobby.spec.ts`：A 开象棋房、B 刷新后看到并加入，双方看到对方用户名与积分；对局中房间没有加入按钮；德扑牌桌同样；房主离开后 B 成为房主；最后一人离开后房间从列表消失 |
-| AC3 | 打乱：将帅原位、30 子均在开局位置且隐藏、按方打乱、200 局不全相同；快照不含暗子种类 | 快照 JSON 中不存在暗子 `type`（对每个暗子断言） | `xiangqi-online.spec.ts`：开局棋盘 30 个“暗子”按钮 + 明摆将帅；连开 3 局用 `layout` 造数入口比较排列不全相同 |
-| AC4 | 每种位置走法（含蹩腿、塞眼、隔子吃、兵只进一步）、违反时 `HIDDEN_PATTERN` | 暗子按位置走法成功后翻开、其他仍盖着；违反时 422 | 指定局面后：马位暗子走非马步被拒并显示原因；按马步走后双方页面都显示真实种类，其他暗子仍盖着 |
-| AC5 | 每种明子走法与违反时 `PIECE_PATTERN` | 明子违规 422 | 翻开的子按真实种类走成功、按位置种类走被拒 |
-| AC6 | 士出九宫、象过河、对方阵地的士象继续走、将帅仍限九宫 | 同左走一遍 | 指定局面：翻开的仕斜走出九宫、相过河均成功 |
-| AC7 | 将死/困毙判定、照面、自杀走子 | 两个客户端：一方走子后另一方长轮询立即拿到同一步；非轮到方 409 | 两个浏览器上下文：A 走子后 B 棋盘出现同一步；B 抢走被拒提示“还没轮到你走”；一步杀局面走杀着后双方弹出“你赢了/你输了”与原因 |
-| AC8 | AI 合法性、一步杀必杀、50 局对随机走子都能终局 | 人机对局：玩家走子后 2 秒内电脑走出合法一步 | `xiangqi-ai.spec.ts`：开人机局，玩家走子后电脑应着；指定一步杀局面让玩家将死电脑→“你赢了”，积分不变；另一局指定电脑有一步杀→“你输了”，积分不变 |
-| AC9 | 积分计算（+10、−10、下限 0、和棋 0、人机不计） | 结算事务正确、并发结算不丢更新 | 联机分胜负后顶栏与结果框积分一致（1000→1010 / 1000→990）；积分设为 0 的玩家输后仍为 0；人机分胜负积分不变 |
-| AC10 | 牌型评估（全部 10 类、踢脚、A2345 顺子、七选五）；下注轮次、最小加注、边池、退还、平分零头 | 3 人手：指定牌序到摊牌，池与赢家正确；旁人快照中看不到他人底牌与未发公共牌 | `poker.spec.ts`：3 名玩家入座，指定牌序打到摊牌，每人只看到自己的底牌，翻牌/转牌/河牌依次出现，摊牌显示主池/边池赢家与牌型 |
-| AC11 | 每手 `Σdelta=0`；账户结算 | 账户 −2,350 的玩家入座得到 1,000、输掉后账户继续下降；象棋积分不变 | 账户设为负数后仍能入座；输一手后顶栏筹码为更小的负数，积分不变 |
-| AC12 | 第 10 人入座被拒；少于 2 人不开局 | 9 人坐满后第 10 人 `ROOM_FULL` | 1 人时显示“等待其他玩家入座”；第 2 人入座后约 5 秒开局；坐满 9 人后第 10 名玩家看到“牌桌已满”（9 个上下文用接口快速入座） |
-| AC13 | 假时钟：象棋 60 秒判负、德扑 30 秒自动弃牌 | 进程内服务用 1.5 秒的短限时（仅测试配置）走通超时路径与结算 | 用 `deadline` 造数入口缩短后验证判负与自动弃牌；`timeout-real.spec.ts` 真等 60 秒与 30 秒各一次 |
-| AC14 | 在线判定（8 秒）、不在对局中的成员 60 秒移出 | 断开长轮询后对方看到 `connected=false`；重新登录 `activeRoom` 指向原房间 | 关闭 B 的上下文→A 看到“掉线中”；新上下文登录 B，登录页提示进行中的对局并直接回到棋盘，局面一致可继续走；另一例超过限时判负 |
-| AC16 | 准备与随机红黑 | 双方准备才开局；再来一局重新随机 | 双方点“准备”后开局；结束后双方再点“准备”开新局 |
-| AC17 | — | 认输、求和同意/拒绝、对局中离开结算 | 认输判负并结算；求和被拒继续、同意为和棋积分不变；对局中离开确认后判负 |
-| AC19 | 盲注 5/10、单挑盲注、自动再带入 | 输光后下一手桌上筹码 1,000、账户不再变 | 两人全下指定输家，5 秒后下一手输家桌上为 1,000 |
-| AC20 | 离桌视为弃牌、连续 2 手超时离桌 | 同左 | 本手中离桌，结算时账户扣已下注额；用 `deadline` 让一人连续两手超时后座位变空 |
-| 约束：错误日志规则（§9.2） | `log.test.ts`：`error`/`fatal` 日志行是单行 JSON，含 `level`（小写取值）与 `msg` 字段，且不含密码、令牌、Cookie | — | — |
-| LF-001～LF-011 | — | — | 实现会话按 §2.2 第 11 步在本地截图核对；第 9 步核验对照原型判定 |
+| **AC16** 每手只记一次 | `poker-settlement-retry.test.ts`：假时钟下 `settleWithRetry` 连续失败 3 次后成功，尝试 4 次，间隔依次为 200、400、800 毫秒；失败期间 `pending=true`；超过 5 秒的间隔封顶 | `poker-settlement.test.ts`：<br>① **复现测试**：用 `faultyPool` 启动服务，设定“下一次涉及 `poker_chips` 的事务提交后抛错”。两名真人打一手（一人弃牌），等结算完成后，`/api/me` 中两人的 `pokerChips` 分别恰好等于 `0 + delta`。**这条在首版代码上失败**（变成 `2 × delta`），第 1 步要确认并记录。<br>② 同一 `handId` 直接调用 `settlePokerHand` 两次：第二次返回相同的 `before/after`，`users.poker_chips` 不变，表中每人只有一行。<br>③ 同一 `handId` 并发调用两次（`Promise.all`）：账户只变化一次。<br>④ 故障注入入口 `ackLoss: 2`：`settlementAttempts` = 3，账户只变化一次。<br>⑤ 真人在一手中途离桌、只剩电脑玩家时最后一名真人离开、牌桌关闭（R4）：离桌者的账户恰好减去已投入额一次 | `poker-settlement.spec.ts`：开牌桌，两名真人入座，用 `settlement-fault` 设 `ackLoss: 1`；打一手到结束后，结算框显示“只记一次”说明，账户一行先显示“结算中…”或直接显示确认值；等 `settlementAttempts ≥ 2` 且 `settlementPending=false` 后，`/api/me` 与顶栏的账户筹码等于入局前加本手盈亏；再等 6 秒，数值不变 |
+| **AC15** 一名真人加电脑补位、能开局、电脑行动到结算 | `poker-bot.test.ts`：随机生成 5,000 个局面，`decideBot` 的输出都能被 `act()` 接受；只有电脑玩家参与的 2～9 人局自动打 2,000 手，每手都能结束，并且 `Σdelta = 0`；`decideBot` 的参数类型中没有别人的底牌和牌堆（类型检查保证），并断言传入的 `view` 只含自己的两张底牌与公共牌 | `poker-bots.test.ts`（电脑延时设为 50～100 毫秒，手间隔 200 毫秒）：房主一人入座，加 1 名电脑后按间隔开局；电脑轮到时 `actionDeadline=null`，在延时窗口内行动；一手打到 `result`；房主账户变化等于其本手 delta；他人快照中看不到电脑底牌（摊牌前 `shown` 中没有电脑座位） | `poker-bots.spec.ts`：房主入座后点“🤖 加入电脑玩家补位”，人数标签变为“2/9 人 · 含电脑 1”，座位显示“🤖 电脑 1”；约 5 秒后发牌；轮到电脑时 1～3 秒内行动（记录 `toActSeat` 指向电脑到 `actionSeq` 变化的间隔，断言 ≤ 3.5 秒，测量误差见 K6）；房主跟注或过牌直到结算，结算框出现电脑玩家说明，顶栏账户筹码等于结算后数值 |
+| **AC12** 最多 9 人（含电脑）、满后不能入座或加电脑、至少 2 人开局 | — | 房主加 8 名电脑后：再加电脑返回 409 `ROOM_FULL`；第 2 名真人 `join` 返回 409 `ROOM_FULL`；大厅中 `status=full`、`bots=8`；只有房主加 0 名电脑时不开局 | `poker-bots.spec.ts`：房主入座并加 8 名电脑，“加入电脑玩家”按钮禁用，空位上没有“＋ 电脑玩家”；第二名玩家在大厅看到这张牌桌“人数已满”并且没有入座按钮；直接打开牌桌页时看到“牌桌已满（真人与电脑玩家合计）” |
+| **AC24** 权限、加入与移除时机、让位、关闭 | `poker-table-bots.test.ts`（假时钟）：电脑在 999 毫秒时未行动、3,000 毫秒时已行动；电脑回合 `actionDeadline=null`，推进 60 秒也不会超时弃牌；只有电脑在座（房主未入座）时不开局；一手中移除的电脑本手结束后离座 | 非房主调用加入或移除返回 403 `NOT_OWNER`；一手进行中加入的电脑 `waitingNextHand=true`，下一手才拿牌；一手进行中移除的电脑返回 `after_hand`，这一手照常行动，结束后座位变空；满 9 人时电脑不自动让位，移除一名后真人可以入座；最后一名真人离开后 `/api/rooms` 中没有这张牌桌，状态接口返回 404 | `poker-bots.spec.ts`：非房主页面上没有加入或移除按钮；牌局中点“×”时确认框写着“打完这一手”，本手结束后座位变空；房主离桌时确认框写着“你是桌上最后一名真人玩家……”，确认后回到大厅，刷新后列表中没有这张牌桌 |
+| AC21（房间列表含电脑） | — | `RoomSummary.players` 含电脑，`bots` 正确 | `poker-bots.spec.ts`：大厅卡片注明“其中电脑玩家 N 名”，蓝色圆点个数为 N |
+| AC10、AC11（含电脑的手） | `poker.test.ts`：含电脑座位的手，盲注、发牌顺序、分池与只有真人时相同 | 指定牌序，房主与 1 名电脑打到摊牌：分池正确，房主账户按盈亏计入一次 | 由 `poker-bots.spec.ts` 的“打到结算”覆盖 |
+| **AC17** 象棋横幅不遮挡、棋盘一屏内 | — | — | `xiangqi-banner.spec.ts`：视口 1280×720 与 390×844 各跑一遍，依次造出“对手求和”“已发出求和”“对手拒绝”“即将超时”（用造数入口设 `msFromNow: 9000`）“对手掉线”（关闭对手页面，等横幅出现，最多 15 秒）“自己回到对局”（重新加载页面）。每种横幅出现时断言：横幅可见；`#roomTitle`、`#roomNo` 的矩形与横幅矩形不相交，并且 `elementFromPoint`（取它们的中心点）命中它们自身；棋盘第 0 行和第 9 行的落点 `[role=gridcell]` 的矩形都在 `[0, innerHeight]` 内，`scrollY = 0`。另外在没轮到自己时点自己的棋子，断言短暂提示的矩形在棋盘上沿以下并靠近视口底部，不与标题行相交 |
+| LF-010、LF-013～LF-017 | — | — | 第 7 步在本地截图对照原型第 5 轮核对（电脑座位、补位按钮、人数标签、移除确认框、最后一名真人离桌确认框、结算框文字、德扑横幅位置），截图不入库；第 9 步核验按原型判定 |
 
-### 8.2 开发者命令（Feature 目录 `runtime/deployment.json`）
+### 8.2 开发者命令（Feature 目录 `runtime/deployment.json`，命令不变）
 
 | 类别 | 命令 | 全量运行一次大致用时 |
 |---|---|---|
 | 准备 | `npm ci --no-audit --no-fund` | 约 30 秒 |
-| `staticAnalysis` | `npm run lint`（TypeScript 类型检查 + 页面脚本语法检查） | 约 15 秒 |
+| `staticAnalysis` | `npm run lint` | 约 15 秒 |
 | `build` | `npm run build` | 约 10 秒 |
-| `developerTests` | `npm run test:unit` | 约 30 秒（AI 自对弈 50 局占大部分） |
-| `integrationTests` | `npm run test:integration`（需要 `AIDH_DEP_POSTGRES_*`，dev 实例；每次运行在库中建临时模式 `it_<随机>`、结束时删除） | 约 60 秒 |
-| `functionalTests` | `npm ci --no-audit --no-fund && npm run test:e2e`（对着 `AIDH_SERVICE_DEONGAME_URL`） | 约 6～8 分钟（含真等 60 秒与 30 秒的用例） |
-
-### 8.3 集成测试的服务启动方式
-`test/integration/helpers.ts` 在测试进程内调用 `createApp({ db, clock, testHooksKey, turnMs?, actionMs?, handGapMs? })` 启动服务（随机端口），用 Node 自带 `fetch` 发真实 HTTP 请求。计时参数只在测试代码中以参数传入，服务的 `main.ts` 不读取它们（正式值固定 60 s/30 s/5 s）。
+| `developerTests` | `npm run test:unit` | 约 45 秒（首版约 30 秒，加上电脑玩家自对弈 2,000 手） |
+| `integrationTests` | `npm run test:integration`（需要 `AIDH_DEP_POSTGRES_*` 的 dev 实例；临时模式 `it_<随机>`，测完删除） | 约 90 秒 |
+| `functionalTests` | `npm ci --no-audit --no-fund && npm run test:e2e`（对着 `AIDH_SERVICE_DEONGAME_URL`） | 约 9～11 分钟（首版 6～8 分钟，加上电脑玩家、结算、象棋横幅三组用例；两种视口下的横幅用例要等对手掉线，各约 20 秒） |
 
 ## 9. 依赖与部署
 
-### 9.1 依赖声明（`docs/dependencies.json`，已写出）
-- **`postgres`**（自由标签 `postgresql`）：保存账号与会话。推荐 `container`（官方 `postgres:17`，非 root 运行 `runAs 999:999`，数据目录设在挂载路径下的子目录 `PGDATA=/var/lib/postgresql/data/pgdata`，存储 2 GiB，口令由平台生成 `DB_PASSWORD`）。`dev`、`test` 都用真实实例。接入字段：`ADDRESS`（目标，主机名:端口）、`DATABASE`、`USER`、`PASSWORD`（机密）、`SSLMODE`（`disable`/`require`）。应用只支持 `AIDH_DEP_POSTGRES_AUTH_MODE=credential`，其他取值启动时 fatal 退出并写明原因。没有具名约束（客户没有提出硬性要求）。
-- 探测脚本 `scripts/probe/postgres.sh`：只用 bash + python3 按 PostgreSQL 协议连接（支持 SCRAM-SHA-256、MD5、明文认证与 TLS），执行一条只读查询；`results` 为空数组（没有约束）。
-- **应用机密 `TEST_HOOKS_KEY`**（只 `test` 环境，非必需）：开放 §7.2 造数入口。正式环境不提供。
-- 测试身份 `testIdentities`：**无**。测试账号由用例经公开注册接口自建自删；造数口令是服务也必须知道的值，因此作为应用机密声明（见待验证假设 H1）。
-
-### 9.2 部署声明（`docs/deployment.json`，已写出）
-- 1 个服务 `deongame`：构建上下文 `.`、构建文件 `Dockerfile`、端口 8080、健康检查 `/healthz`、对外。
-- `/healthz`：进程已完成迁移且 `SELECT 1` 在 2 秒内成功时 200 `{ "status": "ok" }`，否则 503。
-- 服务读取的环境变量：`AIDH_DEP_POSTGRES_ADDRESS`、`_DATABASE`、`_USER`、`_PASSWORD`、`_SSLMODE`、`_AUTH_MODE`，`AIDH_SECRET_TEST_HOOKS_KEY`（可无），`PORT`（可无，默认 8080）。不读取其他配置，不写死地址。
-- `Dockerfile`：`node:22-bookworm-slim` 构建阶段 `npm ci && npm run build && npm prune --omit=dev`；运行阶段只复制 `dist/`、`web/`、`node_modules/`、`package.json`，`USER 10001`，`EXPOSE 8080`，`CMD ["node","dist/main.js"]`。`.dockerignore` 排除 `.git`、`.ai-delivery`、`test`、`e2e`、`node_modules`。
-- **错误日志规则**（`operations.errorLogRules`）：应用日志为每行一个 JSON 对象，字段 `ts`、`level`（`debug`/`info`/`warn`/`error`/`fatal`）、`msg`、`event`；规则 `app-error-log`（`kind: "structured"`，`field: "level"`，`values: ["error","fatal"]`，`messageField: "msg"`）按 `level ∈ {error, fatal}` 识别；规则 `node-fatal-error`（`kind: "pattern"`，`pattern: "FATAL ERROR: (?<message>.+)"`）识别 V8 致命错误（不经应用日志器直接输出）。实现时日志器的字段名与取值必须与这两条规则逐字一致（`level` 取小写 `error`/`fatal`，消息字段名 `msg`）。写 `error` 的场合：未预期异常（500）、结算写库失败、数据库连接失败、定时器回调异常；写 `fatal`：启动配置缺失、迁移失败、未捕获异常（随后退出）。玩家输入错误、走子被拒等预期情况只写 `info`/不写。
+- **依赖声明**（`docs/dependencies.json`）：仍只有 `postgres` 一项，形态、接入字段、探测脚本、`realInstance` 都不变。只改两段文字：`purpose` 增加“德扑每手结算记录（保证每手盈亏只计入一次）”；`sharing.description` 的表清单增加 `poker_hand_settlements`。应用机密 `TEST_HOOKS_KEY` 不变，新的故障注入入口也用它。
+- **部署声明**（`docs/deployment.json`）：不改。仍是 1 个服务 `deongame`，端口 8080，健康检查 `/healthz`，对外。`testIdentities` 仍为空：测试账号由用例经公开注册接口自建自删。
+- **新增的日志**按现有日志器写法（单行 JSON，`level` 小写，消息字段 `msg`），现有两条错误日志规则（`app-error-log` 按 `level ∈ {error, fatal}`，`node-fatal-error`）已能识别，不需要新增规则：
+  - 结算第一次失败时写 `error`（`event: "settlement_failed"`，带 `roomId`、`handNo`、尝试次数、错误摘要），之后每次重试失败写 `warn`（`event: "settlement_retry"`），重试成功后写 `info`（`event: "settlement_recovered"`）。这样一次数据库故障只报告一次问题，不会每 5 秒报告一次。
+  - 故障注入造成的失败同样按上面写（核验时可以看到 1 条 `error`，这是预期的）。实现报告要写明“测试环境用 `settlement-fault` 时会出现 `settlement_failed`”，方便判断。
+  - 电脑玩家决策出错：`error`（`event: "poker_bot_error"`）。
+  - 加入、移除电脑玩家：`info`（`event: "poker_bot_added"`、`"poker_bot_removed"`）。
+- 数据库迁移 002 在服务启动时由首版的 `migrate.ts` 自动执行，只新建表，不改已有数据，可以在已有库上直接部署。
 
 ## 10. 安全与隐私（宪章“安全与隐私”）
-- 密码只在注册/登录请求体中出现，服务端只存 scrypt 哈希；会话令牌只存 SHA-256。日志不记录请求体、Cookie、密码、令牌、口令、底牌与暗子种类；访问日志只记方法、路由模板、状态码、耗时、用户 id。
-- 依赖凭据与造数口令只来自平台注入的环境变量，不写进仓库、日志或测试输出；测试只断言口令“已提供”。
-- 输入校验：所有接口按 §4 校验类型与范围；房间名、用户名输出到页面时一律用 `textContent`，不拼接 HTML（防注入）。
-- 跨站请求：Cookie `SameSite=Lax` + 改变状态的请求必须是 JSON + Origin 校验。
-- 最小权限：玩家只能操作自己的棋子、座位，只在轮到自己时行动；积分与筹码只由结算改变；造数入口只在测试环境、带口令时存在，删除账号只限 `t_` 开头。
+
+- 加入、移除电脑玩家只允许房主（服务端检查 `ownerId`），并且必须是房间成员；页面隐藏按钮只是展示，不作为权限控制。
+- 电脑玩家的决策函数拿不到别人的底牌和牌堆（R6）；快照对电脑座位的底牌裁剪规则与真人相同（FR-043）。
+- 结算记录表只存用户 id 与金额，没有密码、令牌或客户内容。日志不记录底牌、牌堆与请求体（首版约定不变）。
+- 故障注入入口只在注入了测试口令的环境存在，只影响指定牌桌接下来最多 5 次结算的“确认”，不会改变金额。正式环境不提供该口令，入口返回 404。
 
 ## 11. 风险、待验证假设与自定事项
 
 ### 11.1 风险
+
 | # | 风险 | 应对 |
 |---|---|---|
-| K1 | 本次改动很大（账号、大厅、两款游戏、电脑对手、计时重连、完整界面），一次实现会话可能完不成 | 见 §12 拆分建议；不拆时按 §2.2 顺序逐步提交，未完成部分如实写进实现报告的“进度” |
-| K2 | 长轮询经网关时，网关空闲超时若短于 25 秒，挂起的请求会被网关断开 | 页面遇到网络错误立即重发；挂起时长做成常量，若测试环境出现断开，实现中改为 15 秒（不改变行为） |
-| K3 | 服务重启或重新部署时，进行中的房间与对局丢失（D2），已结算的积分与筹码不受影响 | 本次没有可靠性要求；重启后玩家回到大厅。若需要“重启不丢对局”，需另行决定持久化对局（会增加明显工作量） |
-| K4 | 只能运行 1 个实例（D3） | 部署声明没有副本数字段，平台按 1 个运行；说明写进服务 `description` |
-| K5 | A-04 的“通行竞赛规则”包含长捉等细致的禁着裁决，本次只实现长将判负、三次重复判和、60 回合自然限着、只剩将帅判和（§5.1） | 这些是 A-04 明确举出的例子；其余裁决实现成本高、规格未给条件。若产品负责人需要更多裁决，作为后续交付 |
-| K6 | 电脑对手强度（3 层搜索）是否“够用”没有数值要求 | 意图假设 6 只要求一种难度、能下到分出胜负；单元测试保证合法与能终局 |
-| K7 | Agent Pod 实际是 Node 26（文档写 22），镜像用 Node 22 | 代码只用 Node 22 已有的 API；`package.json` 写 `"engines": { "node": ">=22" }`；镜像构建在部署前执行，构建失败可及时发现 |
-| K8 | 错误日志规则的写法曾按 `runtime/candidate.md` 的文字推断为以 `structured`/`pattern` 作键，未通过平台校验；已按校验反馈改为每条规则带 `kind`（`structured`/`pattern`），`field`、`values`、`messageField` 或 `pattern` 平铺在规则对象上 | 若日志器字段改名，必须同步修改规则；实现的单元测试断言日志行含 `level` 与 `msg` 字段 |
+| K1 | 结算在“一手结束”到“写库成功”之间服务进程退出（重新部署、崩溃）时，这一手的重试随进程一起消失，盈亏没有计入。已提交的不会重复（R1）。 | 与首版风险“重启丢失进行中的对局”同类（房间状态只在内存中）。规格只要求“只记一次”和“自动重试”，没有要求跨重启补记；要做到需要把待结算的一手先写库，会增加明显工作量。本次不做，实现报告中写明 |
+| K2 | 遇到不会自愈的写库错误（例如代码缺陷导致约束冲突）时，会每 5 秒重试一次，一直到进程退出 | 只在第一次失败时写 `error`（会触发错误日志规则，生成问题报告），之后写 `warn`，不刷屏；单元测试与集成测试覆盖正常与“确认丢失”两种情况 |
+| K3 | 结算记录表 `poker_hand_settlements` 每手每名真人增加一行，没有清理 | 每行几十字节，娱乐规模下增长很小。规格没有保留期要求，本次不做清理；以后需要时可以只保留最近 N 天 |
+| K4 | 象棋积分结算仍用首版的 3 次重试，在“提交成功但确认丢失”时同样可能重复计分 | 规格范围外边界明确“未纳入，待产品负责人决定”（R3）。本次不改，实现报告中提醒 |
+| K5 | 电脑玩家策略简单，可能被真人轻易利用 | 意图假设 6 和 FR-064 只要求一种策略水平、行动合规；单元测试保证合规且每手都能结束 |
+| K6 | 端到端用例在测试环境中测“1～3 秒内行动”时，长轮询的传输延迟会让测得的间隔偏大或偏小 | 端到端只断言上限 ≤ 3.5 秒。精确的 1,000～3,000 毫秒窗口由单元测试 `poker-table-bots.test.ts` 用假时钟断言：1,000 毫秒前不行动，3,000 毫秒时一定已行动 |
+| K7 | 象棋横幅出现时棋盘会变小（例如 1280×720 下格宽从约 53 降到约 49 像素） | 规格 FR-036 明确写了“横幅出现或消失时，棋盘随之调整大小”；按原型第 4、5 轮的做法实现 |
+| K8 | 首版快照中 `seats[].player.userId` 一定是数字，页面多处拿它与自己的 id 比较；电脑座位为 `null` 后，若有遗漏的比较可能出错 | 页面改动时逐处检查；端到端用例覆盖含电脑的完整一手 |
 
 ### 11.2 待验证假设
-| # | 假设 | 依赖它的决定 | 验证不成立时的做法 |
-|---|---|---|---|
-| H1 | 测试环境中的服务容器会收到应用机密 `AIDH_SECRET_TEST_HOOKS_KEY` 的 `test` 值（`runtime/dependency-declaration.md` 说应用机密注入为 `AIDH_SECRET_{NAME}`，`runtime/candidate.md` 列举服务注入的变量时没有提到它） | 端到端用例中依赖造数入口的部分（AC3 排列比较、AC4～AC8 指定局面、AC9 积分 0、AC10/AC11/AC19/AC20 指定牌序、缩短限时） | 这些场景仍由集成测试（进程内启用造数入口、真实数据库）证明；端到端只保留不需要造数的部分（注册登录、大厅、开局与暗子盖住、按位置走法走一步并翻开、联机同步、人机应着、认输结算、德扑发牌下注与底牌保密、真等的超时），其余在测试报告中作为测试缺口交验收确认；或由技术负责人确认平台的注入方式后调整声明 |
-| H2 | 网关支持持续 25 秒的长连接 HTTP 请求 | D4 | 见 K2 |
-| H3 | 官方 `postgres:17` 镜像以 `runAs 999:999` 非 root 运行、数据目录为挂载路径下子目录时能正常初始化（该镜像文档说明支持任意非 root 用户，本环境无法运行容器验证） | 依赖推荐 `container` | 探测失败时在第 6 步准备依赖中改选“客户提供”或复用依赖池中的实例，应用代码不变 |
 
-本会话做过的实验（临时目录已删除）：Playwright 1.65.1 与预装 Chromium 1255 匹配并能按角色定位中文按钮；TypeScript 7.0.2 + Vitest 5.1.2 在 Pod 上编译与运行正常；探测脚本对本地 PostgreSQL 19（scram-sha-256，TLS 开/关）的五种情况结果正确。
+| # | 假设 | 依赖它的决定 | 不成立时的做法 |
+|---|---|---|---|
+| H1 | 测试环境的服务容器能收到应用机密 `AIDH_SECRET_TEST_HOOKS_KEY`（首版第 9 步核验已用造数入口取得证据，例如 `evidence/AC11-AC19-api.jsonl`，可以认为已经成立） | AC16 端到端用例使用 `settlement-fault` | AC16 仍由集成测试的复现测试（真实 PostgreSQL）证明；端到端只验证正常结算只记一次 |
+
+本次没有做一次性实验：`ON CONFLICT DO NOTHING` 与 `SELECT … FOR UPDATE` 的语义是 PostgreSQL 的文档化行为；“提交后抛错”的故障注入只是包装连接池，复现测试本身就会在第 1 步验证它。
 
 ### 11.3 规格问题（供技术负责人判断是否退回规格）
-- **FR-051“登录页提示该玩家有一局进行中的对局及剩余时间”**：登录之前服务端不知道是哪个玩家，只有浏览器还保留着有效会话时才能在登录前提示。本计划做法（§5.5）：仍有会话时登录页加载即提示；会话已失效时在登录成功后提示并 1 秒后回到对局。与原型 login.html“对局中掉线后重新登录”状态的文字一致，只是出现时机在后一种情况下是登录成功之后。不影响 AC14 的判定，不退回也可以实现。
-- 其他条款未发现与意图矛盾或无法实现之处。
 
-### 11.4 实现中自定、规格未写明的事项（需在实现报告“实现中自定的事项”中再列出）
-- **S1**：不在对局中的房间成员掉线超过 60 秒即被移出房间（§5.5）。理由：否则关闭页面的玩家会一直占着房间与座位，违背 FR-015“房间没人时关闭”与 A-01“一人一房”（他会一直被视为在房间中）；60 秒与象棋行动限时一致。
-- **S2**：A-04 的实现口径（§5.1）。
-- **S3**：用户名唯一性区分大小写（FR-001 只写“不能和已有用户名重复”）；用户名首尾空白自动去掉。
-- **S4**：房间号为 4 位随机数字（原型示例为 4 位）；房间列表每页 12 个，按创建时间倒序；搜索匹配房间号前缀或房主用户名。
-- **S5**：求和在对方直接走子时视为被拒；同一时间只有一个未答复的求和。
-- **S6**：德扑第一手庄家为座位号最小的玩家，之后顺时针轮转；零头按庄家左侧起顺序分配（通行做法）。
-- **S7**：会话有效期 30 天。
+没有发现与意图矛盾或无法实现的条款。有一处需要说明对齐方式：FR-036 把“对手拒绝求和”列为横幅，首版用的是短暂提示。本计划按规格改为横幅（§5.4），不需要退回。
 
-## 12. 拆分建议（由技术负责人在批准时决定）
+### 11.4 实现中自定、规格未写明的事项（实现报告“实现中自定的事项”中需要再列出）
 
-改动规模大（预计生产代码约 6,000～8,000 行，测试约 3,000 行）。如需拆分，建议按以下先后拆成两个交付，各自可独立验收：
+- **S8**：电脑玩家编号按本桌加入顺序递增，移除后编号不复用（A-12“按加入的先后编号”）。
+- **S9**：标题行或补位按钮加入电脑玩家时，放到座位号最小的空位。
+- **S10**：电脑玩家的策略细节（§5.3）。
+- **S11**：结算重试的退避间隔（0.2 秒起翻倍，最长 5 秒）与日志级别（§9）。
+- **S12**：“最后一名真人”按房间里的真人成员计（含未入座的真人），与首版“房间没有成员即关闭”一致（R8）。
+- **S13**：结算确认之前就弹出结算框，账户一行显示“结算中…（自动重试中）”（A-11 允许先显示本手盈亏）。
+- **S14**：牌桌因最后一名真人离开而关闭时，进行中的一手不再打完，已离桌真人的盈亏立即结算（R4）。
+- **S15**：轮到电脑玩家时不显示 30 秒倒计时，座位上显示“思考中…”。
 
-1. **交付一：账号 + 大厅 + 中国象棋盲棋**（§2.2 第 1～6、9～11 步中与象棋有关的部分）：AC1～AC9、AC13～AC18 中与象棋相关的部分。大厅中的“德州扑克”卡片先显示为不可选。
-2. **交付二：德州扑克**（第 7、8 步及其掉线、超时、端到端部分）：AC10～AC12、AC13/AC14 中德扑部分、AC19、AC20。依赖交付一的账号、房间注册表与长轮询。
+## 12. 拆分建议
 
-不拆分时按 §2.2 在一个交付中完成；本计划的接口与数据模型对两种做法相同。
+不建议拆分。三项改动相互独立，总量适中（生产代码约 1,000～1,300 行，测试约 900 行），可以在一次实现中按 §2.2 顺序完成。如果技术负责人希望先交付风险最低的部分，可以按 C（象棋横幅）、A（只记一次）、B（电脑玩家）的先后拆成三个交付，每个都能独立验收（分别对应 AC17、AC16、AC12/AC15/AC24）；B 依赖 A 中“牌桌关闭时结算”（R4）的做法。
 
 ## 13. 需要决定的事项
-无阻塞事项。§11.2 H1 与 §12 拆分由技术负责人在批准时一并确认。
+
+没有阻塞事项。拆分（§12）由技术负责人在批准时决定；K1（跨重启补记）与 K4（象棋积分只记一次）是范围外的已知限制，需要时另提交付。
