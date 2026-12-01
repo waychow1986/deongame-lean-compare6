@@ -28,7 +28,7 @@ function removeBot(i) {
   var p = P[i]; if (!p || !p.bot || !HOST) return;
   var midHand = inHand() && !p.folded;
   document.getElementById('botRmText').innerHTML = midHand
-    ? '牌局进行中。<b style="color:var(--text)">' + p.name + '</b> 会把这一手打完，本手结束后离座，空出座位。<span class="tbd" title="R15">R15</span>'
+    ? '牌局进行中。<b style="color:var(--text)">' + p.name + '</b> 会把这一手打完，本手结束后离座，空出座位。'
     : '把 <b style="color:var(--text)">' + p.name + '</b> 移出牌桌，空出这个座位。';
   document.getElementById('botRmOk').onclick = function () {
     closeModal('mBotRm');
@@ -322,11 +322,11 @@ function init() {
     P[4] = null; P[5] = null; toBot(P[1], 1); toBot(P[2], 2); toBot(P[7], 3); botSeq = 3;
     startStreet(0);
     if (st === 'botrm') { _origMy('call'); }
-    banner('电脑玩家轮到时会自动行动（弃牌、过牌、跟注、下注、加注或全下），约 1～3 秒内做出决定。<span class="tbd" title="R16">R16</span> 点弃牌/跟注/加注可以把这一手打到结算。', 'alert-info');
+    banner('电脑玩家轮到时会自动行动（弃牌、过牌、跟注、下注、加注或全下），约 1～3 秒内做出决定。 点弃牌/跟注/加注可以把这一手打到结算。', 'alert-info');
   } else if (st === 'botsfull') { // 房主视角：真人 4 + 电脑 5 坐满
     var k = 0; [3, 4, 6, 8].forEach(function (i) { P[i] = makeBot(++k); }); toBot(P[7], ++k); botSeq = k;
     startStreet(0); phase = 'others'; others(function (i, p) { if (p.bet < curBet && !p.folded) act(i, 'call'); });
-    banner('牌桌已坐满 9 人（真人 4 + 电脑 5），“加入电脑玩家”不可用；真人玩家也无法再入座，电脑玩家不会自动让位，房主可以移除电脑玩家空出座位。<span class="tbd" title="R17">R17</span>', 'alert-info');
+    banner('牌桌已坐满 9 人（真人 4 + 电脑 5），“加入电脑玩家”不可用；真人玩家也无法再入座，电脑玩家不会自动让位，房主可以移除电脑玩家空出座位。', 'alert-info');
   } else if (st === 'botleave') { // 只剩我和电脑玩家，我要离桌
     P = [P[0], makeBot(1), makeBot(2), null, null, null, null, null, null]; botSeq = 2;
   } else if (st === 'buyin') {
@@ -336,7 +336,7 @@ function init() {
     P[8] = makeBot(1); toBot(P[4], 2); toBot(P[5], 3);
     P[0] = { name: 'jack_q', stack: 1000, cards: [C('5','♣'), C('5','♦')], bet: 0, contrib: 0, folded: false, allin: false, tag: '' };
     startStreet(0); phase = 'others'; others(function (i, p) { if (p.bet < curBet && !p.folded) act(i, 'call'); });
-    banner('（第 10 名玩家视角）牌桌已坐满 9 人（含电脑玩家 3 名），无法入座；大厅里这张牌桌显示为“已满”。电脑玩家不会给真人让位。<span class="tbd" title="R17">R17</span>', 'alert-info');
+    banner('（第 10 名玩家视角）牌桌已坐满 9 人（含电脑玩家 3 名），无法入座；大厅里这张牌桌显示为“已满”。电脑玩家不会给真人让位。', 'alert-info');
     openModal('mFull');
   } else if (st === 'drop') {
     toFlop(); phase = 'drop'; P[1].offline = true;
