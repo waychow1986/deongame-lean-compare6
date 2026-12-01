@@ -82,14 +82,26 @@ describe('电脑玩家行动时机（FR-064、R7）', () => {
     t.addBot(1, 1);
     t.addBot(1, 2);
     clock.advance(5_000);
-    // 房主离开座位前先在本手中弃牌，剩下两名电脑把这一手打完
-    for (let i = 0; i < 200 && !snap().hand.result; i++) {
+    const handNo = snap().hand.handNo;
+    // 本手结束后不让下一手在 60 秒推进里开始（否则房主会在后面几手超时、连续超时离桌）
+    env.host.timing.handGapMs = 3_600_000;
+    // 房主轮到时先在本手中主动弃牌；房主弃牌前按 1 秒推进，避免把房主的 30 秒限时一起推过去
+    let ownerFolded = false;
+    for (let i = 0; i < 200 && !ownerFolded; i++) {
       const s = snap();
-      if (s.hand.toActSeat === 0) t.action(1, 'fold', undefined, s.hand.actionSeq);
-      else clock.advance(60_000);
+      if (s.hand.result) break;
+      if (s.hand.toActSeat === 0) {
+        t.action(1, 'fold', undefined, s.hand.actionSeq);
+        ownerFolded = true;
+      } else clock.advance(1_000);
     }
+    // 剩下两名电脑把这一手打完：每次推进 60 秒
+    for (let i = 0; i < 200 && !snap().hand.result; i++) clock.advance(60_000);
     const s = snap();
+    expect(s.hand.handNo).toBe(handNo);
     expect(s.hand.result).not.toBeNull();
+    expect(s.seats[0].player?.kind).toBe('human');
+    if (ownerFolded) expect(s.seats[0].player.lastAction).toBe('fold');
     for (const x of s.seats.filter((y: any) => y.player?.kind === 'bot')) expect(x.player.lastAction).not.toBe('timeout_fold');
   });
 });
