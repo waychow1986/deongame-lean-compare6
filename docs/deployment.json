@@ -4,7 +4,10 @@
     {
       "name": "deongame",
       "description": "DeonGame 对战游戏大厅：单进程 Node.js 服务，同时提供页面（静态文件）、HTTP 接口与长轮询的房间状态；房间与对局状态在进程内存中，账号与会话存 PostgreSQL。只能运行 1 个实例。",
-      "build": { "context": ".", "file": "Dockerfile" },
+      "build": {
+        "context": ".",
+        "file": "Dockerfile"
+      },
       "port": 8080,
       "healthPath": "/healthz",
       "exposed": true
@@ -16,11 +19,18 @@
       {
         "name": "app-error-log",
         "severity": "high",
-        "structured": { "field": "level", "values": ["error", "fatal"], "messageField": "msg" }
+        "kind": "structured",
+        "field": "level",
+        "values": [
+          "error",
+          "fatal"
+        ],
+        "messageField": "msg"
       },
       {
         "name": "node-fatal-error",
         "severity": "high",
+        "kind": "pattern",
         "pattern": "FATAL ERROR: (?<message>.+)"
       }
     ]

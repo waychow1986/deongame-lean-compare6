@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "按平台校验反馈修正部署声明的错误日志规则：每条规则改为带 kind（structured/pattern），field、values、messageField 或 pattern 平铺在规则对象上；plan.md 同步更新 §9.2 规则写法、风险 K8，并在测试对照中加入日志字段与规则一致的单元测试；计划其余内容不变。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/001-v1/plan.md",
+    ".ai-delivery/features/001-v1/runtime/deployment.json",
+    "docs/dependencies.json",
+    "docs/deployment.json",
+    "scripts/probe/postgres.sh"
+  ]
+}

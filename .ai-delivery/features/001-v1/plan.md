@@ -456,6 +456,7 @@ CREATE INDEX sessions_user_id ON sessions(user_id);
 | AC17 | — | 认输、求和同意/拒绝、对局中离开结算 | 认输判负并结算；求和被拒继续、同意为和棋积分不变；对局中离开确认后判负 |
 | AC19 | 盲注 5/10、单挑盲注、自动再带入 | 输光后下一手桌上筹码 1,000、账户不再变 | 两人全下指定输家，5 秒后下一手输家桌上为 1,000 |
 | AC20 | 离桌视为弃牌、连续 2 手超时离桌 | 同左 | 本手中离桌，结算时账户扣已下注额；用 `deadline` 让一人连续两手超时后座位变空 |
+| 约束：错误日志规则（§9.2） | `log.test.ts`：`error`/`fatal` 日志行是单行 JSON，含 `level`（小写取值）与 `msg` 字段，且不含密码、令牌、Cookie | — | — |
 | LF-001～LF-011 | — | — | 实现会话按 §2.2 第 11 步在本地截图核对；第 9 步核验对照原型判定 |
 
 ### 8.2 开发者命令（Feature 目录 `runtime/deployment.json`）
@@ -485,7 +486,7 @@ CREATE INDEX sessions_user_id ON sessions(user_id);
 - `/healthz`：进程已完成迁移且 `SELECT 1` 在 2 秒内成功时 200 `{ "status": "ok" }`，否则 503。
 - 服务读取的环境变量：`AIDH_DEP_POSTGRES_ADDRESS`、`_DATABASE`、`_USER`、`_PASSWORD`、`_SSLMODE`、`_AUTH_MODE`，`AIDH_SECRET_TEST_HOOKS_KEY`（可无），`PORT`（可无，默认 8080）。不读取其他配置，不写死地址。
 - `Dockerfile`：`node:22-bookworm-slim` 构建阶段 `npm ci && npm run build && npm prune --omit=dev`；运行阶段只复制 `dist/`、`web/`、`node_modules/`、`package.json`，`USER 10001`，`EXPOSE 8080`，`CMD ["node","dist/main.js"]`。`.dockerignore` 排除 `.git`、`.ai-delivery`、`test`、`e2e`、`node_modules`。
-- **错误日志规则**（`operations.errorLogRules`）：应用日志为每行一个 JSON 对象，字段 `ts`、`level`（`debug`/`info`/`warn`/`error`/`fatal`）、`msg`、`event`；规则 `app-error-log` 按 `level ∈ {error, fatal}` 识别（消息取 `msg`）；规则 `node-fatal-error` 按正则 `FATAL ERROR: (?<message>.+)` 识别 V8 致命错误（不经应用日志器直接输出）。写 `error` 的场合：未预期异常（500）、结算写库失败、数据库连接失败、定时器回调异常；写 `fatal`：启动配置缺失、迁移失败、未捕获异常（随后退出）。玩家输入错误、走子被拒等预期情况只写 `info`/不写。
+- **错误日志规则**（`operations.errorLogRules`）：应用日志为每行一个 JSON 对象，字段 `ts`、`level`（`debug`/`info`/`warn`/`error`/`fatal`）、`msg`、`event`；规则 `app-error-log`（`kind: "structured"`，`field: "level"`，`values: ["error","fatal"]`，`messageField: "msg"`）按 `level ∈ {error, fatal}` 识别；规则 `node-fatal-error`（`kind: "pattern"`，`pattern: "FATAL ERROR: (?<message>.+)"`）识别 V8 致命错误（不经应用日志器直接输出）。实现时日志器的字段名与取值必须与这两条规则逐字一致（`level` 取小写 `error`/`fatal`，消息字段名 `msg`）。写 `error` 的场合：未预期异常（500）、结算写库失败、数据库连接失败、定时器回调异常；写 `fatal`：启动配置缺失、迁移失败、未捕获异常（随后退出）。玩家输入错误、走子被拒等预期情况只写 `info`/不写。
 
 ## 10. 安全与隐私（宪章“安全与隐私”）
 - 密码只在注册/登录请求体中出现，服务端只存 scrypt 哈希；会话令牌只存 SHA-256。日志不记录请求体、Cookie、密码、令牌、口令、底牌与暗子种类；访问日志只记方法、路由模板、状态码、耗时、用户 id。
@@ -506,7 +507,7 @@ CREATE INDEX sessions_user_id ON sessions(user_id);
 | K5 | A-04 的“通行竞赛规则”包含长捉等细致的禁着裁决，本次只实现长将判负、三次重复判和、60 回合自然限着、只剩将帅判和（§5.1） | 这些是 A-04 明确举出的例子；其余裁决实现成本高、规格未给条件。若产品负责人需要更多裁决，作为后续交付 |
 | K6 | 电脑对手强度（3 层搜索）是否“够用”没有数值要求 | 意图假设 6 只要求一种难度、能下到分出胜负；单元测试保证合法与能终局 |
 | K7 | Agent Pod 实际是 Node 26（文档写 22），镜像用 Node 22 | 代码只用 Node 22 已有的 API；`package.json` 写 `"engines": { "node": ">=22" }`；镜像构建在部署前执行，构建失败可及时发现 |
-| K8 | 错误日志规则的 JSON 写法（`structured`/`pattern` 作为规则对象的键）是按 `runtime/candidate.md` 的描述推断的，没有样例 | 平台交接时会校验并指出字段位置，按反馈修正部署声明 |
+| K8 | 错误日志规则的写法曾按 `runtime/candidate.md` 的文字推断为以 `structured`/`pattern` 作键，未通过平台校验；已按校验反馈改为每条规则带 `kind`（`structured`/`pattern`），`field`、`values`、`messageField` 或 `pattern` 平铺在规则对象上 | 若日志器字段改名，必须同步修改规则；实现的单元测试断言日志行含 `level` 与 `msg` 字段 |
 
 ### 11.2 待验证假设
 | # | 假设 | 依赖它的决定 | 验证不成立时的做法 |
