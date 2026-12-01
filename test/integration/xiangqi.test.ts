@@ -209,15 +209,25 @@ describe('认输、求和、离开（AC17、FR-031）', () => {
     expect((await me(red)).xiangqiScore).toBe(1000);
   });
 
-  it('对局中离开按认输判负并结算，对手留在房间', async () => {
+  it('对局中离开按认输判负并结算，对手留在房间并看到结果与结算（FR-031、FR-033）', async () => {
     const { id, red, black } = await startOnline();
     const r = await red.post(`/api/rooms/${id}/leave`);
     expect(r.status).toBe(200);
     expect(r.body.settlement.entries.find((e: any) => e.userId === red.id)).toMatchObject({ before: 1000, after: 990 });
     expect((await me(black)).xiangqiScore).toBe(1010);
     const s = await state(black, id);
-    expect(s.phase).toBe('waiting');
     expect(s.players).toHaveLength(1);
+    // 留下的赢家仍能看到本局结果和“结算前 → 结算后”
+    expect(s.phase).toBe('ended');
+    expect(s.game.result).toMatchObject({ winner: 'black', reason: 'leave' });
+    expect(s.game.result.settlement).toMatchObject({ rated: true, applied: true, pending: false });
+    expect(s.game.result.settlement.entries.find((e: any) => e.userId === black.id)).toMatchObject({ before: 1000, after: 1010, delta: 10 });
+    // 房间对大厅仍可加入；新对手加入后上一局结果不再显示，双方重新准备
+    const c = await registered(env.base);
+    expect((await c.post(`/api/rooms/${id}/join`)).status).toBe(200);
+    const s2 = await state(black, id);
+    expect(s2.phase).toBe('ready');
+    expect(s2.game).toBeNull();
   });
 });
 

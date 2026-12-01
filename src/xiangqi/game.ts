@@ -111,7 +111,9 @@ export class XiangqiRoom implements GameRoom {
     }
     this.players = this.players.filter((p) => p.userId !== uid);
     for (const p of this.players) p.ready = false;
-    if (this.mode === 'online' && this.g && this.g.result) this.g = null;
+    // 这次离开结束了对局时，保留结果，留下的一方要看到胜负与积分结算（FR-033）；
+    // 新对手加入时（join）再清掉。对局早已结束后再离开的，照旧回到等待状态。
+    if (this.mode === 'online' && this.g && this.g.result && !settlement) this.g = null;
     return settlement;
   }
 

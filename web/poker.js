@@ -56,6 +56,7 @@
     var T = $('table');
     G = pokerLayout(T.clientWidth || 900);
     T.style.height = G.H + 'px';
+    T.classList.toggle('compact', G.compact);
     ['cw', 'ch', 'cg'].forEach(function (k) { T.style.setProperty('--' + k, G[k] + 'px'); });
     T.style.setProperty('--sw-cw', G.scw + 'px'); T.style.setProperty('--sw-ch', G.sch + 'px'); T.style.setProperty('--fs', G.fs + 'px');
     var F = $('felt'), fw = G.rx * 1.62, fh = G.ry * 1.5;
@@ -157,8 +158,11 @@
     var pot = h('div', { class: 'pot', role: 'region', 'aria-label': '底池' });
     if (hd.result) {
       hd.result.pots.forEach(function (p, i) {
-        var names = p.winners.map(function (w) { return w.username + (w.handName ? '（' + w.handName + '）' : ''); }).join('、');
-        pot.appendChild(h('span', { class: 'win' }, (hd.result.pots.length > 1 ? (i === 0 ? '主池 ' : '边池 ') : '底池 ') + fmt(p.amount) + ' → ' + names));
+        var label = (hd.result.pots.length > 1 ? (i === 0 ? '主池 ' : '边池 ') : '底池 ') + fmt(p.amount) + ' → ';
+        var full = label + p.winners.map(function (w) { return w.username + (w.handName ? '（' + w.handName + '）' : ''); }).join('、');
+        // 手机宽度台面中央很窄：标签只写金额与赢家（同原型），牌型已显示在赢家座位框内；过长时省略，完整内容在提示里（LF-009）
+        var text = G.compact ? label + p.winners.map(function (w) { return w.username; }).join('、') : full;
+        pot.appendChild(h('span', { class: 'win', title: full }, text));
       });
     } else {
       var total = 0;

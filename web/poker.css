@@ -54,6 +54,11 @@
   .seat.off .box { border-color: #82303b; }
   .center .msg { font-weight: 700; }
   .pot span.win { background: rgba(60,207,126,.25); }
+  /* 分池标签不超出台面中央区域（LF-009）：电脑宽度可折行，手机宽度单行省略 */
+  .pot { max-width: 100%; }
+  .pot span { max-width: 100%; box-sizing: border-box; white-space: normal; overflow-wrap: anywhere; }
+  .tablewrap.compact .pot { margin-top: 6px; gap: 4px; }
+  .tablewrap.compact .pot span { font-size: 11px; padding: 2px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .actionbar .raise .row .btn { padding: 4px 10px; font-size: 12px; }
   .actionbar input[type=range] { accent-color: var(--brand); }
   .actionbar .pc-card.sm { width: 30px; height: 42px; font-size: 13px; border-radius: 4px; }

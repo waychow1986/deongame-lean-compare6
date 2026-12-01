@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "stepId": "implement",
+  "result": "done",
+  "summary": "修复核验的两项不达标：AC17 根因是 XiangqiRoom.leave() 在离开方移出后连同由这次离开刚结束的对局一起清空，留下的赢家结果被“等待对手加入”覆盖，改为保留该局结果直到新对手加入；LF-009 根因是分池标签不折行且不受台面中央区域宽度限制，改为限制在中央区域内（手机宽度单行省略、牌型显示在赢家座位框，电脑宽度折行）。先写复现测试并确认修改前失败（集成用例 expected 'waiting' to be 'ended'；新端到端用例等不到“你赢了”结果框；新端到端用例标签右缘 447 px 超出台面 311 px），修改后通过。本会话实际运行：npm ci 成功，lint 与 build 通过（各约 1～2 秒），单元测试 53 个全部通过（约 16 秒），集成测试 39 个全部通过（真实 PostgreSQL dev 实例，约 16 秒），本次新写的 2 个端到端用例在本机 localhost 通过（约 9 秒），并在手机 390 与桌面 1366 宽截图查看两池摊牌；集成测试中原把缺陷行为写成预期的一条断言（离开后 phase 为 waiting）按规格 FR-033 改为 ended 并加严，理由写在实现报告中。未运行：既有端到端用例与冒烟集（由平台执行）、镜像构建（本环境无容器运行时）；未在测试环境验证。",
+  "asks": [],
+  "outputs": [
+    "src/xiangqi/game.ts",
+    "web/poker.js",
+    "web/poker.css",
+    "test/integration/xiangqi.test.ts",
+    "e2e/xiangqi-online.spec.ts",
+    "e2e/poker.spec.ts",
+    ".ai-delivery/features/001-v1/reports/implementation.md",
+    ".ai-delivery/features/001-v1/reports/screenshots/LF-009.png"
+  ]
+}

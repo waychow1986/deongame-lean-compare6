@@ -152,3 +152,52 @@ test.describe('需要造数入口的牌局', () => {
     }
   });
 });
+
+// LF-009、LF-011：手机宽度 9 人满桌摊牌时，中央分池标签不伸出台面、不被座位压住
+test.describe('手机宽度满桌摊牌', () => {
+  test.skip(!hasHooks, '未注入 AIDH_SECRET_TEST_HOOKS_KEY，需要指定牌序与庄家');
+
+  test('390 宽 9 人摊牌平分底池：分池标签在台面内，与座位框互不重叠', async ({ browser }) => {
+    const ps: Player[] = [];
+    try {
+      ps.push(await newPlayer(browser, { viewport: { width: 390, height: 844 } }));
+      for (let i = 1; i < 9; i++) ps.push(await newPlayer(browser));
+      const id = await createRoom(ps[0], { game: 'poker' });
+      // 公共牌 A K Q J 10 杂色：两人都是顺子，平分底池（标签最长的情形之一）
+      const hole = ['2c', '3c', '4c', '5c', '6c', '7c', '8c', '9c', '2d', '3d', '4d', '5d', '6d', '7d', '8d', '9d', '2h', '3h'];
+      await hook(ps[0].api, 'POST', `/api/test/poker/${id}/next-hand`, { buttonSeat: 0, deck: [...hole, '4h', 'As', 'Kd', 'Qc', '5h', 'Jh', '6h', 'Ts'] });
+      for (let i = 0; i < 9; i++) {
+        if (i) await ps[i].api.post(`/api/rooms/${id}/join`, { data: {} });
+        await ps[i].api.post(`/api/rooms/${id}/poker/sit`, { data: { seat: i } });
+      }
+      await expect.poll(async () => (await state(ps[0].api, id)).hand?.handNo, { timeout: 15000 }).toBe(1);
+      // 庄家座位 1（下标 0），小盲 2、大盲 3；其余 7 人弃牌，小盲跟注、大盲过牌，之后都过牌到摊牌
+      for (const s of [3, 4, 5, 6, 7, 8, 0]) await actApi(ps[s], id, 'fold');
+      await actApi(ps[1], id, 'call');
+      await actApi(ps[2], id, 'check');
+      for (let k = 0; k < 3; k++) { await actApi(ps[1], id, 'check'); await actApi(ps[2], id, 'check'); }
+      const page = ps[0].page;
+      await page.goto(`/poker?room=${id}`);
+      const pot = page.getByRole('region', { name: '底池' });
+      await expect(pot).toContainText('底池 20');
+      await expect(page.getByRole('region', { name: '座位 2', exact: true })).toContainText('顺子 · 赢 10');
+      await expect(page.getByRole('region', { name: '座位 3', exact: true })).toContainText('顺子 · 赢 10');
+      const labels = await pot.locator('span').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, text: e.textContent }; }));
+      const seats = await page.locator('.seat .box').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; }));
+      const felt = await page.locator('#felt').evaluate((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right }; });
+      expect(labels.length).toBeGreaterThan(0);
+      expect(seats).toHaveLength(9);
+      for (const lb of labels) {
+        expect(lb.l, `标签“${lb.text}”左缘伸出台面`).toBeGreaterThanOrEqual(felt.l);
+        expect(lb.r, `标签“${lb.text}”右缘伸出台面`).toBeLessThanOrEqual(felt.r);
+        for (const s of seats) {
+          const overlap = lb.l < s.r && s.l < lb.r && lb.t < s.b && s.t < lb.b;
+          expect(overlap, `标签“${lb.text}”与座位框重叠`).toBe(false);
+        }
+      }
+      expect(await page.locator('html').evaluate((e) => e.scrollWidth)).toBeLessThanOrEqual(390);
+    } finally {
+      await cleanup(...ps);
+    }
+  });
+});

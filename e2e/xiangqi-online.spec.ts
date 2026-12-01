@@ -186,3 +186,30 @@ test('求和被拒后继续；同意为和棋积分不变；认输判负', async
     await cleanup(a, b);
   }
 });
+
+// AC17、FR-033：对局中一方离开，留在房间的赢家看到结果框与积分变化
+test('对局中对手离开：留下的一方看到“你赢了”与积分 1000→1010，之后等待新对手', async ({ browser }) => {
+  let a: Player | undefined, b: Player | undefined;
+  try {
+    a = await newPlayer(browser);
+    b = await newPlayer(browser);
+    const { id, red, black } = await startXiangqi(a, b);
+    await red.page.goto(`/xiangqi?room=${id}`);
+    await black.page.goto(`/xiangqi?room=${id}`);
+    await expect(black.page.getByRole('button', { name: '认输' })).toBeVisible();
+    await red.page.getByRole('button', { name: '离开', exact: true }).click();
+    await red.page.getByRole('button', { name: '确认离开' }).click();
+    await expect(red.page).toHaveURL(/\/lobby/);
+    const dlg = black.page.getByRole('dialog', { name: '你赢了' });
+    await expect(dlg).toContainText('对手在对局中离开，按认输处理');
+    await expect(dlg).toContainText('1000→1010（+10）');
+    // 结果框保持显示，不被“等待对手加入”覆盖
+    await black.page.waitForTimeout(2000);
+    await expect(dlg).toBeVisible();
+    await expect(black.page.getByRole('status')).toContainText('对局结束');
+    expect((await me(black.api)).xiangqiScore).toBe(1010);
+    expect((await me(red.api)).xiangqiScore).toBe(990);
+  } finally {
+    await cleanup(a, b);
+  }
+});
