@@ -1,6 +1,7 @@
-# DeonGame V1 独立测试报告（第 9 步 · 第 1 轮）
+# DeonGame V1 独立测试报告（第 9 步 · 第 2 轮复验）
 
-- 测试环境：`AIDH_SERVICE_DEONGAME_URL`（https://cand-2b8ab8dc10d8.eastus2.cloudapp.azure.com），候选提交 `ac90e7e2dd0b561ae4e881a995766a5f8968c44f`
+- 测试环境：`AIDH_SERVICE_DEONGAME_URL`（https://cand-2b8ab8dc10d8.eastus2.cloudapp.azure.com），第 1 轮候选提交 `ac90e7e2dd0b561ae4e881a995766a5f8968c44f`；第 2 轮复验候选提交 `78c8f5fe1250b6082d62312693dd4ed0a7688e02`（镜像 `deongame@sha256:c39dbef1…6324`）
+- 第 2 轮范围：按 `recheck` 只重验 AC17、LF-009，其余条目沿用第 1 轮结论（下文各条未改动）
 - 依据：意图第 3 版 AC1～AC14、规格 AC15～AC20 与 FR、观感检查点 LF-001～LF-011、原型第 3 轮、编码计划 §4（接口契约）、§6.1、§7（可测性约定）
 - 方法：用仓库外的临时 Playwright 脚本驱动 Chromium（桌面 1440×900、手机 390×844），多人场景用独立浏览器上下文；纯数据规则经公开接口验证；造数入口只用于计划 §7.2 写明的用途（指定局面、缩短截止时间、指定牌序、设定积分/筹码、删除测试账号）。每个条目用自建 `t_` 开头的测试账号。
 - 证据目录：`evidence/`（截图 `*.png`、接口记录 `*.jsonl`/`*.json`、步骤说明 `*-steps.md`）。接口记录中不含 Cookie 与造数口令。
@@ -123,12 +124,13 @@
 - 看到：新注册账号顶栏与 `/api/me` 均为 1000（AC1、AC15）。联机将死 1000→1010 / 1000→990，困毙 990→1000 / 1010→1000，认输 1000→990 / 1000→1010（AC7、AC17）。积分设为 0 的玩家认输后结果框“0 → 0（±0）积分最低为 0，已为 0 时输棋不再扣分。”，顶栏 0，对手 1000→1010；积分 5 的玩家输后 5→0（−5）。人机赢、输、长将判负后积分均为 1000→1000（±0）并注明“和电脑对战不计积分”。赢家回大厅后顶栏“象棋积分 1010”，个人信息“象棋积分 1010 / 德扑账户筹码 0”，与接口一致。和棋时双方 1000 不变。
 - 证据：`evidence/AC9-AC17-steps.md`、`evidence/AC9-AC17-api.jsonl`、`evidence/AC9-01-zero-score-lose.png`、`evidence/AC9-02-winner-profile.png`、`evidence/AC7-04-red-checkmate-win.png`、`evidence/AC7-05-black-checkmate-lose.png`、`evidence/AC8-05-player-mates-ai.png`、`evidence/AC8-06-ai-mates-player.png`
 
-### AC17 认输、求和、对局中离开 — 不达标（not-met，产品缺陷）
+### AC17 认输、求和、对局中离开 — 达标（met）（第 2 轮复验）
 
-- 预期：认输方判负并按 AC9 结算；求和被拒对局继续、同意为和棋积分不变；对局中离开（确认后）按认输判负；按 FR-033，结算后结果框显示“结算前 → 结算后”与变化值（两名玩家都看到结果，FR-031/FR-033）。
-- 看到（符合部分）：认输前确认框“认输按输棋结算：象棋积分 1000 → 990（−10）”，确认后双方结果框“你输了/你认输了 1000→990（−10）”“你赢了/对手认输 1000→1010（+10）”。求和：B 页面出现“同意/拒绝”，拒绝后 A 看到“对手拒绝了求和，对局继续”，对局继续可走子；再次求和 B 同意后双方“和棋 / 双方同意和棋 1000 → 1000（±0）和棋双方积分不变”。对局中离开：确认框“对局进行中离开房间按认输处理：象棋积分 1000 → 990（−10）”，确认后 A 回到大厅，积分 A 990、B 1010。
-- 不符现象：对局中一方离开后，留在房间的赢家看不到任何对局结果或结算。复测时 B 页面在 A 离开后 0.4～3.4 秒内一直显示“等待对手加入”，没有结果框，也没有“你赢了”或积分“1000 → 1010”的提示。B 页面收到的状态先是 `phase=ended, reason=leave`（`settlement.pending=true`，变化量都为 0），约 16 ms 后被 `phase=waiting, result=null` 覆盖。B 的积分实际已变为 1010（顶栏同步），但界面没有告诉 B 这局结束了、自己赢了、积分为什么变化。
-- 证据：`evidence/AC9-AC17-steps.md`、`evidence/AC17-leave-recheck-steps.md`、`evidence/AC17-leave-recheck-api.jsonl`、`evidence/AC17-01-resign-confirm.png`、`evidence/AC17-02-resigner-lose.png`、`evidence/AC17-03-opponent-win.png`、`evidence/AC17-04-B-draw-offer-received.png`、`evidence/AC17-05-A-sees-declined.png`、`evidence/AC17-06-draw-agreed-A.png`、`evidence/AC17-07-draw-agreed-B.png`、`evidence/AC17-08-leave-confirm.png`、`evidence/AC17-09-B-after-A-left.png`、`evidence/AC17-11-B-0.4s-after-A-left.png`、`evidence/AC17-12-B-3s-after-A-left.png`
+- 预期：认输方判负并按 AC9 结算（1000→990 / 1000→1010）；求和被拒对局继续、求和方看到答复，同意为和棋、双方积分不变；对局中离开先弹确认框说明积分变化，确认后按认输判负并结算；按 FR-033，结算后结果框显示“结算前 → 结算后”与变化值，留在房间的一方也看到（FR-031、FR-033）。
+- 第 1 轮不符：对局中一方离开后，留下的赢家页面立即变为“等待对手加入”，没有结果框与积分变化。
+- 第 2 轮看到（离开）：A、B 新注册（1000），B 在大厅点房间卡片“加入”，双方点“准备”开局。A 点“离开”，确认框“对局进行中离开房间按认输处理：象棋积分 1000 → 990（−10）”，点“确认离开”后 A 回到大厅。B 页面在 A 离开后 0.4 s、1.5 s、3 s、6 s、12 s 都显示结果框“你赢了 / 对手在对局中离开，按认输处理 / 象棋积分 1000 → 1010（+10）/ 回到大厅、再来一局”，状态栏“对局结束”；B 收到的状态是 `phase=ended, reason=leave`，`settlement.applied=true`，前后积分 1000→1010 / 1000→990，之后没有再被 `waiting` 覆盖。`/api/me`：A 990、B 1010；B 顶栏“象棋积分 1010”。390 宽下结果框完整显示，`scrollWidth=390`。大厅中该房间显示 1 人、可加入；新玩家 C 加入后，B 的结果框关闭、状态栏变为“双方就位，等待准备”（实现报告已申报的行为）。
+- 第 2 轮看到（认输、求和回归）：A 认输确认框“认输按输棋结算：象棋积分 1000 → 990（−10）”，确认后 A“你输了 / 你认输了 · 1000 → 990（−10）”，B“你赢了 / 对手认输 · 1000 → 1010（+10）”，接口一致。新房间中 A 求和，B 看到“同意/拒绝”，拒绝后 A 看到“对手拒绝了求和，对局继续”，`phase=playing`；再次求和、B 同意后双方“和棋 / 双方同意和棋 · 990 → 990（±0）”“1010 → 1010（±0）”，`reason=draw_agreed`，积分不变。
+- 证据：`evidence/AC17-r2-leave-steps.md`、`evidence/AC17-r2-api.json`、`evidence/AC17-r2-01-A-playing.png`、`evidence/AC17-r2-02-A-leave-confirm.png`、`evidence/AC17-r2-03-B-400ms-after-A-left.png`、`evidence/AC17-r2-04-B-3000ms-after-A-left.png`、`evidence/AC17-r2-05-B-12000ms-after-A-left.png`、`evidence/AC17-r2-06-B-result-mobile.png`、`evidence/AC17-r2-07-B-after-C-joined.png`、`evidence/AC17-r2-resign-draw-steps.md`、`evidence/AC17-r2-08-A-resign-lose.png`、`evidence/AC17-r2-09-B-resign-win.png`、`evidence/AC17-r2-10-B-draw-offer.png`、`evidence/AC17-r2-11-A-draw-declined.png`、`evidence/AC17-r2-12-A-draw-agreed.png`；第 1 轮的不符证据保留在 `evidence/AC17-leave-recheck-steps.md`
 
 ### AC10 德扑发牌、四轮下注、摊牌分池、底牌保密 — 达标（met）
 
@@ -216,12 +218,14 @@
 - 看到：上述状态都弹出结果框，内容与原型一致：赢“1000 → 1010（+10）”、输“1000 → 990（−10）”、0 分输“0 → 0（±0）积分最低为 0，已为 0 时输棋不再扣分。”、超时“你 60 秒内未走子，超时判负”、和棋“和棋双方积分不变。”、人机“和电脑对战不计积分，积分保持不变。”，底部“回到大厅”“再来一局”。手机宽度下完整显示。（对局中对手离开时留下的一方没有结果框，已在 AC17 判不达标。）
 - 证据：`evidence/AC7-04-red-checkmate-win.png`、`evidence/AC7-05-black-checkmate-lose.png`、`evidence/AC9-01-zero-score-lose.png`、`evidence/AC13-08-xq-red-timeout-lose.png`、`evidence/AC17-06-draw-agreed-A.png`、`evidence/AC8-06-ai-mates-player.png`、`evidence/LF-app-xiangqi-result-black-mobile.png`、`evidence/LF-proto-xiangqi-state5-desktop.png`
 
-### LF-009 德扑牌桌布局 — 不达标（not-met，产品缺陷）
+### LF-009 德扑牌桌布局 — 不达标（not-met，产品缺陷）（第 2 轮复验）
 
-- 预期：绿色台面、木色边框椭圆牌桌，在标题行下方；9 个座位均匀分布、自己在正下方；手牌在座位框内名字上方；下注筹码在座位与公共牌之间；“D”标记；公共牌和底池在中央；满 9 人、摊牌、全下时在电脑和手机宽度下都不互相遮挡；“我的筹码”“本手记录”在牌桌下方。
-- 看到（符合部分）：桌面 1440 下 9 人满桌、翻牌前、全下、摊牌都与原型一致，互不遮挡；手机 390 下翻牌前与全下状态也不遮挡。
-- 不符现象：手机宽度 390 下 9 人满桌摊牌时，牌桌中央的分池标签“主池 2,995 → t_5jow48ce（一对）”“边池 10 → t_bhd09ket（一对）”向右伸出椭圆，被右侧座位框（t_8uyk4rni）压住，括号中的牌型被挡住看不到。用户名为 10 个字符的普通测试账号（规格允许最长 16 位），不属于少见输入下的轻微溢出。原型同一状态在手机宽度下分池标签完整位于台面内（原型标签不带牌型），与座位不重叠。
-- 证据：`evidence/LF-poker-steps.md`、`evidence/LF-app-poker-showdown-mobile-full.png`、`evidence/LF-009-mobile-showdown-overlap-zoom.png`、`evidence/LF-proto-poker-showdown-mobile-full.png`、`evidence/LF-app-poker-showdown-desktop.png`、`evidence/LF-app-poker-myturn-desktop.png`、`evidence/LF-app-poker-allin-mobile.png`、`evidence/LF-proto-poker-state1-desktop.png`
+- 预期：绿色台面、木色边框椭圆牌桌，在标题行下方；9 个座位均匀分布、自己在正下方；手牌在座位框内名字上方；下注筹码在座位与公共牌之间；“D”标记；公共牌和底池在中央；**满 9 人、摊牌、全下时在电脑和手机宽度下都不互相遮挡**；“我的筹码”“本手记录”在牌桌下方（规格 LF-009）。
+- 第 1 轮不符：手机 390 宽 9 人摊牌时分池标签伸出台面、被右侧座位压住。
+- 第 2 轮做法：9 人满桌，三桌分别用 16 位（规格允许的最长）和 10 位（编码计划 §7.2 普通测试账号）用户名。第 1 手除大盲外全部弃牌；第 2 手用第 1 轮的同一牌序，座位0/1/2 全下，形成“主池 2,995 / 边池 10”，与第 1 轮的不符状态相同；第 3 手 9 人全下，公共牌 A♠ K♦ Q♥ J♣ 10♠，所有人用公共牌组成顺子平分，形成 4 个池、每池 6～9 名赢家。在手机 390 宽（座位0、4、7 三个视角）和桌面 1440 宽（座位0、4 视角）摊牌时截图，并量出分池标签、台面与 9 个座位框的位置。
+- 第 2 轮看到（符合部分，手机宽度已修好）：手机 390 宽下，两种摊牌的分池标签都单行显示在台面中央（标签 121～269 px，台面 79～311 px），超长的以省略号结尾、完整内容在提示文字里，牌型在赢家座位框里（实现报告已申报）；与 9 个座位框都不相交，公共牌完整可见，`scrollWidth=390`。桌面 1440 宽下第 2 手（两池、各 1 名赢家）标签各一行，在台面内、不与座位相交。
+- 不符现象（桌面 1440 宽，第 3 手 9 人平分摊牌）：分池标签在桌面宽度下折成 3～6 行，四个标签纵向排满 270～690 px（台面 259～616 px），把中央内容往上推：公共牌 A♠ 和 10♠ 被上方两个座位框（座位 1、9 位置）压住，看不到；最后一个标签“边池 60 → …”超出台面，被正下方自己的座位框压住，赢家名单读不全。换成 10 位普通用户名后仍然如此（标签 324～636 px，A♠、10♠ 被上方座位压住，“边池 60”被自己的座位框压住）。座位0、座位4 两个视角都一样。这是摊牌时公共牌与分池信息被座位遮挡，内容被挡到无法读取，不属于轻微溢出。
+- 证据：`evidence/LF-009-r2-steps.md`、`evidence/LF-009-r2b-steps.md`、`evidence/LF-009-r2c-steps.md`、`evidence/LF-009-r2-hand2-seat0-mobile.png`、`evidence/LF-009-r2-hand3-seat4-mobile.png`、`evidence/LF-009-r2b-hand2-seat7-mobile.png`、`evidence/LF-009-r2b-hand3-seat7-mobile.png`、`evidence/LF-009-r2c-hand3-seat7-mobile.png`、`evidence/LF-009-r2b-hand2-seat0-desktop.png`、`evidence/LF-009-r2b-hand3-seat0-desktop.png`、`evidence/LF-009-r2b-hand3-seat4-desktop.png`、`evidence/LF-009-r2b-desktop-overlap-zoom.png`、`evidence/LF-009-r2c-hand3-seat0-desktop.png`、`evidence/LF-009-r2c-desktop-overlap-zoom.png`、`evidence/LF-009-r2c-hand3-result.json`
 
 ### LF-010 德扑标题行与操作区 — 达标（met）
 
@@ -245,6 +249,8 @@
 - 人机对局中，被吃的红方棋子显示在“黑方暂无被吃的棋子”标题下方，没有单独的“红方”标题，容易误读。（`evidence/AC8-03-ai-replied.png`）
 - 象棋房间 2 人、尚未开局时，大厅状态即显示“对局中”，这与 FR-011 的写法一致。
 - 大厅空列表图标是麻将“中”字图样。
+- （第 2 轮）手机 390 宽下，16 位用户名在德扑座位框里被省略号截短（如“t_qj5qmp…”）；完整名字在“本手记录”中能看到。（`evidence/LF-009-r2-hand2-seat0-mobile.png`）
+- （第 2 轮）求和后对方同意时，求和方结果框“和棋”出现时，顶部仍短暂显示提示“已向对手发出求和，等待对方答复…”。（`evidence/AC17-r2-12-A-draw-agreed.png`）
 
 ## 冒烟的挑选与确认
 
@@ -255,14 +261,15 @@
 
 | 结论 | 条目 |
 |---|---|
-| 达标 | AC1～AC16、AC18～AC20；LF-001～LF-008、LF-010、LF-011 |
-| 不达标（产品缺陷） | AC17（对局中一方离开，留下的赢家看不到结果与结算）；LF-009（手机宽度 9 人摊牌时分池标签被右侧座位压住） |
+| 达标 | AC1～AC20（AC17 第 2 轮复验达标）；LF-001～LF-008、LF-010、LF-011 |
+| 不达标（产品缺陷） | LF-009（第 2 轮：手机宽度已修好；桌面 1440 宽 9 人平分底池摊牌时，分池标签折行后把公共牌推到上方座位下面，A♠、10♠ 被座位挡住，最后一个分池标签被自己的座位框压住） |
 | 无法验证 | 无 |
 
 依赖假设的条目：无。所有数值都来自意图、规格与人的回答。
 
 ## 进度
 
-- 已验：AC1～AC20、LF-001～LF-011（全部判完）
+- 第 1 轮：AC1～AC20、LF-001～LF-011 全部判完。
+- 第 2 轮（recheck）：已验 AC17（达标）、LF-009（不达标）；其余沿用第 1 轮结论。
 - 剩余：无
 - 下一步：提交结果信封

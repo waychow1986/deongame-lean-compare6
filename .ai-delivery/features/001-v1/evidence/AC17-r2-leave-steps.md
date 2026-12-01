@@ -1,0 +1,23 @@
+# AC17 第 2 轮复验：对局中一方离开
+
+- 账号：A=t_3bp0dohv，B=t_8hs2hth2，C=t_g7octlqt（均新注册，积分 1000）
+- A 开联机象棋房间 6266：201
+- B 在大厅点房间卡片“加入”进入房间
+- 双方点“准备”后开局：phase=playing，turn=red
+- A 点“离开”，确认框文字：离开房间？ 对局进行中离开房间按认输处理：象棋积分 1000 → 990（−10）。 留下 确认离开
+- A 确认离开后页面：/lobby
+- +400ms B 页面：dialog 数=1；结果框文字=「你赢了 对手在对局中离开，按认输处理 象棋积分 1000 → 1010 （+10） 回到大厅 再来一局 再来一局：双方留在房间，都点“准备”后重新随机开局」；状态栏=「对局结束」
+- +1500ms B 页面：dialog 数=1；结果框文字=「你赢了 对手在对局中离开，按认输处理 象棋积分 1000 → 1010 （+10） 回到大厅 再来一局 再来一局：双方留在房间，都点“准备”后重新随机开局」；状态栏=「对局结束」
+- +3000ms B 页面：dialog 数=1；结果框文字=「你赢了 对手在对局中离开，按认输处理 象棋积分 1000 → 1010 （+10） 回到大厅 再来一局 再来一局：双方留在房间，都点“准备”后重新随机开局」；状态栏=「对局结束」
+- +6000ms B 页面：dialog 数=1；结果框文字=「你赢了 对手在对局中离开，按认输处理 象棋积分 1000 → 1010 （+10） 回到大厅 再来一局 再来一局：双方留在房间，都点“准备”后重新随机开局」；状态栏=「对局结束」
+- +12000ms B 页面：dialog 数=1；结果框文字=「你赢了 对手在对局中离开，按认输处理 象棋积分 1000 → 1010 （+10） 回到大厅 再来一局 再来一局：双方留在房间，都点“准备”后重新随机开局」；状态栏=「对局结束」
+- B 页面收到的 state 响应：[{"dt":40,"phase":"ended","result":{"winner":"red","reason":"leave","settlement":{"rated":true,"applied":true,"pending":false,"entries":[{"userId":237,"username":"t_8hs2hth2","before":1000,"after":1010,"delta":10},{"userId":236,"username":"t_3bp0dohv","before":1000,"after":990,"delta":-10}]}},"players":1}]
+- /api/me：A xiangqiScore=990，B xiangqiScore=1010
+- B 顶栏积分显示：1010
+- B 读房间状态：phase=ended，result={"winner":"red","reason":"leave","settlement":{"rated":true,"applied":true,"pending":false,"entries":[{"userId":237,"username":"t_8hs2hth2","before":1000,"after":1010,"delta":10},{"userId":236,"username":"t_3bp0dohv","before":1000,"after":990,"delta":-10}]}}
+- B 页面切到 390 宽：scrollWidth=390
+- 大厅列表中房间 6266：[{"id":"6266","players":1,"status":"waiting","joinable":true}]
+- C 加入该房间：200
+- C 加入后 B 读状态：phase=ready，game=null，players=t_8hs2hth2,t_g7octlqt
+- C 加入后 B 页面 dialog 数=0，状态栏=「双方就位，等待准备」
+- 清理：三人离开房间并删除测试账号
