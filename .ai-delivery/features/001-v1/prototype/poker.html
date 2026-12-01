@@ -6,6 +6,7 @@
   .layout { max-width: 1180px; margin: 0 auto; padding: 14px 20px 120px; }
   .roomhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; position: relative; z-index: 5; }
   .roomhead h2 { margin: 0; font-size: 18px; }
+  .pk-banner:empty { display: none; } .pk-banner .alert { margin: 0 0 10px; }
   .tablewrap { position: relative; width: 100%; margin: 0 auto; }
   .felt { position: absolute; border-radius: 50%;
     background: radial-gradient(ellipse at center, #22844f 0, #145d37 68%, #0d4127 100%); border: 14px solid #5b3a1e;
@@ -36,6 +37,14 @@
   .seat .dbtn { position: absolute; right: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; color: #111; font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
   .seat .timer { width: 100%; height: 4px; border-radius: 2px; background: #2a3550; overflow: hidden; flex: none; } .seat .timer i { display: block; height: 100%; background: var(--brand); }
   .seat.empty .box { border-style: dashed; background: rgba(15,20,32,.55); color: var(--muted); justify-content: center; cursor: pointer; font-size: var(--fs); }
+  /* 电脑玩家：蓝色边框 + 🤖 标记；房主可在座位右上角移除 */
+  .seat.bot .box { border-color: #2f5f9a; background: rgba(14,26,44,.95); }
+  .seat.bot.act .box { border-color: var(--brand); }
+  .seat .rmbot { position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #3a2030; color: #ffb3b3; border: 1px solid #82303b;
+    font-size: 12px; line-height: 15px; text-align: center; cursor: pointer; z-index: 3; }
+  .seat .rmbot:hover { background: #82303b; color: #fff; }
+  .seat .botmark { font-size: calc(var(--fs) - 2px); color: #9cc8ff; border: 1px solid #2f5f9a; border-radius: 4px; padding: 0 3px; margin-left: 2px; }
+  .seat.empty.addbot .box { border-color: #2f5f9a; color: #9cc8ff; }
   .betchip { position: absolute; transform: translate(-50%,-50%); z-index: 1; background: #f5b942; color: #1b1300; font-weight: 700; font-size: 12px; padding: 2px 8px; border-radius: 99px; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,.4); }
   .actionbar { margin: 12px auto 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .actionbar .btn { padding: 10px 16px; font-size: 15px; }
@@ -51,18 +60,20 @@
     .actionbar .turninfo { width: 100%; } .actionbar .spacer { display: none; }
     .actionbar .raise { width: 100%; display: flex; flex-direction: column; gap: 6px; } .actionbar input[type=range] { width: 100%; }
     .seat .dbtn { width: 15px; height: 15px; font-size: 9px; right: 2px; top: auto; bottom: 2px; }
+    .seat .rmbot { width: 15px; height: 15px; font-size: 10px; line-height: 12px; left: 1px; top: 1px; }
   }
 </style></head>
 <body>
 <div id="topbar"></div>
-<div id="banner" style="max-width:1240px;margin:10px auto 0;padding:0 24px"></div>
 <div class="layout">
   <main>
     <div class="roomhead">
-      <h2 style="margin:0;font-size:18px">lucky7 的牌桌</h2><span class="badge">房间号 2040</span><span class="badge" id="seatCount">5/9 人</span>
+      <h2 style="margin:0;font-size:18px" id="roomTitle">lucky7 的牌桌</h2><span class="badge">房间号 2040</span><span class="badge" id="seatCount">5/9 人</span>
       <span class="badge">无限注 · 盲注 5/10</span><span class="badge">行动限时 30 秒</span>
-      <span class="spacer"></span><button class="btn btn-sm" onclick="openModal('mLeave')">离桌</button>
+      <span class="spacer"></span><span id="botCtl"></span><button class="btn btn-sm" onclick="openLeave()">离桌</button>
     </div>
+    <!-- 提示横幅：放在房间标题行下方，不盖住标题和房间号 -->
+    <div id="banner" class="pk-banner"></div>
     <div class="tablewrap" id="table"><div class="felt" id="felt"></div><div class="center" id="center"></div></div>
     <div class="actionbar" id="actionbar"></div>
     <div class="infos">
@@ -89,15 +100,22 @@
 </div></div>
 
 <div class="mask" id="mFull"><div class="modal" style="width:380px">
-  <h3>牌桌已满</h3><div class="alert alert-err">这张牌桌已经坐满 9 人，无法入座。</div>
+  <h3>牌桌已满</h3><div class="alert alert-err">这张牌桌已经坐满 9 人（真人与电脑玩家合计），无法入座。</div>
   <div class="actions"><a class="btn btn-primary" href="lobby.html?state=poker">回到大厅换一桌</a></div>
 </div></div>
 
 <div class="mask" id="mLeave"><div class="modal" style="width:400px">
   <h3>离开牌桌？</h3>
   <div class="muted" style="line-height:1.7">已结束的每一手盈亏都已计入账户筹码。<b style="color:var(--text)">本手进行中离桌视为弃牌</b>，本手已下注的筹码不退回。</div>
+  <div class="alert alert-warn" id="leaveLast" style="display:none;margin-top:10px">你是桌上最后一名真人玩家。离开后牌桌关闭，桌上的电脑玩家一并移出，大厅不再显示这张牌桌。<span class="tbd" title="R18">R18</span></div>
   <div class="kv" style="margin-top:10px"><span class="muted">离桌后账户筹码</span><b class="neg" id="leaveAcct">−2,350</b></div>
   <div class="actions"><button class="btn" onclick="closeModal('mLeave')">留下</button><a class="btn btn-danger" href="lobby.html?state=poker">离桌回大厅</a></div>
+</div></div>
+
+<div class="mask" id="mBotRm"><div class="modal" style="width:400px">
+  <h3>移除电脑玩家</h3>
+  <div id="botRmText" class="muted" style="line-height:1.7"></div>
+  <div class="actions"><button class="btn" onclick="closeModal('mBotRm')">取消</button><button class="btn btn-danger" id="botRmOk">移除</button></div>
 </div></div>
 
 <div class="mask" id="mSettle"><div class="modal" style="width:420px" id="settleBody"></div></div>

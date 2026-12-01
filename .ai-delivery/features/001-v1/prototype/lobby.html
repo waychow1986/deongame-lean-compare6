@@ -18,7 +18,7 @@
   .room { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
   .room .t { display: flex; align-items: center; gap: 8px; } .room .t b { font-size: 15px; }
   .room .no { color: var(--muted); font-size: 12px; }
-  .seats { display: flex; gap: 4px; } .seats i { width: 14px; height: 14px; border-radius: 50%; background: #2a3550; display: inline-block; } .seats i.f { background: var(--ok); }
+  .seats { display: flex; gap: 4px; } .seats i { width: 14px; height: 14px; border-radius: 50%; background: #2a3550; display: inline-block; } .seats i.f { background: var(--ok); } .seats i.f.bot { background: var(--info); }
   .empty { text-align: center; padding: 70px 20px; color: var(--muted); background: var(--panel); border: 1px dashed var(--line); border-radius: 12px; }
   .empty .big { font-size: 46px; }
   .opt { display: flex; gap: 10px; } .opt label { flex: 1; border: 1px solid var(--line); border-radius: 10px; padding: 12px; cursor: pointer; }
@@ -78,7 +78,7 @@
   <div class="field"><label>游戏</label>
     <div class="opt" id="optGame">
       <label data-v="xq" class="on"><input type="radio" name="g">♜ 中国象棋 · 盲棋<small>只有盲棋模式</small></label>
-      <label data-v="pk"><input type="radio" name="g">♠ 德州扑克<small>2～9 名真人</small></label>
+      <label data-v="pk"><input type="radio" name="g">♠ 德州扑克<small>2～9 人 · 可加电脑补位</small></label>
     </div></div>
   <div id="xqOpts">
     <div class="field"><label>对战方式</label>
@@ -89,7 +89,8 @@
     <div class="muted" style="font-size:12px" id="sideNote">红黑方开局时随机分配，红方先走</div>
   </div>
   <div id="pkOpts" style="display:none">
-    <div class="kv"><span class="muted">座位数</span><span>9（至少 2 人入座开始）</span></div>
+    <div class="kv"><span class="muted">座位数</span><span>9（真人与电脑合计，至少 2 人入座开始）</span></div>
+    <div class="kv"><span class="muted">电脑玩家</span><span>进桌后由房主加入或移除</span></div>
     <div class="kv"><span class="muted">盲注</span><span>小盲 5 / 大盲 10</span></div>
     <div class="kv"><span class="muted">每次入座带入</span><span>1,000（固定）</span></div>
     <div class="kv"><span class="muted">行动限时</span><span>30 秒，超时自动弃牌</span></div>
@@ -140,12 +141,12 @@ function xqRoom(i, status) {
   var n = names[i % names.length];
   return {no: 1020 + i, name: n + ' 的房间', host: n, hostScore: [1080,1230,990,1010,1000,1150,870,1020,1000,1300,960,1040][i % 12], cnt: status === 'wait' ? 1 : 2, max: 2, status: status};
 }
-function pkRoom(i, cnt, status) {
+function pkRoom(i, cnt, status, bots) {
   var n = names[(i + 3) % names.length];
-  return {no: 2040 + i, name: n + ' 的牌桌', host: n, cnt: cnt, max: 9, status: status};
+  return {no: 2040 + i, name: n + ' 的牌桌', host: n, cnt: cnt, max: 9, status: status, bots: bots || 0};
 }
 var rooms;
-if (isPk) rooms = [pkRoom(0,4,'play'), pkRoom(1,1,'wait'), pkRoom(2,9,'full'), pkRoom(3,6,'play'), pkRoom(4,2,'play')];
+if (isPk) rooms = [pkRoom(0,4,'play',2), pkRoom(1,1,'wait'), pkRoom(2,9,'full',3), pkRoom(3,6,'play'), pkRoom(4,2,'play',1)];
 else rooms = [xqRoom(0,'wait'), xqRoom(1,'wait'), xqRoom(2,'play'), xqRoom(3,'wait'), xqRoom(4,'play'), xqRoom(5,'play')];
 if (st === 'many') { rooms = []; for (var i = 0; i < 24; i++) rooms.push(xqRoom(i, i % 3 === 2 ? 'play' : 'wait')); }
 
@@ -154,13 +155,15 @@ function roomHtml(r) {
   var canJoin = isPk ? r.cnt < r.max : r.status === 'wait';
   var badge = canJoin ? '<span class="badge badge-ok">' + (isPk && r.status === 'play' ? '可入座' : '等待中') + '</span>'
     : r.status === 'full' || (isPk && r.cnt >= r.max) ? '<span class="badge badge-full">已满</span>' : '<span class="badge badge-busy">对局中</span>';
-  var seats = ''; for (var i = 0; i < r.max; i++) seats += '<i class="' + (i < r.cnt ? 'f' : '') + '"></i>';
+  // 德扑座位点：真人绿色、电脑玩家蓝色
+  var seats = ''; for (var i = 0; i < r.max; i++) seats += '<i class="' + (i < r.cnt ? 'f' : '') + (isPk && i >= r.cnt - r.bots && i < r.cnt ? ' bot' : '') + '"></i>';
   var href = isPk ? 'poker.html?state=buyin' : 'xiangqi.html?state=ready';
   var right = canJoin ? '<a class="btn btn-sm btn-primary" href="' + href + '">' + (isPk ? '入座' : '加入') + '</a>'
     : '<span class="muted" style="font-size:12px">' + (r.status === 'full' || (isPk && r.cnt >= r.max) ? '人数已满' : '对局进行中') + '</span>';
   return '<div class="room' + (canJoin ? '' : ' off') + '"><div class="t"><b>' + r.name + '</b><span class="spacer"></span>' + badge + '</div>' +
     '<div class="no">房间号 ' + r.no + ' · 房主 ' + r.host + (isPk ? '' : '（积分 ' + r.hostScore + '）') + '</div>' +
     '<div class="row"><div class="seats">' + seats + '</div><span class="muted" style="font-size:12px">' + r.cnt + '/' + r.max + '</span><span class="spacer"></span>' + right + '</div>' +
+    (isPk && r.bots ? '<div class="muted" style="font-size:12px"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--info)"></i> 其中电脑玩家 ' + r.bots + ' 名</div>' : '') +
     (isPk && canJoin && r.status === 'play' ? '<div class="muted" style="font-size:12px">牌局进行中，入座后从下一手开始参与</div>' : '') + '</div>';
 }
 var L = document.getElementById('list');

@@ -4,7 +4,14 @@
 <link rel="stylesheet" href="style.css">
 <style>
   .layout { max-width: 1360px; margin: 0 auto; padding: 14px 24px 120px; display: grid; grid-template-columns: 1fr 300px; gap: 20px; }
-  .roomhead { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .roomhead { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; position: relative; z-index: 6; }
+  /* 提示横幅：在标题行下方的独立一行，推开棋盘而不是盖住标题；棋盘尺寸按横幅之后剩余的屏幕高度重新计算 */
+  /* 本页的短暂提示（如“还没轮到你走”）显示在屏幕底部，不压在房间标题上 */
+  .toast { top: auto; bottom: 22px; }
+  .xq-banner:empty { display: none; }
+  .xq-banner { margin: -4px 0 10px; }
+  .xq-banner .alert { margin: 0; padding: 8px 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; line-height: 1.5; }
+  .xq-banner .alert .acts { margin-left: auto; display: flex; gap: 6px; }
   .boardwrap { position: relative; border-radius: 12px; margin: 0 auto; touch-action: manipulation;
     background: repeating-linear-gradient(93deg, rgba(110,60,15,.06) 0 2px, transparent 2px 7px, rgba(110,60,15,.04) 7px 9px, transparent 9px 15px),
                 linear-gradient(135deg, #ecd09a 0%, #dcb474 55%, #cc9d5c 100%);
@@ -64,7 +71,11 @@
     .overlay h2 { font-size: 18px; } .overlay { padding: 12px; }
   }
   @media (max-width: 720px) {
-    .roomhead h2 { width: 100%; }
+    .roomhead { gap: 6px; margin-bottom: 8px; }
+    .roomhead h2 { width: 100%; font-size: 16px !important; }
+    .roomhead .badge { font-size: 11px; }
+    .xq-banner { margin: 0 0 8px; } .xq-banner .alert { font-size: 12px; padding: 6px 10px; }
+    .xq-banner .alert .acts { margin-left: 0; }
     #btnReshuffle { font-size: 11px; }
     .player { padding: 8px 10px; } .clock { font-size: 18px; min-width: 50px; }
     .result-big { font-size: 32px; } .score-change { font-size: 20px; flex-wrap: wrap; }
@@ -72,7 +83,6 @@
 </style></head>
 <body>
 <div id="topbar"></div>
-<div id="banner" style="max-width:1180px;margin:10px auto 0;padding:0 24px"></div>
 <div class="layout">
   <main>
     <div class="roomhead">
@@ -81,6 +91,8 @@
       <span class="spacer"></span>
       <button class="btn btn-sm" id="btnReshuffle" onclick="newGame()" title="原型专用：重新随机一局，看暗子排列每局不同">🔀 重新随机（原型）</button>
     </div>
+    <!-- 提示横幅：固定放在房间标题行下方、棋盘上方，占用正常版面，不浮在标题上 -->
+    <div id="banner" class="xq-banner"></div>
     <div class="boardwrap" id="board"><div class="banner-check" id="checkBanner">将 军</div></div>
     <div class="muted" style="text-align:center;font-size:12px;margin-top:10px" id="hint">点击自己的棋子查看可走位置。<span class="legend"><i style="background:#b51d1d"></i>红漆</span>、<span class="legend"><i style="background:#222;border:1px solid #777"></i>黑漆</span>的是暗子（红方/黑方），按所在位置的棋子走法移动，走完翻开。</div>
   </main>

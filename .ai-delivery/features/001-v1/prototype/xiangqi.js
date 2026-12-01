@@ -1,13 +1,17 @@
 /* 盲棋（揭棋）原型引擎：仅用于演示走法与界面，非生产代码 */
 var CELL = 56, OX = 56, OY = 56; // 棋盘 9 列 × 10 行；格宽随屏幕宽度计算（最大 56）
 function computeSize() {
-  // 棋盘尽量大：受可用宽度和屏幕高度限制，格宽最大 84；四周留边 0.8 格
+  // 棋盘尽量大：受可用宽度和屏幕高度限制，格宽最大 84；四周留边 0.8 格。
+  // 高度按“棋盘上沿到屏幕底部”实际剩余的空间算：标题行和提示横幅占了多少，棋盘就缩多少，保证 9 列 10 行全部格点在一屏内。
   var m = document.querySelector('main'), mw = m ? m.clientWidth : 700;
-  var hLimit = Math.max(56, (window.innerHeight - 140) / 9.6); // 整块棋盘尽量在一屏内，最小不低于上一版
-  CELL = Math.max(30, Math.floor(Math.min(84, mw / 9.6, hLimit))); OX = OY = Math.round(CELL * 0.8);
-  var B = document.getElementById('board'); B.style.width = (8 * CELL + 2 * OX) + 'px'; B.style.height = (9 * CELL + 2 * OY) + 'px';
+  var B = document.getElementById('board');
+  var top = B.getBoundingClientRect().top + (window.pageYOffset || 0);
+  var hLimit = (window.innerHeight - top - 10) / 10.6; // 棋盘高 = 9 格 + 上下留边各 0.8 格 = 10.6 格
+  CELL = Math.max(28, Math.floor(Math.min(84, mw / 9.6, hLimit))); OX = OY = Math.round(CELL * 0.8);
+  B.style.width = (8 * CELL + 2 * OX) + 'px'; B.style.height = (9 * CELL + 2 * OY) + 'px';
   B.style.setProperty('--pc', Math.round(CELL * 0.9) + 'px'); B.style.setProperty('--cell', CELL + 'px');
 }
+function relayout() { computeSize(); drawGrid(); if (board) render(); }
 var NAMES = { r: {K:'帥',A:'仕',B:'相',N:'傌',R:'俥',C:'炮',P:'兵'}, b: {K:'將',A:'士',B:'象',N:'馬',R:'車',C:'砲',P:'卒'} };
 var TYPE_CN = {K:'将帅',A:'士',B:'象',N:'马',R:'车',C:'炮',P:'兵卒'};
 var START = [ // [col,row(红方视角，红在下 row 9),type]
@@ -207,7 +211,13 @@ function renderActions() {
     '<button class="btn" style="flex:1;justify-content:center" onclick="openModal(\'mLeave\')">离开</button></div>' +
     '<div class="muted" style="font-size:12px;margin-top:8px">认输、求和与中途离开的处理</div>';
 }
-function askDraw() { toast('已向对手发出求和，等待对方同意…'); setTimeout(function () { toast('对手拒绝了求和，对局继续'); }, 2200); }
+function askDraw() {
+  banner('🤝 已向对手发出求和，等待对方回应…', 'alert-info');
+  setTimeout(function () { if (!gameOver) banner('对手拒绝了求和，对局继续。<span class="acts"><button class="btn btn-sm" onclick="banner(\'\')">知道了</button></span>', 'alert-warn'); }, 2200);
+}
+function drawOffer() { // 对手发来求和
+  banner('🤝 对手 li_xiaoming 请求和棋。同意后对局结束，双方积分不变。<span class="acts"><button class="btn btn-sm btn-ok" onclick="banner(\'\');endGame(\'draw\',\'和棋\')">同意和棋</button><button class="btn btn-sm" onclick="banner(\'已拒绝求和，对局继续。\',\'alert-info\')">拒绝</button></span>', 'alert-info');
+}
 function startClock() {
   clearInterval(tickH);
   tickH = setInterval(function () {
@@ -258,7 +268,12 @@ function midGame(plies) { // 演示用：随机走若干步得到中局
 function clearOverlay() { var o = document.querySelector('#board .overlay'); if (o) o.remove(); }
 function overlay(html) { clearOverlay(); document.getElementById('board').insertAdjacentHTML('beforeend', '<div class="overlay">' + html + '</div>'); }
 function setState(s) { st = s; init(); }
-function banner(html, cls) { document.getElementById('banner').innerHTML = html ? '<div class="alert ' + cls + '">' + html + '</div>' : ''; }
+// 提示横幅放在标题行下方的独立位置；出现或消失后按剩余高度重新计算棋盘大小
+function banner(html, cls) {
+  var el = document.getElementById('banner'), was = el.innerHTML !== '';
+  el.innerHTML = html ? '<div class="alert ' + cls + '">' + html + '</div>' : '';
+  if (was || html) relayout();
+}
 
 function init() {
   clearTimeout(aiTimer); oppOffline = false; banner('');
@@ -297,6 +312,7 @@ function init() {
       turn = OPP; clocks[OPP] = 42; oppOffline = true; render();
       banner('对手 li_xiaoming 掉线了，正在等待重连：剩余 <b id="dropLeft">42</b> 秒，超时未回来判对手负。 <button class="btn btn-sm" onclick="oppOffline=false;banner(\'对手已重新连接，对局继续。\',\'alert-ok\');renderSide();afterMove()">（原型）模拟对手重连</button>', 'alert-warn');
     }
+    if (st === 'drawoffer') drawOffer();
     if (st === 'back') { clocks[ME] = 38; banner('已重新连接，回到对局。当前轮到你走，剩余 38 秒。', 'alert-ok'); }
     if (st === 'win') endGame('win', '将死');
     if (st === 'lose' || st === 'losezero') endGame('lose', '将死');
@@ -319,6 +335,7 @@ st = protoPanel(mode === 'ai' ? [
   {id:'playing', label:'开局（可走子）', group:'对局'},
   {id:'crossing', label:'士象过河示例'},
   {id:'timeout', label:'即将超时（剩 9 秒）'},
+  {id:'drawoffer', label:'对手求和（横幅）'},
   {id:'oppdrop', label:'对手掉线等待重连'},
   {id:'back', label:'自己掉线后回到对局'},
   {id:'win', label:'赢（+10）', group:'结算'},
@@ -330,6 +347,13 @@ st = protoPanel(mode === 'ai' ? [
 ], '对局中可直接点击走子；对手由原型脚本自动应着。“重新随机”可看到每局暗子排列不同。', mode === 'ai' ? 'mode=ai' : '');
 computeSize(); drawGrid();
 var _rw = window.innerWidth;
-window.addEventListener('resize', function () { if (window.innerWidth === _rw) return; _rw = window.innerWidth; computeSize(); drawGrid(); render(); });
+var _rh = window.innerHeight;
+window.addEventListener('resize', function () {
+  // 宽度变化，或高度明显变化（手机地址栏收放的小变化忽略）时重新计算棋盘
+  if (window.innerWidth === _rw && Math.abs(window.innerHeight - _rh) < 80) return;
+  _rw = window.innerWidth; _rh = window.innerHeight; relayout();
+});
 document.getElementById('board').onclick = function (e) { var p = nearest(e); if (p[0] >= 0 && p[0] <= 8 && p[1] >= 0 && p[1] <= 9) clickAt(p[0], p[1]); };
 init();
+// 页面完全加载（字体、滚动条就位）后按最终的可视高度再算一次棋盘
+window.addEventListener('load', function () { _rw = window.innerWidth; _rh = window.innerHeight; relayout(); });

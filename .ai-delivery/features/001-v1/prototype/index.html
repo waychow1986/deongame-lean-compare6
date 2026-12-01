@@ -22,8 +22,9 @@
 <body>
 <div class="wrap">
   <h1><span class="logo">Deon<span>Game</span></span> 界面原型</h1>
-  <div class="muted">第 3 轮 · 静态可点击原型，数据写死，不连后端。每页右下角的黄色面板可以切换该页的关键状态（为空、出错、数据很多、结算等）；黄色面板不是产品界面的一部分。电脑和手机宽度都可以浏览。</div>
-  <div class="alert alert-ok" style="margin-top:16px">第 1 轮列出的 14 条规则，产品负责人已在第 2 轮全部按推荐定下，画面上不再有“待定”标记。各轮的修改与规则清单见 <a href="ROUNDS.md">ROUNDS.md</a>。</div>
+  <div class="muted">第 4 轮 · 静态可点击原型，数据写死，不连后端。每页右下角的黄色面板可以切换该页的关键状态（为空、出错、数据很多、结算等）；黄色面板不是产品界面的一部分。电脑和手机宽度都可以浏览。</div>
+  <div class="alert alert-ok" style="margin-top:16px">第 1 轮列出的 R1～R14，产品负责人已在第 2 轮全部按推荐定下。</div>
+  <div class="alert alert-warn">第 4 轮（意图第 5 版修订）：德扑牌桌可以由房主加入电脑玩家补位；象棋房间页的提示横幅改到标题行下方，不再盖住房间标题和房间号，整块棋盘保持在一屏内。本轮新增 4 条待定规则 R15～R18，画面上用 <span class="tbd">R15</span> 这样的标记标出。各轮的修改与规则清单见 <a href="ROUNDS.md">ROUNDS.md</a>。</div>
 
   <h2>主流程</h2>
   <div class="flow">
@@ -51,7 +52,7 @@
     <div class="card">
       <h3>中国象棋（盲棋）· 联机</h3>
       <p>木质棋子，红方暗子为红漆、黑方暗子为黑漆。可实际点击走子：暗子按所在位置的棋子类型走，走完翻开；翻开后的士、象可过河、出九宫。</p>
-      <div class="links"><a href="xiangqi.html?state=waiting">等待对手</a><a href="xiangqi.html?state=ready">双方就位</a><a href="xiangqi.html?state=playing">开局</a><a href="xiangqi.html?state=crossing">士象过河示例</a><a href="xiangqi.html?state=timeout">即将超时</a><a href="xiangqi.html?state=oppdrop">对手掉线</a><a href="xiangqi.html?state=win">赢 +10</a><a href="xiangqi.html?state=lose">输 −10</a><a href="xiangqi.html?state=losezero">0 分时输</a><a href="xiangqi.html?state=timeoutlose">超时判负</a><a href="xiangqi.html?state=draw">和棋</a></div>
+      <div class="links"><a href="xiangqi.html?state=waiting">等待对手</a><a href="xiangqi.html?state=ready">双方就位</a><a href="xiangqi.html?state=playing">开局</a><a href="xiangqi.html?state=crossing">士象过河示例</a><a href="xiangqi.html?state=timeout">即将超时</a><a href="xiangqi.html?state=drawoffer">对手求和</a><a href="xiangqi.html?state=oppdrop">对手掉线</a><a href="xiangqi.html?state=win">赢 +10</a><a href="xiangqi.html?state=lose">输 −10</a><a href="xiangqi.html?state=losezero">0 分时输</a><a href="xiangqi.html?state=timeoutlose">超时判负</a><a href="xiangqi.html?state=draw">和棋</a></div>
     </div>
     <div class="card">
       <h3>中国象棋（盲棋）· 人机</h3>
@@ -60,8 +61,8 @@
     </div>
     <div class="card">
       <h3>德州扑克牌桌</h3>
-      <p>2～9 名真人，9 个座位围着牌桌均匀分布；固定带入 1000；账户筹码可为负、负数仍可入座。可点击下注推进一手牌。</p>
-      <div class="links"><a href="poker.html?state=waiting">等人开局</a><a href="poker.html?state=buyin">入座带入</a><a href="poker.html?state=preflop">翻牌前·轮到我</a><a href="poker.html?state=river">河牌</a><a href="poker.html?state=showdown">摊牌结算</a><a href="poker.html?state=lost">结算后变负数</a><a href="poker.html?state=full">满 9 人</a><a href="poker.html?state=autofold">超时自动弃牌</a><a href="poker.html?state=drop">玩家掉线</a><a href="poker.html?state=leave">离桌</a></div>
+      <p>每桌 2～9 人（真人与电脑玩家合计），9 个座位围着牌桌均匀分布；固定带入 1000；账户筹码可为负、负数仍可入座。房主可以加入电脑玩家补位。可点击下注推进一手牌。</p>
+      <div class="links"><a href="poker.html?state=waiting">只有我·加电脑</a><a href="poker.html?state=bots">已加电脑·等待开局</a><a href="poker.html?state=botplay">和电脑打一手</a><a href="poker.html?state=botrm">牌局中移除电脑</a><a href="poker.html?state=botsfull">坐满（含电脑）</a><a href="poker.html?state=botleave">只剩电脑时离桌</a><a href="poker.html?state=buyin">入座带入</a><a href="poker.html?state=preflop">翻牌前·轮到我</a><a href="poker.html?state=river">河牌</a><a href="poker.html?state=showdown">摊牌结算</a><a href="poker.html?state=lost">结算后变负数</a><a href="poker.html?state=full">满 9 人</a><a href="poker.html?state=autofold">超时自动弃牌</a><a href="poker.html?state=drop">玩家掉线</a><a href="poker.html?state=leave">离桌</a></div>
     </div>
   </div>
 
@@ -79,9 +80,12 @@
     <tr><td>AC9</td><td>积分 1000 起，赢 +10 输 −10，最低 0，人机不计分</td><td><a href="xiangqi.html?state=win">赢</a> · <a href="xiangqi.html?state=losezero">0 分时输</a> · <a href="xiangqi.html?state=aiend&mode=ai">人机结算</a></td></tr>
     <tr><td>AC10</td><td>德扑正常发牌、四轮下注、摊牌分池，看不到别人底牌</td><td><a href="poker.html?state=preflop">翻牌前</a> · <a href="poker.html?state=showdown">摊牌</a></td></tr>
     <tr><td>AC11</td><td>账户筹码可为负，负数仍可入座</td><td><a href="poker.html?state=buyin">入座带入</a> · <a href="poker.html?state=lost">结算后变负数</a></td></tr>
-    <tr><td>AC12</td><td>最多 9 人，至少 2 人开局，无电脑玩家</td><td><a href="poker.html?state=full">满 9 人</a> · <a href="poker.html?state=waiting">等人开局</a></td></tr>
+    <tr><td>AC12</td><td>最多 9 人（真人与电脑合计），坐满后不能再入座或加电脑；至少 2 人开局</td><td><a href="poker.html?state=full">满 9 人（第 10 人）</a> · <a href="poker.html?state=botsfull">满 9 人（房主）</a> · <a href="poker.html?state=waiting">等人开局</a></td></tr>
     <tr><td>AC13</td><td>象棋 60 秒超时判负；德扑 30 秒超时自动弃牌</td><td><a href="xiangqi.html?state=timeoutlose">超时判负</a> · <a href="poker.html?state=autofold">自动弃牌</a></td></tr>
     <tr><td>AC14</td><td>掉线在限时内重新登录回到对局</td><td><a href="xiangqi.html?state=oppdrop">对手掉线</a> · <a href="lobby.html?state=reconnect">重新登录回到对局</a></td></tr>
+    <tr><td>AC15</td><td>只有 1 名真人时加入电脑玩家补位，开始发牌，电脑自动行动，一手打到结算</td><td><a href="poker.html?state=waiting">只有我·加电脑</a>（点“加入电脑玩家”或空位） · <a href="poker.html?state=botplay">和电脑打一手</a></td></tr>
+    <tr><td>AC16</td><td>每手盈亏只计入账户一次（重试不重复记）</td><td><a href="poker.html?state=lost">本手结算</a>（结算框带手号，账户只变化一次；重试由后台保证，界面上没有单独的画面）</td></tr>
+    <tr><td>AC17</td><td>1280 与 390 宽度下，提示横幅不盖住房间标题和房间号，整块棋盘在一屏内</td><td><a href="xiangqi.html?state=drawoffer">对手求和</a> · <a href="xiangqi.html?state=timeout">即将超时</a> · <a href="xiangqi.html?state=oppdrop">对手掉线</a>（把浏览器调到 1280×720 或 390×844 查看）</td></tr>
   </table>
 </div>
 </body>
