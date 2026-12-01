@@ -1,0 +1,21 @@
+# AC3 / AC16 步骤与观察
+
+- 只有 A 点“准备”：phase=ready，game=null，players ready=[true,false]
+- 双方准备后：phase=playing，turn=red，红黑={"t_6ht5h4pi":"black","t_2h5u4qdj":"red"}
+- 第 1 局：明子=["e0redking","e9blackking"]；暗子数=30（红 15/黑 15）；暗子带 type 字段的数=0；暗子位置=a0 a3 a6 a9 b0 b2 b7 b9 c0 c3 c6 c9 d0 d9 e3 e6 f0 f9 g0 g3 g6 g9 h0 h2 h7 h9 i0 i3 i6 i9
+- 第 1 局 真实排列（造数入口 layout，仅测试用）按方打乱=true；红方暗子种类集合=advisor,advisor,cannon,cannon,chariot,chariot,elephant,elephant,horse,horse,pawn,pawn,pawn,pawn,pawn
+- A 页面棋盘：名称含“暗子”的按钮 30 个；“e0 红帅/e9 黑将”按钮 2 个
+- A 页面棋盘 DOM 中出现的英文种类词：[]
+- 第 2 局：phase=playing，gameNo=2，turn=red，红黑={"t_6ht5h4pi":"red","t_2h5u4qdj":"black"}
+- 第 2 局：明子=["e0redking","e9blackking"]；暗子数=30（红 15/黑 15）；暗子带 type 字段的数=0；暗子位置=a0 a3 a6 a9 b0 b2 b7 b9 c0 c3 c6 c9 d0 d9 e3 e6 f0 f9 g0 g3 g6 g9 h0 h2 h7 h9 i0 i3 i6 i9
+- 第 2 局 真实排列（造数入口 layout，仅测试用）按方打乱=true；红方暗子种类集合=advisor,advisor,cannon,cannon,chariot,chariot,elephant,elephant,horse,horse,pawn,pawn,pawn,pawn,pawn
+- 第 3 局：phase=playing，gameNo=3，turn=red，红黑={"t_6ht5h4pi":"red","t_2h5u4qdj":"black"}
+- 第 3 局：明子=["e0redking","e9blackking"]；暗子数=30（红 15/黑 15）；暗子带 type 字段的数=0；暗子位置=a0 a3 a6 a9 b0 b2 b7 b9 c0 c3 c6 c9 d0 d9 e3 e6 f0 f9 g0 g3 g6 g9 h0 h2 h7 h9 i0 i3 i6 i9
+- 第 3 局 真实排列（造数入口 layout，仅测试用）按方打乱=true；红方暗子种类集合=advisor,advisor,cannon,cannon,chariot,chariot,elephant,elephant,horse,horse,pawn,pawn,pawn,pawn,pawn
+- 第 4 局：phase=playing，gameNo=4，turn=red，红黑={"t_6ht5h4pi":"black","t_2h5u4qdj":"red"}
+- 第 4 局：明子=["e0redking","e9blackking"]；暗子数=30（红 15/黑 15）；暗子带 type 字段的数=0；暗子位置=a0 a3 a6 a9 b0 b2 b7 b9 c0 c3 c6 c9 d0 d9 e3 e6 f0 f9 g0 g3 g6 g9 h0 h2 h7 h9 i0 i3 i6 i9
+- 第 4 局 真实排列（造数入口 layout，仅测试用）按方打乱=true；红方暗子种类集合=advisor,advisor,cannon,cannon,chariot,chariot,elephant,elephant,horse,horse,pawn,pawn,pawn,pawn,pawn
+- 4 局真实排列两两不同的对数：6 / 6；各局排列全部相同=false
+- A 页面收到的 17 个 state 响应中，暗子带 type 的响应数=0
+- 人机：创建后 phase=playing，mySide=red，turn=red，对手=["电脑/black"]
+- 人机点“再来一局”后：phase=playing，gameNo=2，mySide=red，排列与上一局不同=true
