@@ -2,26 +2,20 @@
   "schemaVersion": 1,
   "stepId": "prototype",
   "result": "continue",
-  "reply": "第 2 轮已按你的意见修改完成。打开 `.ai-delivery/features/001-v1/prototype/index.html` 即可浏览。\n\n**规则**：14 条待定规则已按你的回答全部按推荐定下，画面上的“待定”标记都已去掉。本轮没有新增规则，没有需要你决定的事项。\n\n**画面修改**\n1. **德扑牌桌重叠**：重做了牌桌布局。\n   - 牌桌按页面宽度放大，9 个座位按相同间隔围着牌桌一圈，自己在正下方。\n   - 手牌放进座位框里、名字上方，亮牌时不会再压住名字。\n   - 牌桌整体放在标题行下面，下注筹码放在座位和公共牌之间。\n   - 用浏览器在电脑（1280px）和手机（375px、320px）宽度下逐个检查了满 9 人、摊牌、全下等状态，座位、手牌、筹码、公共牌和标题行之间没有遮挡。\n2. **手机宽度**：大厅、象棋、德扑，以及登录、注册、目录页，在手机上都是单列排布，没有横向滚动。\n   - 顶栏的积分和筹码在窄屏只保留图标和数值，保持一行；用户名收进头像菜单。\n   - 象棋棋盘随屏幕宽度缩放，手机上可以正常点击走子。\n   - 德扑在窄屏上下注额显示在座位框内，操作按钮自动换行。\n3. **大厅房间**：对局中、已满的房间不再有“加入”按钮，只显示“对局进行中”或“人数已满”，卡片置灰。\n   - 有一处要你知道：按你定下的 R7，德扑牌局进行中只要有空位仍可入座（从下一手开始参与）。所以这类牌桌标为“可入座”，保留“入座”按钮，没有标成“对局中”。如果你希望进行中的德扑牌桌也不能入座，告诉我，下一轮再改。\n4. **象棋棋子**：改成木质立体样式，有木纹、侧边厚度、投影和刻字效果，棋盘也换成了木纹。暗子改成棋子背面：红方是红漆金圈，黑方是黑漆银圈，一眼能分清；棋盘下方加了图例。\n\n**顺带修正**\n- 象棋计时满 60 秒时显示成“0:60”的问题，现在显示“1:00”。\n- 大厅里象棋对局中的房间被误标为“已满”的问题。\n\n还有想改的地方请继续指出；没有的话就可以批准这版原型。",
-  "summary": "DeonGame 第 2 轮原型：14 条规则全部按推荐定下；重做德扑牌桌布局消除遮挡、全站适配手机宽度、对局中/已满房间去掉加入按钮、象棋改为木质棋子并用红漆/黑漆区分暗子；没有待定规则。",
+  "reply": "第 3 轮改好了：德扑牌桌没动，只把盲棋棋盘放大了。\n\n**棋盘放大**\n- 棋盘按屏幕宽度和高度尽量放大，棋子、可走位置的提示点、“楚河 漢界”字样都跟着放大。\n- 为了腾出地方：棋盘四周的留边收窄了，右侧信息栏收窄了一点，页面整体加宽了。\n- 整块棋盘尽量在一屏内，不用滚动就能点到最下一行；任何屏幕上都不比上一版小。\n- 常见屏幕下的棋盘尺寸（宽×高，像素）：\n  - 1920×1080：806×890（上一版 560×616）\n  - 1440×900：758×837\n  - 1280×800：652×720\n  - 1024×768：624×689\n  - 手机 375 宽：356×393，只比上一版大一点，因为手机已经基本占满屏宽\n\n**检查情况**：在上述屏幕尺寸下用浏览器实际点了暗子并走子，都能走。全站主要状态在电脑和手机宽度下都没有横向滚动、没有元素遮挡、没有脚本报错。\n\n顺带修了原型右下角状态面板里同时高亮两项的小问题。\n\n本轮没有新增规则，没有需要你决定的事项。棋盘大小合适的话，就可以批准这版原型；还想再大或者有别的意见，请继续指出。",
+  "summary": "DeonGame 第 3 轮原型：按意见放大盲棋棋盘（1280×800 屏幕从 560×616 增到 652×720，大屏最大 806×890，整块棋盘尽量在一屏内），德扑牌桌保持不变；没有待定规则。",
   "asks": [],
   "outputs": [
-    ".ai-delivery/features/001-v1/prototype/index.html",
-    ".ai-delivery/features/001-v1/prototype/login.html",
-    ".ai-delivery/features/001-v1/prototype/lobby.html",
-    ".ai-delivery/features/001-v1/prototype/xiangqi.html",
     ".ai-delivery/features/001-v1/prototype/xiangqi.js",
-    ".ai-delivery/features/001-v1/prototype/poker.html",
-    ".ai-delivery/features/001-v1/prototype/poker.js",
+    ".ai-delivery/features/001-v1/prototype/xiangqi.html",
     ".ai-delivery/features/001-v1/prototype/common.js",
-    ".ai-delivery/features/001-v1/prototype/style.css",
-    ".ai-delivery/features/001-v1/prototype/register.html",
+    ".ai-delivery/features/001-v1/prototype/index.html",
     ".ai-delivery/features/001-v1/prototype/ROUNDS.md",
     ".ai-delivery/features/001-v1/.state/results/NR-DLV-20261201-2B8AB8DC10D8-0006-c1.json"
   ],
   "prototype": {
     "entry": "prototype/index.html",
-    "round": 2,
+    "round": 3,
     "commitSha": null,
     "newRules": []
   }

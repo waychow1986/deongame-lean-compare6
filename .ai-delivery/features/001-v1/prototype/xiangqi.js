@@ -1,9 +1,11 @@
 /* 盲棋（揭棋）原型引擎：仅用于演示走法与界面，非生产代码 */
 var CELL = 56, OX = 56, OY = 56; // 棋盘 9 列 × 10 行；格宽随屏幕宽度计算（最大 56）
 function computeSize() {
-  var m = document.querySelector('main'); var avail = Math.min(m ? m.clientWidth : 560, 560);
-  CELL = Math.max(30, Math.floor(avail / 10)); OX = OY = CELL;
-  var B = document.getElementById('board'); B.style.width = (10 * CELL) + 'px'; B.style.height = (11 * CELL) + 'px';
+  // 棋盘尽量大：受可用宽度和屏幕高度限制，格宽最大 84；四周留边 0.8 格
+  var m = document.querySelector('main'), mw = m ? m.clientWidth : 700;
+  var hLimit = Math.max(56, (window.innerHeight - 140) / 9.6); // 整块棋盘尽量在一屏内，最小不低于上一版
+  CELL = Math.max(30, Math.floor(Math.min(84, mw / 9.6, hLimit))); OX = OY = Math.round(CELL * 0.8);
+  var B = document.getElementById('board'); B.style.width = (8 * CELL + 2 * OX) + 'px'; B.style.height = (9 * CELL + 2 * OY) + 'px';
   B.style.setProperty('--pc', Math.round(CELL * 0.9) + 'px'); B.style.setProperty('--cell', CELL + 'px');
 }
 var NAMES = { r: {K:'帥',A:'仕',B:'相',N:'傌',R:'俥',C:'炮',P:'兵'}, b: {K:'將',A:'士',B:'象',N:'馬',R:'車',C:'砲',P:'卒'} };
@@ -92,7 +94,7 @@ var baseScore = 1000;
 function px(c) { return OX + c * CELL; } function py(r) { return OY + r * CELL; }
 function drawGrid() {
   var old = document.querySelector('#board svg'); if (old) old.remove();
-  var W = 10 * CELL, H = 11 * CELL, L = [], x0 = px(0), x8 = px(8), y0 = py(0), y9 = py(9);
+  var W = 8 * CELL + 2 * OX, H = 9 * CELL + 2 * OY, L = [], x0 = px(0), x8 = px(8), y0 = py(0), y9 = py(9);
   for (var r = 0; r < 10; r++) L.push('<line x1="' + x0 + '" y1="' + py(r) + '" x2="' + x8 + '" y2="' + py(r) + '"/>');
   for (var c = 0; c < 9; c++) {
     if (c === 0 || c === 8) L.push('<line x1="' + px(c) + '" y1="' + y0 + '" x2="' + px(c) + '" y2="' + y9 + '"/>');

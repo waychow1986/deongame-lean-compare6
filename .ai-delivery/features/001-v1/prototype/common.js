@@ -63,7 +63,8 @@ function protoPanel(states, note, extraParams) {
   states.forEach(function (s) {
     if (s.group && s.group !== lastGrp) { html += '<div class="grp">' + s.group + '</div>'; lastGrp = s.group; }
     var href = '?state=' + s.id + (s.params ? '&' + s.params : (extraParams ? '&' + extraParams : ''));
-    html += '<a href="' + href + '" class="' + (s.id === cur ? 'cur' : '') + '">' + s.label + '</a>';
+    var on = s.id === cur && (!s.params || location.search.indexOf(s.params) >= 0 || (s.params === 'mode=online' && location.search.indexOf('mode=ai') < 0));
+    html += '<a href="' + href + '" class="' + (on ? 'cur' : '') + '">' + s.label + '</a>';
   });
   html += '<div class="grp">其他</div><a href="index.html">← 原型目录</a>';
   if (note) html += '<div class="note">' + note + '</div>';
