@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "stepId": "spec",
+  "result": "done",
+  "summary": "按意图第 3 版、人的答案 Q1～Q5 和原型第 3 轮已定规则 R1～R14 写出 spec.md：账号、大厅、盲棋、德扑、超时掉线共 39 条功能需求，AC1～AC20 覆盖表，LF-001～LF-011 观感检查点，10 条假设和范围外边界；没有需要人决定的问题。",
+  "asks": [],
+  "outputs": [".ai-delivery/features/001-v1/spec.md"]
+}
