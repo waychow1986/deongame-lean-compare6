@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "写出编码计划 plan.md：单个 Node.js/TypeScript 服务（页面、接口、长轮询；账号与会话存 PostgreSQL，对局状态在内存），接口与数据模型写到字段级，盲棋规则与电脑对手、德扑引擎、计时掉线、测试环境专用造数入口与 AC1～AC20 测试对照，以及依赖声明（postgres 容器 + 应用机密 TEST_HOOKS_KEY，探测脚本已对本地 PostgreSQL 实测）、部署声明与开发者命令；附拆分建议与待验证假设 H1～H3，没有阻塞事项。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/001-v1/plan.md",
+    ".ai-delivery/features/001-v1/runtime/deployment.json",
+    "docs/dependencies.json",
+    "docs/deployment.json",
+    "scripts/probe/postgres.sh"
+  ]
+}
