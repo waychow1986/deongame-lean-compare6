@@ -1,0 +1,4 @@
+$ curl -s -o /dev/null -w "%{http_code} %{redirect_url}" $URL/lobby   # 未登录
+302 $URL/login
+$ curl -s $URL/api/leaderboard/xiangqi   # 未登录
+{"error":{"code":"UNAUTHENTICATED","message":"请先登录"}}

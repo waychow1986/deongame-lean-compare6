@@ -1,0 +1,207 @@
+{
+ "gameId": "bbf0fffc-9d5d-4eeb-8d54-649c2d94f090",
+ "gameNo": 1,
+ "turn": "red",
+ "moveNo": 0,
+ "board": [
+  {
+   "sq": "a0",
+   "side": "red",
+   "hidden": true
+  },
+  {
+   "sq": "b0",
+   "side": "red",
+   "hidden": true
+  },
+  {
+   "sq": "c0",
+   "side": "red",
+   "hidden": true
+  },
+  {
+   "sq": "d0",
+   "side": "red",
+   "hidden": true
+  },
+  {
+   "sq": "e0",
+   "side": "red",
+   "hidden": false,
+   "type": "king"
+  },
+  {
+   "sq": "f0",
+   "side": "red",
+   "hidden": true
+  },
+  {
+   "sq": "g0",
+   "side": "red",
+   "hidden": true
+  },
+  {
+   "sq": "h0",
+   "side": "red",
+   "hidden": true
+  },
+  {
+   "sq": "i0",
+   "side": "red",
+   "hidden": true
+  },
+  {
+   "sq": "b2",
+   "side": "red",
+   "hidden": true
+  },
+  {
+   "sq": "h2",
+   "side": "red",
+   "hidden": true
+  },
+  {
+   "sq": "a3",
+   "side": "red",
+   "hidden": true
+  },
+  {
+   "sq": "c3",
+   "side": "red",
+   "hidden": true
+  },
+  {
+   "sq": "e3",
+   "side": "red",
+   "hidden": true
+  },
+  {
+   "sq": "g3",
+   "side": "red",
+   "hidden": true
+  },
+  {
+   "sq": "i3",
+   "side": "red",
+   "hidden": true
+  },
+  {
+   "sq": "a6",
+   "side": "black",
+   "hidden": true
+  },
+  {
+   "sq": "c6",
+   "side": "black",
+   "hidden": true
+  },
+  {
+   "sq": "e6",
+   "side": "black",
+   "hidden": true
+  },
+  {
+   "sq": "g6",
+   "side": "black",
+   "hidden": true
+  },
+  {
+   "sq": "i6",
+   "side": "black",
+   "hidden": true
+  },
+  {
+   "sq": "b7",
+   "side": "black",
+   "hidden": true
+  },
+  {
+   "sq": "h7",
+   "side": "black",
+   "hidden": true
+  },
+  {
+   "sq": "a9",
+   "side": "black",
+   "hidden": true
+  },
+  {
+   "sq": "b9",
+   "side": "black",
+   "hidden": true
+  },
+  {
+   "sq": "c9",
+   "side": "black",
+   "hidden": true
+  },
+  {
+   "sq": "d9",
+   "side": "black",
+   "hidden": true
+  },
+  {
+   "sq": "e9",
+   "side": "black",
+   "hidden": false,
+   "type": "king"
+  },
+  {
+   "sq": "f9",
+   "side": "black",
+   "hidden": true
+  },
+  {
+   "sq": "g9",
+   "side": "black",
+   "hidden": true
+  },
+  {
+   "sq": "h9",
+   "side": "black",
+   "hidden": true
+  },
+  {
+   "sq": "i9",
+   "side": "black",
+   "hidden": true
+  }
+ ],
+ "lastMove": null,
+ "inCheck": null,
+ "captured": {
+  "red": [],
+  "black": []
+ },
+ "moves": [],
+ "turnDeadline": null,
+ "legalMoves": {},
+ "drawOffer": null,
+ "lastDrawDeclinedBy": null,
+ "result": {
+  "winner": "black",
+  "reason": "resign",
+  "settlement": {
+   "rated": true,
+   "applied": false,
+   "pending": true,
+   "attempts": 5,
+   "entries": [
+    {
+     "userId": 934,
+     "username": "t_vfy_ga",
+     "before": 8805,
+     "after": 8805,
+     "delta": 0
+    },
+    {
+     "userId": 935,
+     "username": "t_vfy_gb",
+     "before": 8795,
+     "after": 8795,
+     "delta": 0
+    }
+   ]
+  }
+ }
+}

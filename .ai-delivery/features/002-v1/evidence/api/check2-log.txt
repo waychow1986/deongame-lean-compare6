@@ -1,0 +1,9 @@
+setScore c100y,c100z -> 8790: 200 200
+rows=100 tailTie=null last3=[[98,"t_vfy_r098",8906,false],[99,"t_vfy_r099",8905,false],[100,"t_vfy_c100x",8800,false]]
+c100y/c100z listed? false/false  me={"rank":101,"username":"t_vfy_c100y","xiangqiScore":8790,"inList":false}
+low999 before new reg: {"rank":618,"username":"t_vfy_low999","xiangqiScore":999,"inList":false}
+register new: 201
+low999 after new reg: {"rank":619,"username":"t_vfy_low999","xiangqiScore":999,"inList":false}  delta=1
+new1000 me={"rank":207,"username":"t_vfy_new1000","xiangqiScore":1000,"inList":false} /api/me score=1000
+anon leaderboard: 401 {"error":{"code":"UNAUTHENTICATED","message":"请先登录"}}
+replaced session leaderboard: 401 {"error":{"code":"SESSION_REPLACED","message":"账号已在别处登录，本页面已退出"}}

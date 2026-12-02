@@ -1,0 +1,25 @@
+[ackLoss 1] fault -> {"ok":true,"roomId":"9094","outage":false,"ackLoss":1,"pending":0}
+[ackLoss 1] B resign 200
+[ackLoss 1] settlement={"rated":true,"applied":true,"pending":false,"attempts":2,"entries":[{"userId":944,"username":"t_vfy_k1a","before":2000,"after":2010,"delta":10},{"userId":945,"username":"t_vfy_k1b","before":2000,"after":1990,"delta":-10}]} /api/me A=2010 B=1990 lb A=2010 B=1990  (expect A 2010, B 1990)
+[ackLoss 1] fault status {"ok":true,"roomId":"9094","outage":false,"ackLoss":0,"pending":0}
+[ackLoss 3] fault -> {"ok":true,"roomId":"6684","outage":false,"ackLoss":3,"pending":0}
+[ackLoss 3] B resign 200
+[ackLoss 3] settlement={"rated":true,"applied":true,"pending":false,"attempts":4,"entries":[{"userId":946,"username":"t_vfy_k3a","before":2000,"after":2010,"delta":10},{"userId":947,"username":"t_vfy_k3b","before":2000,"after":1990,"delta":-10}]} /api/me A=2010 B=1990 lb A=2010 B=1990  (expect A 2010, B 1990)
+[ackLoss 3] fault status {"ok":true,"roomId":"6684","outage":false,"ackLoss":0,"pending":0}
+[ackLoss 5] fault -> {"ok":true,"roomId":"1893","outage":false,"ackLoss":5,"pending":0}
+[ackLoss 5] B resign 200
+[ackLoss 5] settlement={"rated":true,"applied":true,"pending":false,"attempts":6,"entries":[{"userId":948,"username":"t_vfy_k5a","before":2000,"after":2010,"delta":10},{"userId":949,"username":"t_vfy_k5b","before":2000,"after":1990,"delta":-10}]} /api/me A=2010 B=1990 lb A=2010 B=1990  (expect A 2010, B 1990)
+[ackLoss 5] fault status {"ok":true,"roomId":"1893","outage":false,"ackLoss":0,"pending":0}
+[outage+ackLoss] pending {"rated":true,"applied":false,"pending":true,"attempts":5,"entries":[{"userId":950,"username":"t_vfy_oka","before":2000,"after":2000,"delta":0},{"userId":951,"username":"t_vfy_okb","before":5,"after":5,"delta":0}]} me A=2000 B=5
+[outage+ackLoss] set ackLoss 2 -> {"ok":true,"roomId":"8503","outage":true,"ackLoss":2,"pending":1}
+[outage+ackLoss] outage false -> {"ok":true,"roomId":"8503","outage":false,"ackLoss":2,"pending":1}
+[outage+ackLoss] settlement={"rated":true,"applied":true,"pending":false,"attempts":8,"entries":[{"userId":950,"username":"t_vfy_oka","before":2000,"after":2010,"delta":10},{"userId":951,"username":"t_vfy_okb","before":5,"after":0,"delta":-5}]} me A=2010 B=0 (expect 2010 / 0)
+[rematch] game1 e8dd5e02-49ef-47a6-8ba3-d245df72f392 game2 6ef010c0-6873-4ab5-b9d6-c7562f110f51 started while pending
+[rematch] game2 settlement {"rated":true,"applied":false,"pending":true,"attempts":4,"entries":[{"userId":953,"username":"t_vfy_rmb","before":3000,"after":3000,"delta":0},{"userId":952,"username":"t_vfy_rma","before":3000,"after":3000,"delta":0}]}
+[rematch] fault status {"ok":true,"roomId":"7078","outage":true,"ackLoss":0,"pending":2} me A=3000 B=3000
+[leave] A leave 200 B leave 200
+[leave] after both left, fault status {"ok":true,"roomId":"7078","outage":true,"ackLoss":0,"pending":2} me A=3000 B=3000
+[leave] outage false -> {"ok":true,"roomId":"7078","outage":false,"ackLoss":0,"pending":2}
+[leave] after recovery status {"error":{"code":"ROOM_NOT_FOUND","message":"房间不存在或已关闭"}} me A=3020 B=2980 lb A=3020 B=2980 (expect 3020 / 2980)
+[concurrent] statuses 200,409,409
+[concurrent] result {"winner":"red","reason":"resign","s":{"rated":true,"applied":true,"pending":false,"attempts":1,"entries":[{"userId":955,"username":"t_vfy_ccb","before":4000,"after":4010,"delta":10},{"userId":954,"username":"t_vfy_cca","before":4000,"after":3990,"delta":-10}]}} me A=3990 B=4010 sum=8000 (expect one +10, one -10)

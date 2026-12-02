@@ -1,0 +1,7 @@
+set 52 accounts to 8800
+1440 rows=102 tailTie={"rank":51,"count":52} notice="ℹ\n第 51 名有 52 人同分，已全部列出，可在列表中滚动查看。"
+1440 sticky header: {"scrollTop":3470,"boxTop":257.1875,"thTop":257.1875,"thVisible":true}
+1440 hscroll={"sw":1440,"cw":1440}
+390 rows=102 tailTie={"rank":51,"count":52} notice="ℹ\n第 51 名有 52 人同分，已全部列出，可在列表中滚动查看。"
+390 sticky header: {"scrollTop":3314,"boxTop":390.375,"thTop":390.375,"thVisible":true}
+390 hscroll={"sw":390,"cw":390}
