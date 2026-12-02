@@ -75,6 +75,8 @@
 6. **排行榜界面（A）**：`web/lobby.*`；新增 `e2e/leaderboard.spec.ts`；本地截图对照原型第 2 轮（桌面 1366×900 与手机 390×844），截图不入库。
 7. **收尾**：`docs/api.md`、`docs/dependencies.json` 文字；全量运行 lint、build、单元、集成测试与本次的端到端用例；写实现报告（含“实现中自定的事项”与“冒烟用例更新”）。
 
+> 实现时的非实质调整（见实现报告）：第 3 步的 `docs/api.md` 增补并到第 7 步一次写；第 6 步的截图按平台要求存进 `reports/screenshots/`（每个观感检查点一张，LF-001～LF-006）；`XiangqiSettler` 另有只读方法 `faultOf(roomId)` 供造数入口响应读取当前注入状态；`e2e/support/api.ts` 的 `hook()` 对没有请求体的改变状态请求发送 `{}`（契约 §4.1 要求 JSON 内容类型，原来的 `DELETE` 清理一直被 415 拒绝）。
+
 ## 3. 数据模型
 
 ### 3.1 新表与索引（`src/db/migrations/003_xiangqi_game_settlements.sql`）

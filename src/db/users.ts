@@ -66,23 +66,50 @@ async function tx<T>(db: pg.Pool, fn: (c: pg.PoolClient) => Promise<T>, afterCom
   }
 }
 
-/** 象棋积分结算（FR-033）：赢家 +10，输家 −10 但不低于 0。 */
-export async function settleXiangqi(db: pg.Pool, winnerId: number, loserId: number): Promise<BalanceEntry[]> {
-  return tx(db, async (c) => {
-    const ids = [winnerId, loserId].sort((a, b) => a - b);
-    const r = await c.query(`SELECT id, username, xiangqi_score FROM users WHERE id = ANY($1::bigint[]) ORDER BY id FOR UPDATE`, [ids]);
-    const before = new Map<number, { username: string; score: number }>();
-    for (const row of r.rows) before.set(Number(row.id), { username: row.username, score: Number(row.xiangqi_score) });
-    const out: BalanceEntry[] = [];
-    for (const [id, delta] of [[winnerId, 10], [loserId, -10]] as const) {
-      const b = before.get(id);
-      if (!b) continue;
-      const after = Math.max(0, b.score + delta);
-      await c.query('UPDATE users SET xiangqi_score = $2 WHERE id = $1', [id, after]);
-      out.push({ userId: id, username: b.username, before: b.score, after, delta: after - b.score });
-    }
-    return out;
-  });
+export interface XiangqiGameSettlement {
+  /** 每局开始时生成的随机标识，同一局的所有结算尝试共用（编码计划 K1） */
+  gameId: string;
+  roomId: string;
+  gameNo: number;
+  winnerId: number;
+  loserId: number;
+}
+
+/**
+ * 联机象棋一局的结算（FR-016、FR-018；编码计划 K2）：赢家 +10，输家 −10 但不低于 0；同一 gameId 对每名对局者只计入一次。
+ * 先写结算记录（主键冲突时不写），只有记录是本次新写入的才改积分；已记过的返回当时记下的前后数值。返回顺序为赢家、输家。
+ */
+export async function settleXiangqiGame(db: pg.Pool, input: XiangqiGameSettlement, opts: { afterCommit?: () => void } = {}): Promise<BalanceEntry[]> {
+  return tx(
+    db,
+    async (c) => {
+      const ids = [input.winnerId, input.loserId].sort((a, b) => a - b);
+      const r = await c.query(`SELECT id, username, xiangqi_score FROM users WHERE id = ANY($1::bigint[]) ORDER BY id FOR UPDATE`, [ids]);
+      const cur = new Map<number, { username: string; score: number }>();
+      for (const row of r.rows) cur.set(Number(row.id), { username: row.username, score: Number(row.xiangqi_score) });
+      const out: BalanceEntry[] = [];
+      for (const [id, d] of [[input.winnerId, 10], [input.loserId, -10]] as const) {
+        const u = cur.get(id);
+        if (!u) continue;
+        const after = Math.max(0, u.score + d);
+        const ins = await c.query(
+          `INSERT INTO xiangqi_game_settlements(game_id, user_id, room_id, game_no, delta, score_before, score_after)
+           VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (game_id, user_id) DO NOTHING`,
+          [input.gameId, id, input.roomId, input.gameNo, after - u.score, u.score, after],
+        );
+        if (ins.rowCount === 1) {
+          await c.query('UPDATE users SET xiangqi_score = $2 WHERE id = $1', [id, after]);
+          out.push({ userId: id, username: u.username, before: u.score, after, delta: after - u.score });
+        } else {
+          const prev = await c.query('SELECT delta, score_before, score_after FROM xiangqi_game_settlements WHERE game_id = $1 AND user_id = $2', [input.gameId, id]);
+          const p = prev.rows[0];
+          out.push({ userId: id, username: u.username, before: Number(p.score_before), after: Number(p.score_after), delta: Number(p.delta) });
+        }
+      }
+      return out;
+    },
+    opts.afterCommit,
+  );
 }
 
 export interface PokerHandSettlement {

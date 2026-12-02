@@ -76,6 +76,26 @@ export function registerTestHooks(r: Router, ctx: AppContext): void {
     return { body: { ok: true, ackLoss: n } };
   });
 
+  // 联机象棋结算故障注入（编码计划 K9、§7.2）：outage 模拟数据库不可用，ackLoss 模拟提交成功但确认丢失。
+  add('POST', '/api/test/xiangqi/{roomId}/settlement-fault', (req) => {
+    const roomId = req.params.roomId;
+    const settler = ctx.rooms.settler;
+    const x = ctx.rooms.rooms.get(roomId);
+    if (!x && settler.pendingCount(roomId) === 0) throw Errors.roomNotFound();
+    if (x && !(x instanceof XiangqiRoom)) throw Errors.badRequest('不是象棋房间');
+    const body = req.body ?? {};
+    const hasOutage = body.outage !== undefined;
+    const hasAck = body.ackLoss !== undefined;
+    if (hasOutage === hasAck) throw Errors.badRequest('outage 与 ackLoss 须恰好给出一个');
+    if (hasOutage && typeof body.outage !== 'boolean') throw Errors.badRequest('outage 须为布尔值');
+    const n = body.ackLoss;
+    if (hasAck && (typeof n !== 'number' || !Number.isInteger(n) || n < 1 || n > 5)) throw Errors.badRequest('ackLoss 须为 1～5 的整数');
+    const f = settler.setFault(roomId, hasOutage ? { outage: body.outage } : { ackLoss: n });
+    const pending = settler.pendingCount(roomId);
+    log.info('设定象棋结算故障注入', { event: 'test_xiangqi_settlement_fault', roomId, outage: f.outage, ackLoss: f.ackLoss, pending });
+    return { body: { ok: true, roomId, outage: f.outage, ackLoss: f.ackLoss, pending } };
+  });
+
   add('PUT', '/api/test/users/{username}/balances', async (req) => {
     const { xiangqiScore, pokerChips } = req.body;
     if (xiangqiScore !== undefined && (!Number.isInteger(xiangqiScore) || xiangqiScore < 0)) throw Errors.badRequest('xiangqiScore 不正确');

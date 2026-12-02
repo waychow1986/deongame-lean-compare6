@@ -40,3 +40,52 @@
   .layout { padding-bottom: 60px; }
   .seats i.f.bot { background: var(--info); }
   .botdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--info); }
+  /* 房间列表 / 积分排行榜 页签（LF-001） */
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+  .tabs button { background: none; border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 16px; color: var(--muted); font-size: 15px; }
+  .tabs button.on { color: var(--brand); border-bottom-color: var(--brand); font-weight: 600; }
+  .tabs button:hover { filter: none; color: var(--text); }
+  .tabs button[hidden], .lb-head[hidden], [role=tabpanel][hidden] { display: none; }
+  .tabs button:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+  /* 象棋积分排行榜（LF-002～LF-004） */
+  .lb-head { display: flex; align-items: flex-end; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .lb-head h2 { margin: 0; font-size: 20px; }
+  .lb-head .sub { font-size: 12px; margin-top: 4px; line-height: 1.6; }
+  .lb-time { font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
+  .lb-wrap { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .lb-scroll { max-height: 560px; overflow-y: auto; }
+  table.lb { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  table.lb th { position: sticky; top: 0; z-index: 2; background: #1b2438; color: var(--muted); font-weight: 500; font-size: 12px; text-align: left; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  table.lb td { padding: 9px 16px; border-bottom: 1px solid #222c44; }
+  table.lb tr:last-child td { border-bottom: none; }
+  table.lb .c-rank { width: 92px; white-space: nowrap; } table.lb .c-score { width: 140px; text-align: right; font-variant-numeric: tabular-nums; }
+  table.lb td.c-score { font-weight: 700; font-size: 15px; }
+  .rk { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 26px; padding: 0 6px; border-radius: 99px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .rk.r1 { background: linear-gradient(180deg,#ffd76a,#e6a91a); color: #2b1d00; }
+  .rk.r2 { background: linear-gradient(180deg,#e3e8f2,#a9b4c8); color: #1a2030; }
+  .rk.r3 { background: linear-gradient(180deg,#f0b48a,#b86f3c); color: #2a1406; }
+  .tie { font-size: 11px; color: var(--muted); margin-left: 4px; }
+  .pname { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .pname .avatar { width: 26px; height: 26px; font-size: 12px; flex: none; }
+  .pname .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  tr.me td { background: rgba(245,185,66,.12); } tr.me td:first-child { box-shadow: 3px 0 0 var(--brand) inset; }
+  .metag { font-size: 11px; color: #1b1300; background: var(--brand); border-radius: 99px; padding: 1px 7px; font-weight: 700; flex: none; }
+  .mybar { display: flex; align-items: center; gap: 14px; padding: 12px 16px; background: #221d12; border-top: 1px solid #8a6420; }
+  .mybar .big { font-size: 20px; font-weight: 800; color: var(--brand); font-variant-numeric: tabular-nums; }
+  .mybar .who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lb-state { text-align: center; padding: 70px 20px; color: var(--muted); }
+  .lb-state .big { font-size: 42px; }
+  .lb-foot { font-size: 12px; margin-top: 10px; line-height: 1.7; }
+  .lb-notice { display: flex; gap: 8px; align-items: flex-start; }
+  .lb-notice .txt { flex: 1; min-width: 0; }
+  .skel { height: 14px; border-radius: 6px; background: linear-gradient(90deg,#222c44,#2c3854,#222c44); background-size: 200% 100%; animation: lb-sk 1.2s infinite linear; }
+  @keyframes lb-sk { from { background-position: 200% 0; } to { background-position: 0 0; } }
+  @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+  @media (max-width: 720px) {
+    .tabs button { padding: 10px 12px; font-size: 14px; }
+    table.lb th, table.lb td { padding: 8px 10px; } table.lb .c-rank { width: 78px; } table.lb .c-score { width: 84px; }
+    .tie { margin-left: 2px; }
+    .lb-scroll { max-height: 62vh; }
+    .mybar { flex-wrap: wrap; gap: 8px; }
+    .lb-head h2 { font-size: 18px; }
+  }
