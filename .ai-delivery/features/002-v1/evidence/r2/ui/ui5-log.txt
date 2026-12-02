@@ -1,0 +1,16 @@
+[setup] room 3258 join 200
+[fault] outage on {"ok":true,"roomId":"3258","outage":true,"ackLoss":0,"pending":0}
+[pending] A loser: score-pending 象棋积分结算中… | status alert none | score-change visible 0 | buttons ["回到大厅","再来一局"] | has 结算暂未完成 false | wallet 8965 | /api/me 8965 | lb.me {"rank":39,"username":"t_vfy2_fa","xiangqiScore":8965,"inList":true} | hscroll {"sw":1440,"cw":1440}
+[pending] B winner: score-pending 象棋积分结算中… | status alert none | score-change visible 0 | buttons ["回到大厅","再来一局"] | has 结算暂未完成 false | wallet 8955 | /api/me 8955 | lb.me {"rank":50,"username":"t_vfy2_fb","xiangqiScore":8955,"inList":true} | hscroll {"sw":390,"cw":390}
+[pending] settlement {"rated":true,"applied":false,"pending":true,"attempts":17,"entries":[{"userId":1293,"username":"t_vfy2_fa","before":8965,"after":8965,"delta":0},{"userId":1294,"username":"t_vfy2_fb","before":8955,"after":8955,"delta":0}]} gameId 415e9743-4351-43a6-89d3-7e1852469998
+[pending] viewer rows: fa 39并列 T t_vfy2_fa 8965 | fb 50并列 T t_vfy2_fb 8955
+[pending +12s] attempts 19 pending true A wallet 8965 B wallet 8955 A still pending 1
+[fault] outage off {"ok":true,"roomId":"3258","outage":false,"ackLoss":0,"pending":1}
+[recovered] after outage off: A ms 3290 B ms 3293
+[recovered] A loser: score-change 象棋积分 8965 → 8955 （−10） | wallet 8955 | pending visible 0 | /api/me 8955 | lb.me {"rank":50,"username":"t_vfy2_fa","xiangqiScore":8955,"inList":true}
+[recovered] B winner: score-change 象棋积分 8955 → 8965 （+10） | wallet 8965 | pending visible 0 | /api/me 8965 | lb.me {"rank":39,"username":"t_vfy2_fb","xiangqiScore":8965,"inList":true}
+[recovered] settlement {"rated":true,"applied":true,"pending":false,"attempts":20,"entries":[{"userId":1294,"username":"t_vfy2_fb","before":8955,"after":8965,"delta":10},{"userId":1293,"username":"t_vfy2_fa","before":8965,"after":8955,"delta":-10}]}
+[viewer] before refresh (no auto change): fa 39并列 T t_vfy2_fa 8965
+[viewer] after refresh: fa 50并列 T t_vfy2_fa 8955 | fb 39并列 T t_vfy2_fb 8965
+[stable +3s] A /api/me 8955 B 8965 (expect 8955 / 8965, only once)
+[note] [pending] 行中 'status alert none' 是脚本定位方式未匹配（按 role=status 过滤），不是页面缺少说明：lf5-pending-loser-1440.png 与 lf5-pending-winner-390.png 中可见说明全文“服务暂时繁忙，这一局的积分会在恢复后自动计入（只计一次），无需任何操作。”；下方 zl 用例改按页面文字核对。

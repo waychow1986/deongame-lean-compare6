@@ -1,0 +1,10 @@
+[ai] result score-change 象棋积分 8805 → 8805 （±0） | dialog text 你输了 你认输了 · 人机对战 象棋积分 8805 → 8805 （±0） 和电脑对战不计积分，积分保持不变。 回到大厅 再来一局 | wallet 8805
+[ai] after: mybar 我的名次 第 51 名 t_vfy2_ga · 8805 分 定位到我 wallet 8805 /api/me 8805
+[online] before gb mybar 我的名次 第 104 名 t_vfy2_gb · 8795 分 未进入前 100 名 · 联机对局赢一局 +10 分
+[online] room 1601
+[online] join 200
+[online] loser A score-change 象棋积分 8805 → 8795 （−10） wallet 8795 | winner B score-change 象棋积分 8795 → 8805 （+10） wallet 8805 | B hscroll {"sw":390,"cw":390}
+[online] state settlement {"winner":"black","reason":"resign","settlement":{"rated":true,"applied":true,"pending":false,"attempts":1,"entries":[{"userId":1269,"username":"t_vfy2_gb","before":8795,"after":8805,"delta":10},{"userId":1268,"username":"t_vfy2_ga","before":8805,"after":8795,"delta":-10}]}} gameId 910395c4-286e-4017-bfca-c1c941bd3a2a
+[online] after A mybar 我的名次 第 104 名 t_vfy2_ga · 8795 分 未进入前 100 名 · 联机对局赢一局 +10 分 wallet 8795 /api/me 8795
+[online] B login landed https://cand-0d0964f7002b.eastus2.cloudapp.azure.com/xiangqi?room=1601 visible buttons ["T","离开"]
+[online] after B mybar 我的名次 第 51 名 t_vfy2_gb · 8805 分 定位到我 wallet 8805 /api/me 8805

@@ -1,0 +1,730 @@
+{
+ "generatedAt": 1796210645196,
+ "rankLimit": 100,
+ "entries": [
+  {
+   "rank": 1,
+   "username": "t_vfy2_top",
+   "xiangqiScore": 9030,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 2,
+   "username": "t_vfy2_tie2a",
+   "xiangqiScore": 9020,
+   "tied": true,
+   "isMe": true
+  },
+  {
+   "rank": 2,
+   "username": "t_vfy2_tie2b",
+   "xiangqiScore": 9020,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 4,
+   "username": "t_vfy2_four",
+   "xiangqiScore": 9010,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 5,
+   "username": "t_vfy2_r005",
+   "xiangqiScore": 8999,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 6,
+   "username": "t_vfy2_r006",
+   "xiangqiScore": 8998,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 7,
+   "username": "t_vfy2_r007",
+   "xiangqiScore": 8997,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 8,
+   "username": "t_vfy2_r008",
+   "xiangqiScore": 8996,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 9,
+   "username": "t_vfy2_r009",
+   "xiangqiScore": 8995,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 10,
+   "username": "t_vfy2_r010",
+   "xiangqiScore": 8994,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 11,
+   "username": "t_vfy2_r011",
+   "xiangqiScore": 8993,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 12,
+   "username": "t_vfy2_r012",
+   "xiangqiScore": 8992,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 13,
+   "username": "t_vfy2_r013",
+   "xiangqiScore": 8991,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 14,
+   "username": "t_vfy2_r014",
+   "xiangqiScore": 8990,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 15,
+   "username": "t_vfy2_r015",
+   "xiangqiScore": 8989,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 16,
+   "username": "t_vfy2_r016",
+   "xiangqiScore": 8988,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 17,
+   "username": "t_vfy2_r017",
+   "xiangqiScore": 8987,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 18,
+   "username": "t_vfy2_r018",
+   "xiangqiScore": 8986,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 19,
+   "username": "t_vfy2_r019",
+   "xiangqiScore": 8985,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 20,
+   "username": "t_vfy2_r020",
+   "xiangqiScore": 8984,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 21,
+   "username": "t_vfy2_r021",
+   "xiangqiScore": 8983,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 22,
+   "username": "t_vfy2_r022",
+   "xiangqiScore": 8982,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 23,
+   "username": "t_vfy2_r023",
+   "xiangqiScore": 8981,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 24,
+   "username": "t_vfy2_r024",
+   "xiangqiScore": 8980,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 25,
+   "username": "t_vfy2_r025",
+   "xiangqiScore": 8979,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 26,
+   "username": "t_vfy2_r026",
+   "xiangqiScore": 8978,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 27,
+   "username": "t_vfy2_r027",
+   "xiangqiScore": 8977,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 28,
+   "username": "t_vfy2_r028",
+   "xiangqiScore": 8976,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 29,
+   "username": "t_vfy2_r029",
+   "xiangqiScore": 8975,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 30,
+   "username": "t_vfy2_r030",
+   "xiangqiScore": 8974,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 31,
+   "username": "t_vfy2_r031",
+   "xiangqiScore": 8973,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 32,
+   "username": "t_vfy2_r032",
+   "xiangqiScore": 8972,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 33,
+   "username": "t_vfy2_r033",
+   "xiangqiScore": 8971,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 34,
+   "username": "t_vfy2_r034",
+   "xiangqiScore": 8970,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 35,
+   "username": "t_vfy2_r035",
+   "xiangqiScore": 8969,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 36,
+   "username": "t_vfy2_r036",
+   "xiangqiScore": 8968,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 37,
+   "username": "t_vfy2_r037",
+   "xiangqiScore": 8967,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 38,
+   "username": "t_vfy2_r038",
+   "xiangqiScore": 8966,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 39,
+   "username": "t_vfy2_r039",
+   "xiangqiScore": 8965,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 40,
+   "username": "t_vfy2_r040",
+   "xiangqiScore": 8964,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 41,
+   "username": "t_vfy2_r041",
+   "xiangqiScore": 8963,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 42,
+   "username": "t_vfy2_r042",
+   "xiangqiScore": 8962,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 43,
+   "username": "t_vfy2_r043",
+   "xiangqiScore": 8961,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 44,
+   "username": "t_vfy2_r044",
+   "xiangqiScore": 8960,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 45,
+   "username": "t_vfy2_r045",
+   "xiangqiScore": 8959,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 46,
+   "username": "t_vfy2_r046",
+   "xiangqiScore": 8958,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 47,
+   "username": "t_vfy2_r047",
+   "xiangqiScore": 8957,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 48,
+   "username": "t_vfy2_r048",
+   "xiangqiScore": 8956,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 49,
+   "username": "t_vfy2_r049",
+   "xiangqiScore": 8955,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 50,
+   "username": "t_vfy2_r050",
+   "xiangqiScore": 8954,
+   "tied": false,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_c100x",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_c100y",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_c100z",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r051",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r052",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r053",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r054",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r055",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r056",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r057",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r058",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r059",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r060",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r061",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r062",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r063",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r064",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r065",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r066",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r067",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r068",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r069",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r070",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r071",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r072",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r073",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r074",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r075",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r076",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r077",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r078",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r079",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r080",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r081",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r082",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r083",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r084",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r085",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r086",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r087",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r088",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r089",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r090",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r091",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r092",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r093",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r094",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r095",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r096",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r097",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r098",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  },
+  {
+   "rank": 51,
+   "username": "t_vfy2_r099",
+   "xiangqiScore": 8800,
+   "tied": true,
+   "isMe": false
+  }
+ ],
+ "me": {
+  "rank": 2,
+  "username": "t_vfy2_tie2a",
+  "xiangqiScore": 9020,
+  "inList": true
+ },
+ "tailTie": {
+  "rank": 51,
+  "count": 52
+ }
+}

@@ -1,0 +1,11 @@
+[s2 api] rows 100 last [[99,"t_vfy2_r099",8905,false],[100,"t_vfy2_c100x",8800,false]] tailTie null me {"rank":101,"username":"t_vfy2_c100y","xiangqiScore":8790,"inList":false} c100y/z in list false
+[s2 ui 1440] rows 100 last2 ["99 T t_vfy2_r099 8905","100 T t_vfy2_c100x 8800"] tie notice count 0 mybar 我的名次 第 101 名 t_vfy2_c100y · 8790 分 未进入前 100 名 · 联机对局赢一局 +10 分 hscroll {"sw":1440,"cw":1440}
+[refresh] 3s after server change (no click): mybar 我的名次 第 101 名 t_vfy2_c100y · 8790 分 未进入前 100 名 · 联机对局赢一局 +10 分 wallet 8790 updated 更新于 11:23
+[refresh] after click: rows 100 me-row 54并列 T t_vfy2_c100y 我 8950 mybar 我的名次 第 54 名 t_vfy2_c100y · 8950 分 定位到我 wallet 8950 updated 更新于 11:24 c100x listed false rows 53-56 ["53 T t_vfy2_r053 8951","54并列 T t_vfy2_c100y 我 8950","54并列 T t_vfy2_r054 8950","56 T t_vfy2_r055 8949"]
+[s2 ui 390] rows 100 last2 ["99 T t_vfy2_r098 8906","100 T t_vfy2_r099 8905"] tie notice count 0 mybar 我的名次 第 54 名 t_vfy2_c100y · 8950 分 定位到我 hscroll {"sw":390,"cw":390}
+[s3 api] rows 102 tailTie {"rank":51,"count":52} rank51 count 52
+[s3 ui 1440] notice ℹ 第 51 名有 52 人同分，已全部列出，可在列表中滚动查看。 geo {"boxTop":257,"thTop":257,"scrollTop":3470} hscroll {"sw":1440,"cw":1440}
+[s3 ui 390] notice ℹ 第 51 名有 52 人同分，已全部列出，可在列表中滚动查看。 geo {"boxTop":320,"thTop":320,"scrollTop":3314} hscroll {"sw":390,"cw":390}
+[unauth] /lobby 302 /login | /api/leaderboard/xiangqi 401 {"error":{"code":"UNAUTHENTICATED","message":"请先登录"}}
+[replaced] old session leaderboard 401 {"error":{"code":"SESSION_REPLACED","message":"账号已在别处登录，本页面已退出"}}
+[unauth browser] url https://cand-0d0964f7002b.eastus2.cloudapp.azure.com/login#leaderboard

@@ -1,0 +1,2 @@
+[zero] loser(0) score-change 象棋积分 0 → 0 （±0） | has floor note true | wallet 0 | /api/me 0 | hscroll {"sw":390,"cw":390}
+[zero] winner score-change 象棋积分 1000 → 1010 （+10） | wallet 1010 | /api/me 1010

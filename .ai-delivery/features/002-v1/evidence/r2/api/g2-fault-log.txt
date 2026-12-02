@@ -1,0 +1,29 @@
+[ackLoss 1] fault -> {"ok":true,"roomId":"3344","outage":false,"ackLoss":1,"pending":0}
+[ackLoss 1] B resign 200
+[ackLoss 1] settlement {"rated":true,"applied":true,"pending":false,"attempts":2,"entries":[{"userId":1281,"username":"t_vfy2_k1a","before":2000,"after":2010,"delta":10},{"userId":1282,"username":"t_vfy2_k1b","before":2000,"after":1990,"delta":-10}]} me A 2010 B 1990 lb A 2010 B 1990 (expect A 2010, B 1990, attempts 2)
+[ackLoss 3] fault -> {"ok":true,"roomId":"3541","outage":false,"ackLoss":3,"pending":0}
+[ackLoss 3] B resign 200
+[ackLoss 3] settlement {"rated":true,"applied":true,"pending":false,"attempts":4,"entries":[{"userId":1283,"username":"t_vfy2_k3a","before":2000,"after":2010,"delta":10},{"userId":1284,"username":"t_vfy2_k3b","before":2000,"after":1990,"delta":-10}]} me A 2010 B 1990 lb A 2010 B 1990 (expect A 2010, B 1990, attempts 4)
+[ackLoss 5] fault -> {"ok":true,"roomId":"6200","outage":false,"ackLoss":5,"pending":0}
+[ackLoss 5] B resign 200
+[ackLoss 5] settlement {"rated":true,"applied":true,"pending":false,"attempts":6,"entries":[{"userId":1285,"username":"t_vfy2_k5a","before":2000,"after":2010,"delta":10},{"userId":1286,"username":"t_vfy2_k5b","before":2000,"after":1990,"delta":-10}]} me A 2010 B 1990 lb A 2010 B 1990 (expect A 2010, B 1990, attempts 6)
+[outage+ackLoss] outage on {"ok":true,"roomId":"1208","outage":true,"ackLoss":0,"pending":0}
+[outage+ackLoss] pending {"rated":true,"applied":false,"pending":true,"attempts":5,"entries":[{"userId":1287,"username":"t_vfy2_oka","before":2000,"after":2000,"delta":0},{"userId":1288,"username":"t_vfy2_okb","before":5,"after":5,"delta":0}]} me A 2000 B 5
+[outage+ackLoss] set ackLoss 2 {"ok":true,"roomId":"1208","outage":true,"ackLoss":2,"pending":1}
+[outage+ackLoss] outage off {"ok":true,"roomId":"1208","outage":false,"ackLoss":2,"pending":1}
+[outage+ackLoss] settlement {"rated":true,"applied":true,"pending":false,"attempts":8,"entries":[{"userId":1287,"username":"t_vfy2_oka","before":2000,"after":2010,"delta":10},{"userId":1288,"username":"t_vfy2_okb","before":5,"after":0,"delta":-5}]} me A 2010 B 0 (expect 2010 / 0, only once)
+[rematch] outage on {"ok":true,"roomId":"5396","outage":true,"ackLoss":0,"pending":0}
+[rematch] game1 69af726b-4229-4377-9be4-42c1022c2c7d game2 d511f3f7-3538-4e25-9949-a9ff939496ae game2 status  started while game1 pending
+[rematch] game2 settlement {"rated":true,"applied":false,"pending":true,"attempts":4,"entries":[{"userId":1289,"username":"t_vfy2_rma","before":3000,"after":3000,"delta":0},{"userId":1290,"username":"t_vfy2_rmb","before":3000,"after":3000,"delta":0}]} fault status {"ok":true,"roomId":"5396","outage":true,"ackLoss":0,"pending":2} me A 3000 B 3000
+[leave] A leave 200 B leave 200
+[leave] after both left, fault status {"ok":true,"roomId":"5396","outage":true,"ackLoss":0,"pending":2} me A 3000 B 3000 lb A 3000 B 3000 (expect 3000/3000 while pending)
+[leave] outage off {"ok":true,"roomId":"5396","outage":false,"ackLoss":0,"pending":2}
+[leave] after recovery status 404 {"error":{"code":"ROOM_NOT_FOUND","message":"房间不存在或已关闭"}} me A 3000 B 3000 lb A 3000 B 3000 (expect 3020 / 2980: two games, each counted once)
+[rematch2] outage on {"ok":true,"roomId":"1666","outage":true,"ackLoss":0,"pending":0}
+[rematch2] game1 fcbc74df-5e16-45f9-83d6-959b5fbabe9d game2 86581415-f2c5-4a08-af7c-610fd7806832 game2 status  started while game1 pending
+[rematch2] game2 settlement {"rated":true,"applied":false,"pending":true,"attempts":4,"entries":[{"userId":1292,"username":"t_vfy2_rnb","before":3000,"after":3000,"delta":0},{"userId":1291,"username":"t_vfy2_rna","before":3000,"after":3000,"delta":0}]} fault status {"ok":true,"roomId":"1666","outage":true,"ackLoss":0,"pending":2} me A 3000 B 3000
+[leave2] A leave 200 B leave 200
+[leave2] after both left, fault status {"ok":true,"roomId":"1666","outage":true,"ackLoss":0,"pending":2} me A 3000 B 3000 lb A 3000 B 3000 (expect 3000/3000 while pending)
+[leave2] outage off {"ok":true,"roomId":"1666","outage":false,"ackLoss":0,"pending":2}
+[leave2] after recovery status 404 {"error":{"code":"ROOM_NOT_FOUND","message":"房间不存在或已关闭"}} me A 3020 B 2980 lb A 3020 B 2980 (B resigned both games; expect A 3020 / B 2980: two games, each counted once)
+[note] 上面第一组 [rematch]/[leave]（房间 5396）用例设计有误：第 1 局 B 认输、第 2 局 A 认输，两局正确计入后净变化为 0，3000/3000 不能区分“两局都计入”与“都没计入”，不作为证据；已改为两局都由 B 认输重做，见 [rematch2]/[leave2]（房间 1666）。
