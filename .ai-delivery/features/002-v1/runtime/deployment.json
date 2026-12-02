@@ -16,7 +16,7 @@
       "npm run test:integration"
     ],
     "functionalTests": [
-      "npm ci --no-audit --no-fund && npx playwright test -c e2e/playwright.config.ts e2e/leaderboard.spec.ts e2e/xiangqi-settlement.spec.ts e2e/xiangqi-online.spec.ts e2e/xiangqi-ai.spec.ts e2e/lobby.spec.ts"
+      "npm ci --no-audit --no-fund && npx playwright test -c e2e/playwright.config.ts e2e/leaderboard.spec.ts e2e/xiangqi-settlement.spec.ts e2e/xiangqi-online.spec.ts e2e/xiangqi-ai.spec.ts e2e/lobby.spec.ts e2e/auth.spec.ts e2e/reconnect.spec.ts e2e/poker.spec.ts e2e/timeout-real.spec.ts e2e/xiangqi-banner.spec.ts"
     ]
   }
 }

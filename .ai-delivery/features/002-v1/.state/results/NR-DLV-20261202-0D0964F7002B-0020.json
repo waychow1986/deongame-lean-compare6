@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "stepId": "implement",
+  "result": "done",
+  "summary": "按验收退回意见把既有 e2e/auth、reconnect、poker、timeout-real、xiangqi-banner 加进 runtime/deployment.json 的 functionalTests（poker-bots、poker-settlement 即冒烟集 SMK-001/002，未重复加），实现报告更正了“既有用例由平台执行”的错误说法，并按文件列出 Playwright 通过/失败/跳过条数；未改产品代码。本会话实际运行：lint、build 通过；test:unit 72/72（17 秒）；test:integration 72/72（44 秒，dev 实例真实 PostgreSQL）；对着本机 localhost 上本次提交的构建运行合并后的 functionalTests 整条命令（10 个文件，不带造数口令，同测试环境）18 通过 0 失败 17 跳过（99 秒），补上的 5 个既有文件带本机临时造数口令 17/17 通过（98 秒）。测试环境上的按文件条数要等第 8 步平台执行 functionalTests 后才有，本会话无法运行、未填写，报告中已留出位置；冒烟集未运行。",
+  "asks": [
+    {
+      "kind": "decide",
+      "category": "technical",
+      "question": "部署声明 testIdentities 为空，测试环境的端到端用例拿不到造数口令（AIDH_SECRET_TEST_HOOKS_KEY），依赖造数入口的 17 条会跳过，其中包括本次新写的象棋结算端到端用例全部 3 条（AC6～AC8 在测试环境的证据只剩第 9 步独立核验与集成测试）。是否在部署声明 testIdentities 中补上造数口令，让这些用例在测试环境上真正运行？",
+      "recommended": "在后续交付中经编码计划修订把 TEST_HOOKS_KEY 加进 testIdentities（并在项目机密中提供 test 值）；本次维持现状，按核验与集成测试的证据验收。",
+      "alternatives": [
+        "本次就回到编码计划修订（replan），补上 testIdentities 后重新部署，让 17 条在测试环境运行",
+        "维持现状，不补"
+      ]
+    }
+  ],
+  "outputs": [
+    ".ai-delivery/features/002-v1/runtime/deployment.json",
+    ".ai-delivery/features/002-v1/reports/implementation.md"
+  ]
+}
