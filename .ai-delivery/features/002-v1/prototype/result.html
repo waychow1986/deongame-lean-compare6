@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>象棋对局结果 · 积分结算（原型）- DeonGame</title>
+<link rel="stylesheet" href="proto.css">
+<style>
+  .room-bg { max-width: 1180px; margin: 0 auto; padding: 22px 24px; display: grid; grid-template-columns: 1fr 300px; gap: 20px; opacity: .55; }
+  .board { aspect-ratio: 9 / 10; background: #d9b77a; border-radius: 12px; max-height: 560px; display: flex; align-items: center; justify-content: center; color: #6b4a14; font-size: 18px; }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; font-size: 13px; }
+  @media (max-width: 720px) { .room-bg { grid-template-columns: 1fr; padding: 10px; } .compare { grid-template-columns: 1fr; } }
+</style></head>
+<body>
+
+<div class="proto-bar" id="protoBar">
+  <b>原型演示 ▸ 联机对局结果框</b>
+  <a href="#r=pending" data-r="pending">赢了 · 结算中（数据库暂不可用）</a>
+  <a href="#r=done" data-r="done">赢了 · 已计入</a>
+  <a href="#r=lose" data-r="lose">输了 · 已计入</a>
+  <a href="#r=zero" data-r="zero">输了 · 积分已为 0</a>
+  <a href="#r=compare" data-r="compare">现状与改后对照</a>
+  <span class="spacer"></span>
+  <a href="index.html">← 大厅 / 排行榜</a>
+</div>
+
+<header class="topbar">
+  <a class="logo" href="index.html">Deon<span>Game</span></a>
+  <span class="muted">/ 中国象棋 · 盲棋</span>
+  <div class="spacer"></div>
+  <div class="wallet">
+    <span class="w" title="中国象棋积分">♜<span class="lbl"> 象棋积分</span><b id="topScore">1180</b></span><span id="topTbd"></span>
+    <span class="w">♠<span class="lbl"> 德扑筹码</span><b>2,350</b></span>
+  </div>
+  <span class="uchip"><span class="avatar">D</span><span class="uname">deon ▾</span></span>
+</header>
+
+<div class="room-bg" aria-hidden="true">
+  <div><div class="muted" style="margin-bottom:8px">楚河汉界 的房间 · 房间号 4821 · 联机对战 · 计积分</div><div class="board">（棋盘，现有界面不变）</div></div>
+  <div class="card"><b>对手</b><div class="muted" style="margin-top:6px">楚河汉界 · 积分 1420</div><hr style="border-color:var(--line)"><b>我</b><div class="muted" style="margin-top:6px">deon · 积分 1180</div></div>
+</div>
+
+<div class="mask show"><div class="modal" style="width:440px" id="resultBody" role="dialog" aria-modal="true"></div></div>
+
+<script src="proto.js"></script>
+<script>
+(function () {
+  var body = document.getElementById('resultBody');
+  var acts = '<div class="actions" style="justify-content:center"><a class="btn" href="index.html#s=in">回到大厅</a><button class="btn btn-primary" type="button">再来一局</button></div>' +
+    '<div class="muted" style="font-size:12px;text-align:center;margin-top:10px">再来一局：双方留在房间，都点“准备”后重新随机开局</div>';
+  function change(b, a) {
+    var d = a - b;
+    var t = d > 0 ? '<span class="pos">（+' + d + '）</span>' : d < 0 ? '<span class="neg">（−' + (-d) + '）</span>' : '<span class="muted">（±0）</span>';
+    return '<div class="score-change"><span class="muted" style="font-size:14px">象棋积分</span>' + b + '<span class="muted">→</span>' + a + t + '</div>';
+  }
+  function head(win) {
+    return '<div class="result-big" style="color:var(--' + (win ? 'ok' : 'bad') + ')">' + (win ? '你赢了' : '你输了') + '</div>' +
+      '<div class="muted" style="text-align:center">' + (win ? '将死对方' : '被将死') + ' · 对手 楚河汉界</div>';
+  }
+  function pendingBox() {
+    return '<div class="score-change" style="font-size:18px"><span class="spin"></span>象棋积分结算中…</div>' +
+      '<div class="alert alert-warn tbd-box" style="text-align:center">服务暂时繁忙，这一局的积分会在恢复后自动计入（只计一次），无需任何操作。<br>' + tbd('R3') + '</div>';
+  }
+  var V = {
+    pending: function () { top(1180, true); return head(true) + pendingBox() + acts +
+      '<div class="muted" style="font-size:12px;text-align:center;margin-top:12px;border-top:1px dashed var(--line);padding-top:10px">原型说明：此时顶栏和排行榜仍显示结算前的 1180 ' + tbd('R5') + '；离开房间后才计入时不另外提示 ' + tbd('R4') + '。<br><a href="#r=done">▶ 模拟数据库恢复、计入成功</a></div>'; },
+    done: function () { top(1190); return head(true) + change(1180, 1190) + acts +
+      '<div class="muted" style="font-size:12px;text-align:center;margin-top:12px;border-top:1px dashed var(--line);padding-top:10px">原型说明：结算完成后结果框的“前 → 后”与顶栏积分一致（1190），排行榜刷新后也是 1190。</div>'; },
+    lose: function () { top(1170); return head(false) + change(1180, 1170) + acts; },
+    zero: function () { top(0); return head(false).replace('楚河汉界', 'Alpha车') + change(0, 0) +
+      '<div class="alert alert-info" style="text-align:center">积分最低为 0，已为 0 时输棋不再扣分。</div>' + acts; },
+    compare: function () { top(1180); return '<h3>数据库暂不可用时，结果框的变化</h3><div class="compare">' +
+      '<div class="card" style="padding:12px"><b class="muted">现状（本次去掉）</b><div class="score-change" style="font-size:16px">象棋积分 1180 → 1180 <span class="muted">（±0）</span></div><div class="alert alert-err" style="margin:0">结算暂未完成，请稍后在顶栏查看积分。</div><div class="muted" style="font-size:12px;margin-top:8px">重试 3 次失败后放弃，这一局永远不计入。</div></div>' +
+      '<div class="card" style="padding:12px;border-color:#8a6420"><b style="color:var(--brand)">改后</b><div class="score-change" style="font-size:16px"><span class="spin"></span>结算中…</div><div class="alert alert-warn" style="margin:0">服务暂时繁忙，这一局的积分会在恢复后自动计入（只计一次），无需任何操作。</div><div class="muted" style="font-size:12px;margin-top:8px">恢复后自动变为 1180 → 1190（+10），顶栏同步。' + tbd('R3') + '</div></div>' +
+      '</div><div class="actions"><a class="btn" href="#r=pending">看结果框</a></div>'; }
+  };
+  function top(score, pending) {
+    document.getElementById('topScore').textContent = score;
+    document.getElementById('topTbd').innerHTML = pending ? tbd('R5') : '';
+  }
+  function route() {
+    var m = /r=(\w+)/.exec(location.hash), r = m && V[m[1]] ? m[1] : 'pending';
+    document.querySelectorAll('#protoBar [data-r]').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-r') === r); });
+    body.style.width = r === 'compare' ? '640px' : '440px';
+    body.innerHTML = V[r]();
+  }
+  window.addEventListener('hashchange', route); route();
+})();
+</script>
+</body>
+</html>
