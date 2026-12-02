@@ -1,7 +1,7 @@
 /* 象棋积分排行榜原型：数据全部写死在本文件中，不连后端 */
 'use strict';
 
-/* 本轮仍待定的规则（与 ROUNDS.md 第 1 轮一致） */
+/* 原型里出现、意图没有的规则：第 2 轮全部已定（产品负责人：全部按推荐） */
 var RULES = [
   { id: 'R1', text: '自己已在榜单中时，榜单下方的“我的名次”条照常显示（附“定位到我”），同时高亮榜单中自己那一行。', alt: '备选：自己在榜内时只高亮那一行，不显示下方的“我的名次”条（只在不在前 100 名时显示）。' },
   { id: 'R2', text: '与第 100 名同分的玩家很多时（例如大量仍为 1000 分的账号），全部列在同一个可滚动的列表里（表头固定），列表上方提示“第 N 名有 X 人同分，已全部列出”。', alt: '备选：同分部分先列出一部分，点“展开其余 X 人”再列出全部。' },
@@ -11,7 +11,7 @@ var RULES = [
 ];
 function tbd(id) {
   var r = RULES.filter(function (x) { return x.id === id; })[0];
-  return '<span class="tbd" title="' + id + ' 待定：' + r.text.replace(/"/g, '&quot;') + '">待定 ' + id + '</span>';
+  return '<span class="tbd done" title="' + id + ' 已定（第 2 轮，按推荐）：' + r.text.replace(/"/g, '&quot;') + '">已定 ' + id + '</span>';
 }
 
 /* ---------- 写死的玩家数据 ---------- */
@@ -62,7 +62,7 @@ function scenario(s) {
     for (var k = 0; k < 1850; k++) list.push({ name: k === 1203 ? ME.newbie : 'p' + String(100000 + k * 7919 % 900000), score: 1000 });
     list = top100(rankAll(list)); me = ME.newbie;
     var tieRank = list[list.length - 1].rank, tieN = list.filter(function (p) { return p.rank === tieRank; }).length;
-    notice = '<div class="alert alert-info tbd-box" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">ℹ 第 ' + tieRank + ' 名有 ' + tieN.toLocaleString('en-US') + ' 人同分（1000 分，多为还没下过联机对局的账号），已全部列出，可在列表中滚动查看。' + tbd('R2') + '</div>';
+    notice = '<div class="alert alert-info" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">ℹ 第 ' + tieRank + ' 名有 ' + tieN.toLocaleString('en-US') + ' 人同分（1000 分，多为还没下过联机对局的账号），已全部列出，可在列表中滚动查看。' + tbd('R2') + '</div>';
   } else if (s === 'few') {
     list = rankAll([{ name: 'qiwang_88', score: 1020 }, { name: '楚河汉界', score: 1010 }, { name: 'blindmaster', score: 1010 }, { name: ME.deon, score: 1000 }, { name: 'xiaoyu', score: 1000 }, { name: 'Alpha车', score: 990 }]);
     me = ME.deon;
@@ -106,7 +106,7 @@ function render(s) {
   }).join('');
   var bar;
   if (d.inList) {
-    bar = '<div class="mybar tbd-box" style="outline-offset:-3px"><span class="muted">我的名次</span><span class="big">第 ' + d.myRank + ' 名</span><span>' + esc(d.me) + ' · <b>' + d.myScore + '</b> 分</span><span class="spacer"></span><button class="btn btn-sm" type="button" onclick="document.getElementById(\'myRow\').scrollIntoView({block:\'center\'})">定位到我</button>' + tbd('R1') + '</div>';
+    bar = '<div class="mybar" style="outline-offset:-3px"><span class="muted">我的名次</span><span class="big">第 ' + d.myRank + ' 名</span><span>' + esc(d.me) + ' · <b>' + d.myScore + '</b> 分</span><span class="spacer"></span><button class="btn btn-sm" type="button" onclick="document.getElementById(\'myRow\').scrollIntoView({block:\'center\'})">定位到我</button>' + tbd('R1') + '</div>';
   } else {
     bar = '<div class="mybar"><span class="muted">我的名次</span><span class="big">第 ' + d.myRank + ' 名</span><span>' + esc(d.me) + ' · <b>' + d.myScore + '</b> 分</span><span class="spacer"></span><span class="muted" style="font-size:12px">未进入前 100 名 · 联机对局赢一局 +10 分</span></div>';
   }
@@ -147,5 +147,5 @@ if ($('lbWrap')) {
   route();
 }
 if ($('rulesList')) {
-  $('rulesList').innerHTML = RULES.map(function (r) { return '<li><b>' + r.id + '</b> ' + esc(r.text) + '<br><span class="muted">' + esc(r.alt) + '</span></li>'; }).join('');
+  $('rulesList').innerHTML = RULES.map(function (r) { return '<li><b>' + r.id + '</b> ' + esc(r.text) + '<br><span class="pos" style="font-size:12px">已定：按推荐（产品负责人，第 2 轮）</span></li>'; }).join('');
 }

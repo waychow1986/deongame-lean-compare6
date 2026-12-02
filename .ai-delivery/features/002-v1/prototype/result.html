@@ -57,7 +57,7 @@
   }
   function pendingBox() {
     return '<div class="score-change" style="font-size:18px"><span class="spin"></span>象棋积分结算中…</div>' +
-      '<div class="alert alert-warn tbd-box" style="text-align:center">服务暂时繁忙，这一局的积分会在恢复后自动计入（只计一次），无需任何操作。<br>' + tbd('R3') + '</div>';
+      '<div class="alert alert-warn" style="text-align:center">服务暂时繁忙，这一局的积分会在恢复后自动计入（只计一次），无需任何操作。<br>' + tbd('R3') + '</div>';
   }
   var V = {
     pending: function () { top(1180, true); return head(true) + pendingBox() + acts +

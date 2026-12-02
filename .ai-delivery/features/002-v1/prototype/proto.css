@@ -130,3 +130,4 @@ tr.me td { background: rgba(245,185,66,.12); } tr.me td:first-child { box-shadow
 .proto-bar { position: relative; z-index: 60; }
 table.lb td.c-rank { white-space: nowrap; }
 @media (max-width: 720px) { table.lb .c-rank { width: 78px; } .tie { margin-left: 2px; } }
+.tbd.done { background: var(--ok); color: #062014; }
