@@ -1,10 +1,11 @@
 import { randomInt } from 'node:crypto';
 import type pg from 'pg';
 import type { Clock, TimerHandle } from '../clock.js';
-import { settlePokerHand, settleXiangqi } from '../db/users.js';
+import { settlePokerHand, settleXiangqiGame } from '../db/users.js';
 import { ApiError, Errors } from '../http/errors.js';
 import { log } from '../log.js';
 import type { Presence } from '../presence.js';
+import { XiangqiSettler } from '../xiangqi/settlement.js';
 import type { LongPoll } from './longpoll.js';
 import type { ActiveRoom, GameKind, GameRoom, MemberInfo, Mode, RoomHost, RoomSummary, Settlement, Timing } from './types.js';
 
@@ -25,6 +26,8 @@ export class RoomRegistry {
   private sweepTimer: TimerHandle | null = null;
   private factories: Partial<Record<GameKind, RoomFactory>> = {};
   readonly host: RoomHost;
+  /** 联机象棋结算：登记未计入对局并持续重试（编码计划 K3、K4） */
+  readonly settler: XiangqiSettler;
 
   constructor(
     private db: pg.Pool,
@@ -34,6 +37,7 @@ export class RoomRegistry {
     readonly timing: Timing,
   ) {
     const self = this;
+    this.settler = new XiangqiSettler((input, o) => settleXiangqiGame(db, input, o), clock);
     this.host = {
       clock,
       timing,
@@ -48,7 +52,7 @@ export class RoomRegistry {
           if (e.pokerChips !== undefined) u.pokerChips = e.pokerChips;
         }
       },
-      settleXiangqi: (w, l) => withRetry(() => settleXiangqi(db, w, l)),
+      settleXiangqi: (input, cb) => self.settler.settle(input, cb),
       settlePokerHand: (input, opts) => settlePokerHand(db, input, opts),
       removeMember: (roomId, uid) => {
         const room = self.rooms.get(roomId);
@@ -75,6 +79,7 @@ export class RoomRegistry {
   }
 
   stop(): void {
+    this.settler.reportUnsettled('shutdown');
     this.clock.clearTimeout(this.sweepTimer);
     for (const r of this.rooms.values()) r.dispose();
     this.rooms.clear();
@@ -130,6 +135,8 @@ export class RoomRegistry {
     const f = this.factories[game];
     if (!f) throw Errors.badRequest('不支持的游戏');
     const id = this.newId();
+    // 房间号复用时清除上一个同号房间残留的测试故障注入（编码计划 §3.4）
+    this.settler.clearFault(id);
     const room = f({ id, name, mode, owner: { ...user }, host: this.host });
     this.rooms.set(id, room);
     this.userRoom.set(user.userId, id);
@@ -235,17 +242,4 @@ export class RoomRegistry {
   offlineSinceOf(uid: number): number | null {
     return this.offlineSince.get(uid) ?? null;
   }
-}
-
-async function withRetry<T>(fn: () => Promise<T>, tries = 3, gapMs = 200): Promise<T> {
-  let last: unknown;
-  for (let i = 0; i < tries; i++) {
-    try {
-      return await fn();
-    } catch (e) {
-      last = e;
-      if (i < tries - 1) await new Promise((r) => setTimeout(r, gapMs));
-    }
-  }
-  throw last;
 }

@@ -27,7 +27,9 @@ export async function newPlayer(browser: Browser, opts: { viewport?: { width: nu
 }
 
 export async function hook(api: APIRequestContext, method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, data?: unknown) {
-  const r = await api.fetch(path, { method, data, headers: { 'X-Test-Hooks-Key': HOOKS_KEY } });
+  // 改变状态的请求必须带 Content-Type: application/json（docs/api.md §4.1，否则 415）：没有请求体时发送 {}
+  const body = data === undefined && method !== 'GET' ? {} : data;
+  const r = await api.fetch(path, { method, data: body, headers: { 'X-Test-Hooks-Key': HOOKS_KEY } });
   if (!r.ok()) throw new Error(`造数入口 ${method} ${path} 失败：${r.status()} ${await r.text()}`);
   return r.status() === 204 ? null : r.json();
 }
@@ -107,3 +109,28 @@ export async function until<T>(fn: () => Promise<T | null | undefined | false>, 
     await new Promise((r) => setTimeout(r, step));
   }
 }
+
+/** 象棋：只在测试环境开放的结算故障注入（编码计划 K9）。outage 模拟数据库不可用，ackLoss 模拟确认丢失 */
+export async function xiangqiSettlementFault(api: APIRequestContext, roomId: string, body: { outage: boolean } | { ackLoss: number }) {
+  return hook(api, 'POST', `/api/test/xiangqi/${roomId}/settlement-fault`, body);
+}
+
+/** 设定象棋积分（造数入口） */
+export async function setScore(api: APIRequestContext, username: string, xiangqiScore: number) {
+  return hook(api, 'PUT', `/api/test/users/${username}/balances`, { xiangqiScore });
+}
+
+/** 读取象棋积分排行榜（公开接口） */
+export async function leaderboard(api: APIRequestContext) {
+  const r = await api.get('/api/leaderboard/xiangqi');
+  if (r.status() !== 200) throw new Error('读取排行榜失败 ' + r.status());
+  return r.json();
+}
+
+/** 布置红方一步杀（a0 车走到 a9 将死） */
+export const MATE_IN_ONE = [
+  ...KINGS,
+  { sq: 'a0', side: 'red', type: 'chariot', hidden: false },
+  { sq: 'b8', side: 'red', type: 'chariot', hidden: false },
+  { sq: 'i3', side: 'black', type: 'pawn', hidden: false },
+];

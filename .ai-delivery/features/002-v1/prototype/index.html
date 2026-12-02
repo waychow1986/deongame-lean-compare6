@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>游戏大厅 · 象棋积分排行榜（原型）- DeonGame</title>
+<link rel="stylesheet" href="proto.css"></head>
+<body>
+
+<!-- 原型演示控制条：只用于切换演示数据与状态，不是产品界面 -->
+<div class="proto-bar" id="protoBar">
+  <b>原型演示 ▸ 排行榜数据</b>
+  <a href="#s=in" data-s="in">我在前 100 名内</a>
+  <a href="#s=out" data-s="out">我不在前 100 名</a>
+  <a href="#s=tie100" data-s="tie100">第 100 名并列（多于 100 行）</a>
+  <a href="#s=many" data-s="many">第 100 名大量同分</a>
+  <a href="#s=few" data-s="few">刚上线·人很少</a>
+  <a href="#s=loading" data-s="loading">加载中</a>
+  <a href="#s=error" data-s="error">加载失败</a>
+  <span class="spacer"></span>
+  <a href="result.html">→ 象棋结果框（积分结算）</a>
+  <a href="#rules" id="rulesLink">规则清单</a>
+</div>
+
+<header class="topbar">
+  <a class="logo" href="index.html">Deon<span>Game</span></a>
+  <div class="spacer"></div>
+  <div class="wallet">
+    <span class="w" title="中国象棋积分">♜<span class="lbl"> 象棋积分</span><b id="topScore">1180</b></span>
+    <span class="w" title="德州扑克账户筹码">♠<span class="lbl"> 德扑筹码</span><b>2,350</b></span>
+  </div>
+  <span class="uchip"><span class="avatar" id="topAvatar">D</span><span class="uname" id="topName">deon ▾</span></span>
+</header>
+
+<div class="layout">
+  <aside>
+    <nav class="games" aria-label="选择游戏">
+      <button class="g on" id="g-xiangqi" type="button"><span class="ico">♜</span><b>中国象棋 · 盲棋</b><small>双人联机 / 人机对战 · 计积分</small></button>
+      <button class="g" id="g-poker" type="button"><span class="ico">♠</span><b>德州扑克</b><small>2～9 人同桌 · 筹码可为负</small></button>
+    </nav>
+    <div class="card" style="font-size:13px">
+      <b>我的战绩</b>
+      <div class="kv"><span class="muted">象棋积分</span><b id="statScore">1180</b></div>
+      <div class="kv"><span class="muted">德扑账户筹码</span><b>2,350</b></div>
+      <div style="margin-top:10px"><a href="#" id="sideLb">♛ 查看象棋积分排行榜 →</a></div>
+      <div class="muted" style="font-size:12px;margin-top:8px;line-height:1.6">象棋：联机赢 +10，输 −10，最低 0；人机不计分。<br>德扑：每次入座固定带入 1,000，盈亏计入账户筹码，可以为负。</div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="tabs" role="tablist" id="tabs">
+      <button type="button" role="tab" id="tabRooms">房间列表</button>
+      <button type="button" role="tab" id="tabLb" class="on">♛ 积分排行榜</button>
+    </div>
+
+    <!-- 房间列表（现有，未改动，仅作上下文） -->
+    <section id="viewRooms" style="display:none">
+      <div class="toolbar">
+        <h1 style="margin:0;font-size:20px" id="roomsTitle">中国象棋 · 盲棋 房间</h1>
+        <div class="spacer"></div>
+        <input placeholder="搜索房间号或房主" style="width:220px">
+        <button class="btn" type="button">⟳ 刷新</button>
+        <button class="btn btn-primary" type="button">＋ 开房间</button>
+      </div>
+      <div class="toolbar filters"><button class="on">全部</button><button>可加入</button><button>对局中/已满</button>
+        <span class="muted" style="font-size:12px">对局中、已满的房间不能加入</span></div>
+      <div class="rooms">
+        <div class="room"><div class="t"><b>楚河汉界 的房间</b><span class="spacer"></span><span class="badge badge-ok">可加入</span></div><div class="no">房间号 4821 · 联机对战</div><div class="muted" style="font-size:13px">房主 楚河汉界 · 积分 1420</div><button class="btn btn-primary btn-sm" style="align-self:flex-start">加入</button></div>
+        <div class="room off"><div class="t"><b>来一局</b><span class="spacer"></span><span class="badge badge-busy">对局中</span></div><div class="no">房间号 4790 · 联机对战</div><div class="muted" style="font-size:13px">房主 blindmaster · 积分 1390</div></div>
+        <div class="room"><div class="t"><b>新手练习</b><span class="spacer"></span><span class="badge badge-ok">可加入</span></div><div class="no">房间号 4833 · 联机对战</div><div class="muted" style="font-size:13px">房主 xiaoyu · 积分 1020</div><button class="btn btn-primary btn-sm" style="align-self:flex-start">加入</button></div>
+      </div>
+      <div class="muted" style="font-size:12px;margin-top:14px">（房间列表为现有界面，本次不改。）</div>
+    </section>
+
+    <!-- 新增：象棋积分排行榜 -->
+    <section id="viewLb">
+      <div class="lb-head">
+        <div>
+          <h1>♛ 象棋积分排行榜</h1>
+          <div class="muted sub">积分最高的前 100 名 · 积分相同名次并列 · 只算联机对局，和电脑下的不算</div>
+        </div>
+        <div class="spacer"></div>
+        <span class="muted" style="font-size:12px" id="lbTime">更新于 14:32</span>
+        <button class="btn btn-sm" type="button" id="lbRefresh">⟳ 刷新</button>
+      </div>
+      <div id="lbNotice"></div>
+      <div class="lb-wrap" id="lbWrap"></div>
+      <div class="muted" style="font-size:12px;margin-top:10px;line-height:1.7" id="lbFoot"></div>
+    </section>
+
+    <!-- 原型说明：原型里出现、意图没有的规则（与 ROUNDS.md 第 2 轮一致） -->
+    <section id="rules" class="card" style="margin-top:28px;border-color:#2b8255">
+      <b style="color:var(--ok)">原型里出现、意图没有的规则（第 2 轮，全部已定）</b>
+      <ol class="rules" id="rulesList"></ol>
+      <div class="muted" style="font-size:12px">画面上绿色“已定 Rn”标记对应这里的编号；把鼠标停在标记上可看到规则内容。</div>
+    </section>
+  </main>
+</div>
+
+<script src="proto.js"></script>
+</body>
+</html>

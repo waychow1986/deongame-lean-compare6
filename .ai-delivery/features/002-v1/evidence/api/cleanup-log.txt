@@ -1,0 +1,3 @@
+deleted 122 { '204': 122 }
+remaining t_vfy_ in entries: [] top: {"rank":1,"username":"t_3qsgia2x","xiangqiScore":1040,"tied":true,"isMe":false} me {"rank":104,"username":"t_vfy_chk","xiangqiScore":1000,"inList":false}
+del chk 204

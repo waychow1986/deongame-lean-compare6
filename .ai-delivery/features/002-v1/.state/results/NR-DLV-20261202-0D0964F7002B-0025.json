@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "stepId": "system-current",
+  "result": "done",
+  "summary": "按交付 002-v1 分支代码更新系统现状：新增象棋积分排行榜（接口、查询、大厅页签与“我的名次”）、xiangqi_game_settlements 表与索引、联机象棋每局按 gameId 去重并持续重试的结算、退出时 xiangqi_settlement_lost 日志、象棋结算造数入口与新增测试，并校正因代码变动而偏移的出处行号。",
+  "asks": [],
+  "outputs": [".ai-delivery/system-current.md"]
+}

@@ -115,26 +115,52 @@ export interface FaultyPool extends pg.Pool {
   failPokerCommitAfterSuccess(n?: number): void;
   /** 已经注入过的“提交后抛错”次数 */
   injected(): number;
+  /** 象棋结算：打开后，涉及 xiangqi_score 的事务在接触数据库时失败（模拟数据库不可用），直到关闭 */
+  xiangqiOutage(on: boolean): void;
+  /** 象棋结算：让接下来 n 次涉及 xiangqi_score 的事务在 COMMIT 成功之后抛错（模拟确认丢失） */
+  failXiangqiCommitAfterSuccess(n?: number): void;
+  /** 象棋结算：已注入的失败次数（不可用 + 确认丢失） */
+  xiangqiInjected(): number;
 }
 
 /** 包装连接池：只影响 pool.connect() 取出的连接上的事务，pool.query 原样透传。 */
 export function faultyPool(pool: pg.Pool): FaultyPool {
   let remaining = 0;
   let injected = 0;
+  let xqOutage = false;
+  let xqRemaining = 0;
+  let xqInjected = 0;
   const wrapClient = (c: pg.PoolClient): pg.PoolClient => {
     let touched = false;
+    let xqTouched = false;
     return new Proxy(c, {
       get(target, prop, recv) {
         if (prop === 'query') {
           return async (...args: any[]) => {
             const text = typeof args[0] === 'string' ? args[0] : args[0]?.text ?? '';
-            if (/^\s*BEGIN/i.test(text)) touched = false;
+            if (/^\s*BEGIN/i.test(text)) {
+              touched = false;
+              xqTouched = false;
+            }
             if (/poker_chips/i.test(text) && /UPDATE/i.test(text)) touched = true;
+            if (/xiangqi_score/i.test(text)) {
+              if (xqOutage) {
+                xqInjected++;
+                throw new Error('simulated database outage');
+              }
+              if (/UPDATE/i.test(text)) xqTouched = true;
+            }
             const out = await (target.query as any)(...args);
             if (/^\s*COMMIT/i.test(text) && touched && remaining > 0) {
               remaining--;
               injected++;
               touched = false;
+              throw new Error('simulated ack loss after COMMIT');
+            }
+            if (/^\s*COMMIT/i.test(text) && xqTouched && xqRemaining > 0) {
+              xqRemaining--;
+              xqInjected++;
+              xqTouched = false;
               throw new Error('simulated ack loss after COMMIT');
             }
             return out;
@@ -149,6 +175,9 @@ export function faultyPool(pool: pg.Pool): FaultyPool {
     get(target, prop, recv) {
       if (prop === 'failPokerCommitAfterSuccess') return (n = 1) => { remaining += n; };
       if (prop === 'injected') return () => injected;
+      if (prop === 'xiangqiOutage') return (on: boolean) => { xqOutage = on; };
+      if (prop === 'failXiangqiCommitAfterSuccess') return (n = 1) => { xqRemaining += n; };
+      if (prop === 'xiangqiInjected') return () => xqInjected;
       if (prop === 'connect') {
         return async (...args: any[]) => {
           if (args.length) return (target.connect as any)(...args);

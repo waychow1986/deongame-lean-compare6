@@ -1,0 +1,14 @@
+AI before: 我的名次 第 51 名 t_vfy_gc · 8805 分 定位到我
+AI result dialog: ["你输了\n你认输了 · 人机对战\n象棋积分\n8805\n→\n8805\n（±0）\n和电脑对战不计积分，积分保持不变。\n回到大厅\n再来一局"]
+AI wallet=8805
+AI visible buttons tail: ["再来一局","离开","回到大厅","再来一局"]
+AI after: 我的名次 第 51 名 t_vfy_gc · 8805 分 定位到我
+online before: A 我的名次 第 51 名 t_vfy_ga · 8805 分 定位到我 | B 我的名次 第 105 名 t_vfy_gb · 8795 分 未进入前 100 名 · 联机对局赢一局 +10 分
+A buttons: ["T\nt_vfy_ga ▾","准备","离开"]
+A(loser) score-change="象棋积分\n8805\n→\n8795\n（−10）" wallet=8795
+B(winner) score-change="象棋积分\n8795\n→\n8805\n（+10）" wallet=8805
+A dialog=["你输了\n你认输了 · 对手 t_vfy_gb\n象棋积分\n8805\n→\n8795\n（−10）\n回到大厅\n再来一局\n再来一局：双方留在房间，都点“准备”后重新随机开局"]
+B hscroll={"sw":390,"cw":390}
+online after: A 我的名次 第 105 名 t_vfy_ga · 8795 分 未进入前 100 名 · 联机对局赢一局 +10 分 | B 我的名次 第 51 名 t_vfy_gb · 8805 分 定位到我
+D(0) dialog=["你输了\n你认输了 · 对手 t_vfy_gf\n象棋积分\n0\n→\n0\n（±0）\n积分最低为 0，已为 0 时输棋不再扣分。\n回到大厅\n再来一局\n再来一局：双方留在房间，都点“准备”后重新随机开局"] wallet=0
+F wallet=1010 change="象棋积分\n1000\n→\n1010\n（+10）"

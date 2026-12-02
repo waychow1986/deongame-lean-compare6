@@ -1,0 +1,15 @@
+before: A {"rank":51,"username":"t_vfy_ga","xiangqiScore":8805,"inList":true} B {"rank":104,"username":"t_vfy_gb","xiangqiScore":8795,"inList":false}
+room 6404 gameId=6b1a3c98-52b8-4cbc-a98a-0bcef5301629
+A resign: 200
+result: {"winner":"black","reason":"resign","settlement":{"rated":true,"applied":true,"pending":false,"attempts":1,"entries":[{"userId":935,"username":"t_vfy_gb","before":8795,"after":8805,"delta":10},{"userId":934,"username":"t_vfy_ga","before":8805,"after":8795,"delta":-10}]}}
+after: A /api/me=8795 lb={"rank":104,"username":"t_vfy_ga","xiangqiScore":8795,"inList":false} | B /api/me=8805 lb={"rank":51,"username":"t_vfy_gb","xiangqiScore":8805,"inList":true}
+A resign again: 409 {"error":{"code":"GAME_NOT_ACTIVE","message":"对局不在进行中"}}
+after dup resign: A 8795 B 8805
+AI before: {"rank":51,"username":"t_vfy_gc","xiangqiScore":8805,"inList":true}
+AI room 2697 phase game? true gameId 1772eb2a-c5bb-4246-91e8-fb6aaf994326
+AI resign: 200
+AI result: {"winner":"black","reason":"resign","settlement":{"rated":false,"applied":true,"pending":false,"attempts":0,"entries":[{"userId":936,"username":"t_vfy_gc","before":8805,"after":8805,"delta":0}]}}
+AI after: me=8805 lb={"rank":51,"username":"t_vfy_gc","xiangqiScore":8805,"inList":true}
+D(5) loses: [{"userId":938,"username":"t_vfy_gf","before":1000,"after":1010,"delta":10},{"userId":937,"username":"t_vfy_gd","before":5,"after":0,"delta":-5}] me D=0 F=1010
+D(0) loses again: [{"userId":938,"username":"t_vfy_gf","before":1010,"after":1020,"delta":10},{"userId":937,"username":"t_vfy_gd","before":0,"after":0,"delta":0}] me D=0 F=1020
+draw offer 200 accept 200 result={"winner":null,"reason":"draw_agreed","settlement":{"rated":true,"applied":true,"pending":false,"attempts":0,"entries":[{"userId":938,"username":"t_vfy_gf","before":1020,"after":1020,"delta":0},{"userId":937,"username":"t_vfy_gd","before":0,"after":0,"delta":0}]}} me D=0 F=1020

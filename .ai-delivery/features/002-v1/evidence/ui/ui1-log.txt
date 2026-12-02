@@ -1,0 +1,26 @@
+tabs: ["房间列表","♛\n积分排行榜"] selected=true
+side link visible: true
+url=https://cand-0d0964f7002b.eastus2.cloudapp.azure.com/lobby#leaderboard
+heading=♛ 象棋积分排行榜
+updated=更新于 10:49
+headers=["名次","玩家","象棋积分"]
+rowcount=102
+first5=["1\t\nT\nt_vfy_top\n\t9030","2并列\t\nT\nt_vfy_tie2a\n我\n\t9020","2并列\t\nT\nt_vfy_tie2b\n\t9020","4\t\nT\nt_vfy_four\n\t9010","5\t\nT\nt_vfy_r005\n\t8999"]
+last4=["99\t\nT\nt_vfy_r099\n\t8905","100并列\t\nT\nt_vfy_c100x\n\t8800","100并列\t\nT\nt_vfy_c100y\n\t8800","100并列\t\nT\nt_vfy_c100z\n\t8800"]
+scoreAlign=right
+wallet=9020
+meRow="2并列\t\nT\nt_vfy_tie2a\n我\n\t9020" class=me
+mybar="我的名次\n第 2 名\nt_vfy_tie2a · 9020 分\n定位到我"
+tieNotice="ℹ\n第 100 名有 3 人同分，已全部列出，可在列表中滚动查看。"
+rows clickable? cursor=auto links in table=0
+header top vs scroll top: {"scroll":257.1875,"th":257.1875}
+meRow in view: {"row":[339.6875,384.6875],"box":[257.1875,817.1875]}
+hscroll={"sw":1440,"cw":1440}
+after click 房间列表: lb visible=false roomlist tab selected=true
+poker selected: visible tabs=["房间列表"]
+after side link from poker: lb tab selected=true
+m hscroll lobby={"sw":390,"cw":390}
+m mybar="我的名次\n第 103 名\nt_vfy_out103 · 8700 分\n未进入前 100 名 · 联机对局赢一局 +10 分"
+m meRow count=0 locate btn count=0
+m wallet=8700
+m hscroll lb={"sw":390,"cw":390}

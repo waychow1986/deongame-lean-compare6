@@ -1,0 +1,10 @@
+rows=102 tailTie={"rank":100,"count":3} rankLimit=100
+first5=[[1,"t_vfy_top",9030,false],[2,"t_vfy_tie2a",9020,true],[2,"t_vfy_tie2b",9020,true],[4,"t_vfy_four",9010,false],[5,"t_vfy_r005",8999,false]]
+last4=[[99,"t_vfy_r099",8905,false],[100,"t_vfy_c100x",8800,true],[100,"t_vfy_c100y",8800,true],[100,"t_vfy_c100z",8800,true]]
+rank=higher+1 & order ok: true
+allMine=true
+out103 in entries=false
+t_vfy_out103 me={"rank":103,"username":"t_vfy_out103","xiangqiScore":8700,"inList":false} isMeRows=[]
+t_vfy_tie2a me={"rank":2,"username":"t_vfy_tie2a","xiangqiScore":9020,"inList":true} isMeRows=["t_vfy_tie2a"]
+t_vfy_c100y me={"rank":100,"username":"t_vfy_c100y","xiangqiScore":8800,"inList":true} isMeRows=["t_vfy_c100y"]
+entry keys=["rank","username","xiangqiScore","tied","isMe"] top keys=["generatedAt","rankLimit","entries","me","tailTie"]

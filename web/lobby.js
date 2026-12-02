@@ -4,6 +4,8 @@
   var $ = DG.$, h = DG.h;
   var game = DG.qs('game') === 'poker' ? 'poker' : 'xiangqi';
   var filter = 'all', page = 1, query = '', me = null, loading = 0;
+  var view = 'rooms', lbSeq = 0;
+  var wantLb = location.hash === '#leaderboard';
 
   function setGame(g) {
     game = g;
@@ -14,9 +16,124 @@
     $('g-poker').setAttribute('aria-pressed', g === 'poker' ? 'true' : 'false');
     $('title').textContent = g === 'poker' ? '德州扑克 牌桌' : '中国象棋 · 盲棋 房间';
     $('fnote').textContent = g === 'poker' ? '已满的牌桌不能入座；牌局进行中可以入座，从下一手开始参与' : '对局中的房间不能加入';
-    history.replaceState(null, '', g === 'poker' ? '/lobby?game=poker' : '/lobby');
+    // 积分排行榜只在象棋下有（FR-001）；选中德州扑克时隐藏页签并回到房间列表
+    $('tabLb').hidden = g === 'poker';
+    if (g === 'poker' && view === 'lb') showView('rooms');
+    syncUrl();
     load();
   }
+
+  function syncUrl() {
+    history.replaceState(null, '', (game === 'poker' ? '/lobby?game=poker' : '/lobby') + (view === 'lb' ? '#leaderboard' : ''));
+  }
+
+  /* ---------- 页签：房间列表 / 积分排行榜（LF-001） ---------- */
+  function showView(v, focusTab) {
+    view = v;
+    var lb = v === 'lb';
+    [['tabRooms', !lb], ['tabLb', lb]].forEach(function (x) {
+      var t = $(x[0]);
+      t.classList.toggle('on', x[1]);
+      t.setAttribute('aria-selected', x[1] ? 'true' : 'false');
+      t.setAttribute('tabindex', x[1] ? '0' : '-1');
+    });
+    $('viewRooms').hidden = lb;
+    $('viewLb').hidden = !lb;
+    if (focusTab) $(lb ? 'tabLb' : 'tabRooms').focus();
+    syncUrl();
+    if (lb) loadLb();
+  }
+  $('tabRooms').onclick = function () { if (view !== 'rooms') showView('rooms'); };
+  $('tabLb').onclick = function () { showView('lb'); };
+  $('tabs').addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'Home' && e.key !== 'End') return;
+    if ($('tabLb').hidden) return;
+    e.preventDefault();
+    var next = e.key === 'Home' ? 'rooms' : e.key === 'End' ? 'lb' : view === 'lb' ? 'rooms' : 'lb';
+    if (next !== view) showView(next, true);
+  });
+  // 左侧“查看象棋积分排行榜”：选中德州扑克时先切到象棋（实现中自定的事项 S2）
+  $('sideLb').onclick = function (e) {
+    e.preventDefault();
+    if (game !== 'xiangqi') setGame('xiangqi');
+    showView('lb', true);
+  };
+
+  /* ---------- 象棋积分排行榜（FR-001～FR-015、LF-002～LF-004） ---------- */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function lbHeadRow() {
+    return h('thead', null, h('tr', null,
+      h('th', { class: 'c-rank', scope: 'col' }, '名次'), h('th', { scope: 'col' }, '玩家'), h('th', { class: 'c-score', scope: 'col' }, '象棋积分')));
+  }
+  function loadLb() {
+    var my = ++lbSeq;
+    var wrap = DG.clear($('lbWrap'));
+    DG.clear($('lbNotice'));
+    DG.clear($('lbTime')).appendChild(h('span', { 'data-testid': 'lb-loading', role: 'status' }, '正在加载排行榜…'));
+    $('lbRefresh').disabled = true;
+    var sk = h('tbody', null);
+    for (var i = 0; i < 8; i++) {
+      sk.appendChild(h('tr', { 'aria-hidden': 'true' },
+        h('td', { class: 'c-rank' }, h('div', { class: 'skel', style: 'width:30px' })),
+        h('td', null, h('div', { class: 'skel', style: 'width:' + (120 + (i * 17) % 90) + 'px' })),
+        h('td', { class: 'c-score' }, h('div', { class: 'skel', style: 'width:50px;margin-left:auto' }))));
+    }
+    wrap.appendChild(h('div', { class: 'lb-scroll' }, h('table', { class: 'lb', 'aria-label': '象棋积分排行榜', 'aria-busy': 'true' }, lbHeadRow(), sk)));
+    DG.api('GET', '/api/leaderboard/xiangqi').then(function (r) {
+      if (my !== lbSeq) return;
+      $('lbRefresh').disabled = false;
+      if (!r.ok) {
+        if (r.status === 401) return;
+        // 加载失败：不保留旧数据（FR-015）
+        DG.clear($('lbTime'));
+        DG.clear(wrap).appendChild(h('div', { class: 'lb-state', role: 'alert' },
+          h('div', { class: 'big', 'aria-hidden': 'true' }, '⚠'),
+          h('div', { style: 'margin:8px 0 14px;color:var(--text)' }, '排行榜加载失败，请稍后再试'),
+          h('button', { class: 'btn btn-primary', type: 'button', onclick: loadLb }, '重试')));
+        return;
+      }
+      renderLb(r.data);
+      // 顶栏与“我的战绩”与榜单同一时刻（实现中自定的事项 S4）
+      DG.loadMe().then(function (d) { if (d && my === lbSeq) { me = d.user; DG.updateWallet(me); renderStats(); } });
+    });
+  }
+
+  function renderLb(d) {
+    var t = new Date(d.generatedAt);
+    DG.clear($('lbTime')).appendChild(h('span', { 'data-testid': 'lb-updated' }, '更新于 ' + pad2(t.getHours()) + ':' + pad2(t.getMinutes())));
+    var notice = DG.clear($('lbNotice'));
+    if (d.tailTie) {
+      notice.appendChild(h('div', { class: 'alert alert-info lb-notice', role: 'status', 'data-testid': 'lb-tie-notice' },
+        h('span', { 'aria-hidden': 'true' }, 'ℹ'),
+        h('span', { class: 'txt' }, '第 ' + d.tailTie.rank + ' 名有 ' + d.tailTie.count.toLocaleString('en-US') + ' 人同分，已全部列出，可在列表中滚动查看。')));
+    }
+    var body = h('tbody', null);
+    var myRow = null;
+    d.entries.forEach(function (e) {
+      var tr = h('tr', e.isMe ? { class: 'me', 'data-testid': 'lb-me-row' } : null,
+        h('td', { class: 'c-rank' }, h('span', { class: 'rk' + (e.rank <= 3 ? ' r' + e.rank : '') }, String(e.rank)), e.tied ? h('span', { class: 'tie' }, '并列') : null),
+        h('td', null, h('span', { class: 'pname' },
+          h('span', { class: 'avatar', 'aria-hidden': 'true' }, Array.from(e.username)[0].toUpperCase()),
+          h('span', { class: 'n', title: e.username }, e.username),
+          e.isMe ? h('span', { class: 'metag' }, '我') : null)),
+        h('td', { class: 'c-score' }, String(e.xiangqiScore)));
+      if (e.isMe) myRow = tr;
+      body.appendChild(tr);
+    });
+    var scroll = h('div', { class: 'lb-scroll' }, h('table', { class: 'lb', 'aria-label': '象棋积分排行榜' }, lbHeadRow(), body));
+    var m = d.me;
+    var bar = h('section', { class: 'mybar', 'aria-label': '我的名次', 'data-testid': 'lb-mybar' },
+      h('span', { class: 'muted' }, '我的名次'),
+      h('span', { class: 'big' }, '第 ' + m.rank + ' 名'),
+      h('span', { class: 'who' }, m.username + ' · ', h('b', null, String(m.xiangqiScore)), ' 分'),
+      h('span', { class: 'spacer' }),
+      m.inList && myRow
+        ? h('button', { class: 'btn btn-sm', type: 'button', onclick: function () { myRow.scrollIntoView({ block: 'center' }); } }, '定位到我')
+        : h('span', { class: 'muted', style: 'font-size:12px' }, '未进入前 ' + d.rankLimit + ' 名 · 联机对局赢一局 +10 分'));
+    DG.clear($('lbWrap')).appendChild(scroll);
+    $('lbWrap').appendChild(bar);
+  }
+  $('lbRefresh').onclick = loadLb;
 
   function renderStats() {
     $('statScore').textContent = String(me.xiangqiScore);
@@ -188,5 +305,7 @@
       return;
     }
     setGame(game);
+    // 直接访问 /lobby#leaderboard 时打开排行榜
+    if (game === 'xiangqi' && wantLb) showView('lb');
   });
 })();

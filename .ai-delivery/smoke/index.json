@@ -7,13 +7,29 @@
     "source" : {
       "deliveryId" : "DLV-20261201-2B8AB8DC10D8"
     },
-    "lastSeconds" : null
+    "lastSeconds" : 36
   }, {
     "id" : "SMK-002",
     "title" : "德扑每手只记一次（AC16，含结算确认丢失重试）",
     "command" : "npx playwright test -c e2e/playwright.config.ts e2e/poker-settlement.spec.ts",
     "source" : {
       "deliveryId" : "DLV-20261201-2B8AB8DC10D8"
+    },
+    "lastSeconds" : 13
+  }, {
+    "id" : "SMK-003",
+    "title" : "象棋积分排行榜（名次、并列跳号、前 100 名与我的名次）",
+    "command" : "npx playwright test -c e2e/playwright.config.ts e2e/leaderboard.spec.ts",
+    "source" : {
+      "deliveryId" : "DLV-20261202-0D0964F7002B"
+    },
+    "lastSeconds" : null
+  }, {
+    "id" : "SMK-004",
+    "title" : "象棋结算中→恢复后自动计入且只计一次",
+    "command" : "npx playwright test -c e2e/playwright.config.ts e2e/xiangqi-settlement.spec.ts",
+    "source" : {
+      "deliveryId" : "DLV-20261202-0D0964F7002B"
     },
     "lastSeconds" : null
   } ]

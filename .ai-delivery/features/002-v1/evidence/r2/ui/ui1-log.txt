@@ -1,0 +1,21 @@
+[d1] tabs ["房间列表","♛\n积分排行榜"] selected 房间列表 hscroll {"sw":1440,"cw":1440}
+[d1] wallet 9020
+[d2] url https://cand-0d0964f7002b.eastus2.cloudapp.azure.com/lobby#leaderboard rows 102 headers ["名次","玩家","象棋积分"]
+[d2] first5 ["1 T t_vfy2_top 9030","2并列 T t_vfy2_tie2a 我 9020","2并列 T t_vfy2_tie2b 9020","4 T t_vfy2_four 9010","5 T t_vfy2_r005 8999"]
+[d2] last4 ["99 T t_vfy2_r099 8905","100并列 T t_vfy2_c100x 8800","100并列 T t_vfy2_c100y 8800","100并列 T t_vfy2_c100z 8800"]
+[d2] heading ♛ 象棋积分排行榜 | updated 更新于 11:22
+[d2] tie notice ℹ
+第 100 名有 3 人同分，已全部列出，可在列表中滚动查看。
+[d2] mybar 我的名次 第 2 名 t_vfy2_tie2a · 9020 分 定位到我 | me-row 2并列 T t_vfy2_tie2a 我 9020
+[d2] wallet 9020 hscroll {"sw":1440,"cw":1440}
+[d2] score col align right links in table 0
+[d2] page text has 调试/Error/undefined: false
+[d4] me-row in view true
+[tab back] selected 房间列表 roomlist panel visible true
+[d5] poker visible tabs ["房间列表"]
+[d6] selected tab ♛
+积分排行榜 lb visible true
+[m1] hscroll {"sw":390,"cw":390} sidelink visible false
+[m2] hscroll {"sw":390,"cw":390} mybar 我的名次 第 2 名 t_vfy2_tie2a · 9020 分 定位到我
+[m3] out103 mybar 我的名次 第 103 名 t_vfy2_out103 · 8700 分 未进入前 100 名 · 联机对局赢一局 +10 分 me-row count 0 locate btn 0 wallet 8700 hscroll {"sw":390,"cw":390}
+[d7] out103 desktop mybar 我的名次 第 103 名 t_vfy2_out103 · 8700 分 未进入前 100 名 · 联机对局赢一局 +10 分 wallet 8700

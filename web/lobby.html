@@ -15,10 +15,16 @@
       <b>我的战绩</b>
       <div class="kv"><span class="muted">象棋积分</span><b id="statScore">—</b></div>
       <div class="kv"><span class="muted">德扑账户筹码</span><b id="statChips">—</b></div>
+      <div style="margin-top:10px"><a href="#leaderboard" id="sideLb">♛ 查看象棋积分排行榜 →</a></div>
       <div class="muted" style="font-size:12px;margin-top:8px;line-height:1.6">象棋：联机赢 +10，输 −10，最低 0；人机不计分。<br>德扑：每次入座固定带入 1,000，盈亏计入账户筹码，可以为负。</div>
     </div>
   </aside>
   <main>
+    <div class="tabs" role="tablist" aria-label="大厅内容" id="tabs">
+      <button type="button" role="tab" id="tabRooms" aria-selected="true" aria-controls="viewRooms" class="on">房间列表</button>
+      <button type="button" role="tab" id="tabLb" aria-selected="false" aria-controls="viewLb" tabindex="-1"><span aria-hidden="true">♛ </span>积分排行榜</button>
+    </div>
+    <section id="viewRooms" role="tabpanel" aria-labelledby="tabRooms">
     <div class="toolbar">
       <h1 style="margin:0;font-size:20px" id="title">中国象棋 · 盲棋 房间</h1>
       <div class="spacer"></div>
@@ -31,6 +37,22 @@
       <span class="muted fnote" style="font-size:12px" id="fnote">对局中、已满的房间不能加入</span>
     </div>
     <div id="list" aria-live="polite"><div class="loading">正在加载房间列表…</div></div>
+    </section>
+    <!-- 象棋积分排行榜（LF-001～LF-004） -->
+    <section id="viewLb" role="tabpanel" aria-labelledby="tabLb" hidden>
+      <div class="lb-head">
+        <div>
+          <h2><span aria-hidden="true">♛ </span>象棋积分排行榜</h2>
+          <div class="muted sub">积分最高的前 100 名 · 积分相同名次并列 · 只算联机对局，和电脑下的不算</div>
+        </div>
+        <div class="spacer"></div>
+        <span class="muted lb-time" id="lbTime"></span>
+        <button class="btn btn-sm" type="button" id="lbRefresh" aria-label="刷新排行榜">⟳ 刷新</button>
+      </div>
+      <div id="lbNotice"></div>
+      <div class="lb-wrap" id="lbWrap"></div>
+      <div class="muted lb-foot" id="lbFoot">积分相同的玩家名次相同，后面的名次跳号（例如 1460、1420、1420、1390 依次为第 1、2、2、4 名）；同分玩家按用户名排列。排行榜显示打开或刷新时的积分。</div>
+    </section>
   </main>
 </div>
 

@@ -1,8 +1,10 @@
-import { createApp } from './app.js';
+import { createApp, type App } from './app.js';
 import { ConfigError, readConfig } from './config.js';
 import { createPool } from './db/pool.js';
 import { migrate } from './db/migrate.js';
 import { log } from './log.js';
+
+let app: App | null = null;
 
 async function main(): Promise<void> {
   let cfg;
@@ -20,15 +22,17 @@ async function main(): Promise<void> {
     log.fatal('数据库迁移失败', { event: 'migrate_failed', err });
     process.exit(1);
   }
-  const app = createApp({ db: pool, testHooksKey: cfg.testHooksKey });
-  const port = await app.listen(cfg.port, '0.0.0.0');
+  const a = createApp({ db: pool, testHooksKey: cfg.testHooksKey });
+  app = a;
+  const port = await a.listen(cfg.port, '0.0.0.0');
   log.info('服务已启动', { event: 'started', port, testHooks: cfg.testHooksKey !== null });
 
   const shutdown = async (signal: string) => {
     log.info('正在退出', { event: 'shutdown', signal });
     const t = setTimeout(() => process.exit(0), 5000);
     t.unref();
-    await app.close().catch(() => undefined);
+    // app.close() → rooms.stop() 对仍未计入的象棋对局写 xiangqi_settlement_lost（AC9）
+    await a.close().catch(() => undefined);
     await pool.end().catch(() => undefined);
     process.exit(0);
   };
@@ -38,6 +42,11 @@ async function main(): Promise<void> {
 
 process.on('uncaughtException', (err) => {
   log.fatal('未捕获的异常', { event: 'uncaught_exception', err });
+  try {
+    app?.ctx.rooms.settler.reportUnsettled('crash');
+  } catch {
+    // 退出前尽力记录，失败也要退出
+  }
   process.exit(1);
 });
 process.on('unhandledRejection', (err) => {

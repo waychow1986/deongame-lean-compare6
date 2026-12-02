@@ -9,6 +9,7 @@ import { systemClock, type Clock } from './clock.js';
 import { dbHealthy } from './db/pool.js';
 import { Router } from './http/router.js';
 import { createHttpServer } from './http/server.js';
+import { registerLeaderboardRoutes } from './leaderboard/routes.js';
 import { createStatic } from './http/static.js';
 import { Presence } from './presence.js';
 import { LongPoll } from './rooms/longpoll.js';
@@ -83,6 +84,7 @@ export function createApp(opts: AppOptions): App {
   registerRoomRoutes(router, ctx);
   registerXiangqiRoutes(router, ctx);
   registerPokerRoutes(router, ctx);
+  registerLeaderboardRoutes(router, ctx);
   registerTestHooks(router, ctx);
 
   const webDir = opts.webDir ?? join(here, '..', 'web');

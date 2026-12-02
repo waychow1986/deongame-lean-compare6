@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "写出编码计划：新增 GET /api/leaderboard/xiangqi（一条 RANK() 语句取名次≤100 的全部账号与本人名次）及大厅页签、榜单、我的名次条；联机象棋结算改为按每局 gameId 写 xiangqi_game_settlements 幂等计入，首次写库在请求内、失败后后台持续重试不放弃，服务退出/崩溃时对未计入对局写 xiangqi_settlement_lost 错误日志；先写两条在旧代码上失败的复现测试；新增测试环境造数入口 settlement-fault（outage/ackLoss）；依赖声明只改两段文字，部署声明不改，开发者命令写入 runtime/deployment.json。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/002-v1/plan.md",
+    ".ai-delivery/features/002-v1/runtime/deployment.json",
+    "docs/dependencies.json"
+  ]
+}

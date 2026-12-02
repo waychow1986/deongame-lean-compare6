@@ -53,6 +53,10 @@
   .sec { margin-bottom: 12px; } .sec h4 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 500; }
   .result-big { font-size: 40px; font-weight: 900; text-align: center; margin: 4px 0; }
   .score-change { display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 26px; font-weight: 700; margin: 12px 0; }
+  .score-change.score-pending { font-size: 18px; gap: 10px; }
+  .spin { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--muted); border-top-color: var(--brand); border-radius: 50%; animation: xq-rot .8s linear infinite; vertical-align: -3px; }
+  @keyframes xq-rot { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
   @media (max-width: 900px) {
     .layout { grid-template-columns: 1fr; padding: 8px 6px 90px; gap: 12px; }
     .roomhead { flex-wrap: wrap; }

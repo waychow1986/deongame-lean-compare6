@@ -1,9 +1,10 @@
 // 象棋房间与对局控制器（FR-020～FR-035、FR-053）
-import { randomInt } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import type { TimerHandle } from '../clock.js';
 import { ApiError, Errors } from '../http/errors.js';
 import { log } from '../log.js';
 import type { RoomFactory } from '../rooms/registry.js';
+import type { BalanceEntry } from '../db/users.js';
 import type { GameRoom, MemberInfo, Mode, RoomHost, RoomSummary, Settlement } from '../rooms/types.js';
 import { chooseMove } from './ai.js';
 import { DrawTracker, type DrawReason } from './draws.js';
@@ -32,6 +33,8 @@ interface MoveRecord {
 }
 
 interface GameState {
+  /** 本局对局标识（编码计划 K1）：结算去重与日志定位 */
+  gameId: string;
   gameNo: number;
   board: Board;
   turn: Side;
@@ -161,7 +164,9 @@ export class XiangqiRoom implements GameRoom {
     const board = newBoard();
     const tracker = new DrawTracker();
     tracker.start(board, 'red');
+    const gameId = randomUUID();
     this.g = {
+      gameId,
       gameNo: this.gameCount,
       board,
       turn: 'red',
@@ -177,7 +182,7 @@ export class XiangqiRoom implements GameRoom {
       tracker,
     };
     this.startTurn();
-    log.info('象棋开局', { event: 'xiangqi_start', roomId: this.id, gameNo: this.gameCount, mode: this.mode });
+    log.info('象棋开局', { event: 'xiangqi_start', roomId: this.id, gameId, gameNo: this.gameCount, mode: this.mode });
   }
 
   /** 轮到下一方：真人计时（电脑不计时），电脑延迟后走 */
@@ -322,7 +327,10 @@ export class XiangqiRoom implements GameRoom {
     this.bump();
   }
 
-  /** 结束对局并结算（FR-033）。winner 为 null 表示和棋。 */
+  /**
+   * 结束对局并结算（FR-033、FR-016～FR-020）。winner 为 null 表示和棋。
+   * 联机分出胜负：第一次写库在本次请求内完成；失败时保持“结算中”，由后台持续重试，计入后自动推送（编码计划 K3、§5.2）。
+   */
   private async endGame(winner: Side | null, reason: EndReason): Promise<Settlement> {
     const g = this.g!;
     this.host.clock.clearTimeout(this.turnTimer);
@@ -334,29 +342,37 @@ export class XiangqiRoom implements GameRoom {
     const name = (u: number) => this.host.userInfo(u)?.username ?? '';
     const rated = this.mode === 'online';
     const flat = () => humans.map((u) => ({ userId: u, username: name(u), before: current(u), after: current(u), delta: 0 }));
-    const settlement: Settlement = { rated, applied: false, pending: false, entries: flat() };
+    const settlement: Settlement = { rated, applied: false, pending: false, attempts: 0, entries: flat() };
     g.result = { winner, reason, settlement };
     if (!rated || winner === null) {
       settlement.applied = true;
       this.bump();
-      log.info('象棋结束', { event: 'xiangqi_end', roomId: this.id, reason, rated });
+      log.info('象棋结束', { event: 'xiangqi_end', roomId: this.id, gameId: g.gameId, reason, rated });
       return settlement;
     }
     settlement.pending = true;
-    this.bump();
-    const winnerId = g.sides[winner];
-    const loserId = g.sides[other(winner)];
-    try {
-      const entries = await this.host.settleXiangqi(winnerId, loserId);
+    const apply = (entries: BalanceEntry[]) => {
       settlement.entries = entries;
       settlement.applied = true;
+      settlement.pending = false;
       this.host.updateUserInfo(entries.map((e) => ({ userId: e.userId, xiangqiScore: e.after })));
-    } catch (err) {
-      log.error('象棋积分结算写库失败', { event: 'settlement_failed', roomId: this.id, err });
-    }
-    settlement.pending = false;
+    };
+    // 正常情况下不先推送“结算中”，避免页面闪一下（编码计划 §5.2）
+    const entries = await this.host.settleXiangqi(
+      { gameId: g.gameId, roomId: this.id, gameNo: g.gameNo, winnerId: g.sides[winner], loserId: g.sides[other(winner)] },
+      {
+        onAttempt: (n) => {
+          settlement.attempts = n;
+        },
+        onApplied: (rows) => {
+          apply(rows);
+          this.bump();
+        },
+      },
+    );
+    if (entries) apply(entries);
     this.bump();
-    log.info('象棋结束', { event: 'xiangqi_end', roomId: this.id, reason, rated });
+    log.info('象棋结束', { event: 'xiangqi_end', roomId: this.id, gameId: g.gameId, reason, rated, applied: settlement.applied });
     return settlement;
   }
 
@@ -393,6 +409,7 @@ export class XiangqiRoom implements GameRoom {
         }
       }
       game = {
+        gameId: g.gameId,
         gameNo: g.gameNo,
         turn: g.turn,
         moveNo: g.moveNo,

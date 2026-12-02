@@ -1,5 +1,6 @@
 import type { Clock } from '../clock.js';
-import type { BalanceEntry, PokerHandSettlement } from '../db/users.js';
+import type { BalanceEntry, PokerHandSettlement, XiangqiGameSettlement } from '../db/users.js';
+import type { SettleCallbacks } from '../xiangqi/settlement.js';
 
 export type GameKind = 'xiangqi' | 'poker';
 export type Mode = 'online' | 'ai';
@@ -37,8 +38,10 @@ export interface ActiveRoom {
 export interface Settlement {
   rated: boolean;
   applied: boolean;
-  /** 结算写库进行中（只读展示字段，见实现报告“实现中自定的事项”） */
+  /** 已分出胜负、积分尚未确认计入期间一直为 true（编码计划 K5）；计入后为 false */
   pending: boolean;
+  /** 已尝试写库次数：不结算的局为 0，联机分出胜负的局 ≥ 1（编码计划 K5） */
+  attempts: number;
   entries: BalanceEntry[];
 }
 
@@ -62,7 +65,8 @@ export interface RoomHost {
   isOnline(userId: number): boolean;
   userInfo(userId: number): MemberInfo | undefined;
   updateUserInfo(entries: { userId: number; xiangqiScore?: number; pokerChips?: number }[]): void;
-  settleXiangqi(winnerId: number, loserId: number): Promise<BalanceEntry[]>;
+  /** 联机象棋一局的结算：返回第一次尝试的确认值；失败时返回 null 并在后台持续重试，计入后调用 cb.onApplied（编码计划 K3） */
+  settleXiangqi(input: XiangqiGameSettlement, cb: SettleCallbacks): Promise<BalanceEntry[] | null>;
   /** 德扑一手的结算（一次写库尝试，幂等；重试由 poker/settlement.ts 负责） */
   settlePokerHand(input: PokerHandSettlement, opts?: { afterCommit?: () => void }): Promise<BalanceEntry[]>;
   /** 房间主动移出一名成员（例如德扑连续超时离桌）；房间空了会被关闭。 */

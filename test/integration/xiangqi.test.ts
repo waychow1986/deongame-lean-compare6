@@ -147,6 +147,8 @@ describe('联机同步与胜负、积分（AC7、AC9、FR-029、FR-030、FR-033�
     });
     const st = final.game.result.settlement;
     expect(st.rated).toBe(true);
+    expect(st.attempts).toBeGreaterThanOrEqual(1);
+    expect(final.game.gameId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
     expect(st.entries.find((e: any) => e.userId === red.id)).toMatchObject({ before: 1000, after: 1010, delta: 10 });
     expect(st.entries.find((e: any) => e.userId === black.id)).toMatchObject({ before: 1000, after: 990, delta: -10 });
     expect((await me(red)).xiangqiScore).toBe(1010);
@@ -273,6 +275,7 @@ describe('人机对局（AC8、AC9、FR-021、FR-053）', () => {
     await move(a, id, 'a0', 'a9');
     let s = await state(a, id);
     expect(s.game.result).toMatchObject({ winner: 'red', reason: 'checkmate', settlement: { rated: false } });
+    expect(s.game.result.settlement).toMatchObject({ applied: true, pending: false, attempts: 0 });
     expect(s.game.result.settlement.entries).toEqual([{ userId: a.id, username: a.name, before: 1000, after: 1000, delta: 0 }]);
     expect((await a.post(`/api/rooms/${id}/xiangqi/rematch`)).status).toBe(200);
     s = await state(a, id);

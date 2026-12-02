@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "stepId": "prototype",
+  "result": "continue",
+  "reply": "第 2 轮：已按你的回答“全部按推荐”定下第 1 轮的 5 条规则，原型画面内容不变，现在没有待定规则了。\n\n定下的规则（画面上的橙色“待定”标记已改为绿色“已定”）：\n- R1 自己在前 100 名内时，下方“我的名次”条照常显示，带“定位到我”按钮，同时高亮自己那一行。\n- R2 与第 100 名同分的人很多时，全部放在一个可滚动的列表里（表头固定），上方提示“第 N 名有 X 人同分，已全部列出”。\n- R3 数据库暂时不可用时，结果框显示“积分结算中，恢复后自动计入，无需任何操作”，计入后自动变为“前 → 后”，不再出现“结算暂未完成”；期间可以回到大厅或再来一局。\n- R4 离开房间后才计入时不另外提示，顶栏、我的战绩和排行榜下次打开或刷新时显示新积分。\n- R5 结算中时排行榜和顶栏照常显示结算前的积分，不加标注。\n\n在浏览器里打开 .ai-delivery/features/002-v1/prototype/index.html 可以再看一遍（结果框在 result.html）。没有其他意见的话，请批准原型；有界面上的修改意见也可以直接提。",
+  "summary": "第 2 轮原型：R1～R5 按产品负责人“全部按推荐”定下，画面标记改为已定，没有待定规则，等待批准。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/002-v1/prototype/index.html",
+    ".ai-delivery/features/002-v1/prototype/result.html",
+    ".ai-delivery/features/002-v1/prototype/proto.css",
+    ".ai-delivery/features/002-v1/prototype/proto.js",
+    ".ai-delivery/features/002-v1/prototype/ROUNDS.md"
+  ],
+  "prototype": {
+    "entry": "prototype/index.html",
+    "round": 2,
+    "commitSha": null,
+    "newRules": []
+  }
+}

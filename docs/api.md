@@ -1,6 +1,6 @@
 # DeonGame 接口契约
 
-本文与已批准编码计划 `.ai-delivery/features/001-v1/plan.md` 的 §4、§7.2、§7.3 一致（原文照录），末尾“实现补充”列出实现时只增不改地补上的只读字段与错误码。
+本文与已批准编码计划 `.ai-delivery/features/001-v1/plan.md` 的 §4、§7.2、§7.3 一致（原文照录），并按 `.ai-delivery/features/002-v1/plan.md`（象棋积分排行榜与积分漏算修复）的 §4、§7.2、§7.3 增补（§4.5 `Settlement` 与快照、§4.7、§2、§3 中标注“002”的内容）；末尾“实现补充”列出实现时只增不改地补上的只读字段与错误码。
 
 ## 1. 接口（计划 §4）
 
@@ -100,6 +100,7 @@
                  "ready": boolean, "connected": boolean } ],   // 电脑：userId=null、username="电脑"、xiangqiScore=null、connected=true
   "mySide": "red"|"black"|null,
   "game": null | {
+    "gameId": string,                                                    // 002：本局对局标识（UUID），结算去重与日志定位
     "gameNo": number, "turn": "red"|"black", "moveNo": number,          // moveNo = 已走步数
     "board": [ { "sq": "e0", "side": "red", "hidden": false, "type": "king" } |
                { "sq": "a0", "side": "red", "hidden": true } ],
@@ -116,7 +117,14 @@
                        "settlement": Settlement }
   } }
 ```
-`Settlement`：`{ "rated": boolean, "applied": boolean, "entries": [ { "userId", "username", "before", "after", "delta" } ] }`（人机对局 `rated=false`、`entries` 为玩家一人且 `delta=0`；和棋 `rated=true`、`delta=0`）。
+`Settlement`：`{ "rated": boolean, "applied": boolean, "pending": boolean, "attempts": number, "entries": [ { "userId", "username", "before", "after", "delta" } ] }`（人机对局 `rated=false`、`entries` 为玩家一人且 `delta=0`；和棋 `rated=true`、`delta=0`）。
+
+象棋积分结算（002，编码计划 K1～K5）：
+- 联机分出胜负：赢家 +10、输家 −10 且不低于 0（规则不变）。每局用 `gameId` 写结算记录表 `xiangqi_game_settlements`，同一局对每名对局者只计入一次（含提交成功但确认丢失后的重试）。
+- 第一次写库在走子 / 认输 / 求和应答 / 离开的请求内完成，正常情况下响应返回时 `applied=true`。失败时 `pending=true` 并在后台按 0.2、0.4、0.8 … 秒（最长 5 秒）持续重试，不设次数上限，服务不重启就一直重试到计入；计入后改写 `entries` 为数据库确认值、`applied=true`、`pending=false` 并推送新快照。房间关闭后仍继续重试。
+- `pending`：已分出胜负、尚未确认计入期间一直为 `true`（`entries` 为结算前积分、`delta=0`）；`pending=false` 且 `applied=false` 的组合在服务运行期间不出现。`attempts`：已尝试写库次数，不结算的局为 0，联机分出胜负的局 ≥ 1。
+- 结算中可以“再来一局”，新的一局有新的 `gameId`，各自结算；结算中顶栏、`/api/me`、排行榜显示结算前的积分。
+- 服务退出（SIGTERM/SIGINT）或未捕获异常退出时仍未计入的对局，各写一条 error 日志 `xiangqi_settlement_lost`（`roomId`、`gameId`、`gameNo`、`winnerId`、`loserId`、`attempts`、`reason`），不再计入；以前已漏算的对局不补算。
 
 | 方法与路径 | 请求 | 成功响应 | 错误 |
 |---|---|---|---|
@@ -195,6 +203,21 @@
 
 牌桌规则（第 4 次实现补充，编码计划 §4.5）：开新一手需要在座 ≥ 2 人且至少 1 名真人在座（掉线中的真人算在座）；每手开始时电脑玩家的桌上筹码重置为 1,000；每手结束时只结算真人，结算用每手随机的 `handId` 写结算记录表，同一手对每名真人只计入一次，失败后按 0.2、0.4、0.8 … 秒（最长 5 秒）持续重试；被移除的电脑玩家在一手结束后离座。房间里没有真人成员时牌桌关闭，电脑玩家一并移出；关闭时如果有一手未结束，已离桌真人的盈亏（已投入额的负数）按同一 `handId` 立即结算。
 
+### 4.7 象棋积分排行榜（002，FR-001～FR-015，AC1～AC5）
+
+`GET /api/leaderboard/xiangqi`：需要登录（未登录 401 `UNAUTHENTICATED`，会话被替换 401 `SESSION_REPLACED`）；无请求参数（多余的查询参数忽略）；只读、不缓存；数据库查询失败 500 `INTERNAL`。响应 200：
+```
+{ "generatedAt": number,                 // 服务端取数时刻（Unix 毫秒），页面显示为“更新于 时:分”
+  "rankLimit": 100,                      // 上榜条件：rank ≤ rankLimit
+  "entries": [ { "rank": number, "username": string, "xiangqiScore": number, "tied": boolean, "isMe": boolean } ],
+  "me": { "rank": number, "username": string, "xiangqiScore": number, "inList": boolean },
+  "tailTie": null | { "rank": number, "count": number } }
+```
+- 所有注册账号都参加排名；`rank` = 象棋积分比他高的账号数 + 1（同分并列、后面跳号）；`tied` = 与他同分的账号多于 1 个。
+- `entries`：名次 ≤ 100 的全部账号（与第 100 名同分的全部列出，可多于 100 行），按 `rank` 升序，同分按用户名码点升序、再按账号编号。
+- `me`：请求者本人，与 `entries` 同一快照；`inList` = `rank ≤ rankLimit`。
+- `tailTie`：`entries` 多于 `rankLimit` 行时为最后一个名次与该名次的人数，否则 `null`。
+- 不返回账号编号、注册时间、胜负场数等其他字段。`xiangqiScore` 与 `/api/me` 的 `user.xiangqiScore` 是同一个数（只来自联机对局，人机对局不变）。
 
 ## 2. 测试环境造数入口（计划 §7.2）
 
@@ -209,6 +232,7 @@
 | `POST /api/test/rooms/{roomId}/deadline` | `{ msFromNow: number }`（≥ 0） | 把当前回合（象棋）或当前行动（德扑）的截止时间改为现在 + 指定毫秒 | AC13、AC14、AC20（不必真等 60/30 秒；另有 1 个用例真等，见 §8.1 AC13 行） |
 | `POST /api/test/poker/{roomId}/next-hand` | `{ deck?: [card…]（牌堆前缀，按 §5.3 发牌顺序消耗，其余随机）, buttonSeat?: number }` | 指定下一手的牌序与庄家位 | AC10、AC11、AC19、AC20（确定的摊牌、边池、输光） |
 | `POST /api/test/poker/{roomId}/settlement-fault` | `{ ackLoss: 1…5 }` | 这张牌桌接下来 `ackLoss` 次结算写库在提交成功之后被当作失败处理，然后自动重试（同一 `handId`，账户不重复计入）。响应 200 `{ ok: true, ackLoss }`；房间不存在 404 `ROOM_NOT_FOUND`；不是德扑牌桌或 `ackLoss` 不合法 400 `BAD_REQUEST`。会产生一条 `settlement_failed` 错误日志（预期） | AC16 |
+| `POST /api/test/xiangqi/{roomId}/settlement-fault`（002） | `{ outage: boolean }` 或 `{ ackLoss: 1…5 }`（二者恰好一个） | `outage: true`：这个房间号的联机对局结算尝试在接触数据库之前失败（模拟数据库不可用），直到 `outage: false`；`ackLoss: N`：接下来 N 次结算尝试在提交成功之后被当作失败（模拟确认丢失）。两者都自动重试。响应 200 `{ ok: true, roomId, outage, ackLoss, pending }`（`pending` 为该房间号仍未计入的对局数，房间关闭后也能读到）；房间不存在且该房间号没有未计入的对局 404 `ROOM_NOT_FOUND`；不是象棋房间或请求体不合法 400 `BAD_REQUEST`。第一次失败会产生一条 `xiangqi_settlement_failed` 错误日志（预期）。用例结束时须调用 `{ outage: false }`；新开同号房间时残留的注入被清除 | AC6～AC8 |
 | `PUT /api/test/users/{username}/balances` | `{ xiangqiScore?: number(≥0), pokerChips?: number }` | 直接设定积分与账户筹码 | AC9（积分为 0）、AC11（账户为负） |
 | `DELETE /api/test/users/{username}` | — | 先让该用户离开所在房间，再删除其会话与账号；只接受 `t_` 开头 | 清理 |
 
@@ -232,6 +256,12 @@
 | 是否房主 | `room.me.isOwner` | `true`/`false` |
 | 本手有没有电脑玩家 | `room.hand.withBots` | `true`/`false` |
 | 牌桌已关闭 | 大厅列表中不再出现；`GET /api/rooms/{id}/state` 返回 404 `ROOM_NOT_FOUND` | — |
+| 象棋一局积分是否已确认计入（002） | `room.game.result.settlement.pending`、`applied` | 结算中 `pending=true, applied=false`；计入后 `pending=false, applied=true` |
+| 象棋结算尝试次数（002） | `room.game.result.settlement.attempts` | 不结算的局 0；联机分出胜负 ≥ 1；确认丢失或数据库不可用后 ≥ 2 |
+| 象棋本局对局标识（002） | `room.game.gameId` | UUID |
+| 某房间号仍未计入的象棋对局数（002，含已关闭的房间） | 造数入口 `settlement-fault` 响应的 `pending`（只在测试环境） | 整数 ≥ 0 |
+| 排行榜名次、积分、上榜与否（002） | `GET /api/leaderboard/xiangqi` 的 `entries`、`me`、`tailTie`；页面 `lb-*` 控件 | §4.7 |
+| 象棋未计入对局的记录（002） | 服务日志 `level=error`：`event=xiangqi_settlement_failed`（第一次失败）、`event=xiangqi_settlement_lost`（退出时仍未计入），字段 `roomId`、`gameId`、`gameNo`、`winnerId`、`loserId` | 日志只在服务端 |
 
 
 ## 4. 实现补充（只增不改）
@@ -240,7 +270,7 @@
 |---|---|---|
 | `XiangqiSnapshot` | `kind: "xiangqi"` | 计划 §4.5 的快照写了两个 `game` 键（`"xiangqi"` 与对局对象），按 JSON 语义后者生效，即 `game` 为对局对象或 `null`；游戏种类由 `kind` 给出。 |
 | `PokerSnapshot` | `kind: "poker"` | 与象棋一致，便于页面区分。`game: "poker"` 保留。 |
-| `Settlement` | `pending: boolean` | 积分结算写库进行中为 `true`；页面据此显示“结算中…”，`pending=false` 且 `applied=false` 时显示“结算暂未完成”。 |
+| `Settlement` | `pending: boolean` | （002 改写含义）已分出胜负、积分尚未确认计入期间一直为 `true`，页面据此显示“象棋积分结算中…”与“恢复后自动计入”的说明；计入后为 `false`。不再出现“结算暂未完成”。 |
 | `PokerSnapshot.hand.result` | `settlementPending: boolean` | 同上，德扑每手账户筹码结算写库进行中。 |
 | `PokerSnapshot.hand` | `handNames: { "<seat>": string }` | 摊牌亮出的每手牌的牌型名（赢家与非赢家都给出），只在 `shown` 中有该座位时出现。 |
 | `PokerSnapshot.me` | `notice: "auto_left" \| null` | 连续 2 手超时被自动离桌后为 `auto_left`，重新入座后清除。 |

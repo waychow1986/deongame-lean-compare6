@@ -321,10 +321,13 @@
     body.setAttribute('aria-label', title);
     body.appendChild(h('div', { class: 'result-big', style: 'color:' + color }, title));
     body.appendChild(h('div', { class: 'muted', style: 'text-align:center' }, why + (S.mode === 'ai' ? ' · 人机对战' : opp ? ' · 对手 ' + opp.username : '')));
-    if (st.pending) body.appendChild(h('div', { class: 'score-change' }, h('span', { class: 'muted', style: 'font-size:14px' }, '象棋积分结算中…')));
-    else body.appendChild(h('div', { class: 'score-change', 'data-testid': 'score-change' }, h('span', { class: 'muted', style: 'font-size:14px' }, '象棋积分'), String(mine.before), h('span', { class: 'muted' }, '→'), String(mine.after), dTxt));
-    if (st.rated && !st.applied && !st.pending) body.appendChild(h('div', { class: 'alert alert-err', style: 'text-align:center' }, '结算暂未完成，请稍后在顶栏查看积分。'));
-    if (note) body.appendChild(h('div', { class: 'alert alert-info', style: 'text-align:center' }, note));
+    // 结算中（LF-005、FR-020）：一直保持到计入，长轮询拿到新快照后自动变为“前 → 后”
+    if (st.pending) {
+      body.appendChild(h('div', { class: 'score-change score-pending', 'data-testid': 'score-pending', role: 'status' },
+        h('span', { class: 'spin', 'aria-hidden': 'true' }), '象棋积分结算中…'));
+      body.appendChild(h('div', { class: 'alert alert-warn', style: 'text-align:center' }, '服务暂时繁忙，这一局的积分会在恢复后自动计入（只计一次），无需任何操作。'));
+    } else body.appendChild(h('div', { class: 'score-change', 'data-testid': 'score-change' }, h('span', { class: 'muted', style: 'font-size:14px' }, '象棋积分'), String(mine.before), h('span', { class: 'muted' }, '→'), String(mine.after), dTxt));
+    if (note && !st.pending) body.appendChild(h('div', { class: 'alert alert-info', style: 'text-align:center' }, note));
     body.appendChild(h('div', { class: 'actions', style: 'justify-content:center' },
       h('button', { class: 'btn', type: 'button', onclick: leaveNow }, '回到大厅'),
       h('button', { class: 'btn btn-primary', type: 'button', onclick: rematch }, '再来一局')));

@@ -1,0 +1,9 @@
+1440 rows=100 last="100\t\nT\nt_vfy_c100x\n\t8800" tieNotice count=0 (visible=false)
+1440 mybar="我的名次\n第 101 名\nt_vfy_c100y · 8790 分\n未进入前 100 名 · 联机对局赢一局 +10 分" wallet=8790 hscroll={"sw":1440,"cw":1440}
+hook set c100y -> 8950: 200
+no auto-refresh: mybar="我的名次\n第 101 名\nt_vfy_c100y · 8790 分\n未进入前 100 名 · 联机对局赢一局 +10 分" rows=100
+after refresh: rows=100 meRow="54并列\t\nT\nt_vfy_c100y\n我\n\t8950" mybar="我的名次\n第 54 名\nt_vfy_c100y · 8950 分\n定位到我" wallet=8950 updated 更新于 10:49 -> 更新于 10:49
+row around me: ["53\t\nT\nt_vfy_r053\n\t8951","54并列\t\nT\nt_vfy_c100y\n我\n\t8950","54并列\t\nT\nt_vfy_r054\n\t8950","56\t\nT\nt_vfy_r055\n\t8949"]
+restore c100y -> 8790: 200
+390 rows=100 last="100\t\nT\nt_vfy_c100x\n\t8800" tieNotice count=0 (visible=false)
+390 mybar="我的名次\n第 101 名\nt_vfy_c100y · 8790 分\n未进入前 100 名 · 联机对局赢一局 +10 分" wallet=8790 hscroll={"sw":390,"cw":390}
