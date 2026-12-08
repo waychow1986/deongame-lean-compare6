@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "stepId": "spec",
+  "result": "done",
+  "summary": "写出启动阶段数据库连接类失败有限重试（1 秒起倍增、单次上限 15 秒、总时限 120 秒，warn 记重试次数，超时或迁移 SQL 出错才 fatal 退出）及复现测试的产品规格，FR-001～FR-017 覆盖 AC1～AC8，无新增待决问题。",
+  "asks": [],
+  "outputs": [".ai-delivery/features/003-v1/spec.md"]
+}
