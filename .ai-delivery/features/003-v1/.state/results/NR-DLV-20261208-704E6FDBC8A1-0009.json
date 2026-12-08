@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "写出编码计划：新增 src/db/startup.ts 在现有 migrate() 外包一层启动重试（连接类错误白名单、1/2/4/8/15 秒递增间隔、120 秒总时限、每次重试一条 warn、最终失败沿用原 fatal 与退出码 1、迁移阶段收到停止信号即退出），main.ts 小改；复现测试先行，以真实服务进程经测试内 TCP 代理连真实 PostgreSQL 制造启动时超时/拒绝连接；依赖声明与部署声明不改，开发者命令写入 runtime/deployment.json。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/003-v1/plan.md",
+    ".ai-delivery/features/003-v1/runtime/deployment.json"
+  ],
+  "narrowings": []
+}
