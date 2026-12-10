@@ -1,7 +1,7 @@
 import { createApp, type App } from './app.js';
 import { ConfigError, readConfig } from './config.js';
 import { createPool } from './db/pool.js';
-import { migrate } from './db/migrate.js';
+import { migrateOnStartup } from './db/startup.js';
 import { log } from './log.js';
 
 let app: App | null = null;
@@ -16,7 +16,7 @@ async function main(): Promise<void> {
   }
   const pool = createPool(cfg.db);
   try {
-    const applied = await migrate(pool);
+    const applied = await migrateOnStartup(pool);
     log.info('数据库迁移完成', { event: 'migrated', applied });
   } catch (err) {
     log.fatal('数据库迁移失败', { event: 'migrate_failed', err });
