@@ -1,0 +1,12 @@
+DELETE /api/test/users/t_v4kqs97e (Content-Type: application/json, X-Test-Hooks-Key: <机密>)
+  -> HTTP 204
+
+POST /api/auth/login t_v4kqs97e (清理后再登录)
+{"error":{"code":"INVALID_CREDENTIALS","message":"用户名或密码错误，请重新输入。"}}  -> HTTP 401
+
+DELETE /api/test/users/t_v4nbbdz2 (Content-Type: application/json, X-Test-Hooks-Key: <机密>)
+  -> HTTP 204
+
+POST /api/auth/login t_v4nbbdz2 (清理后再登录)
+{"error":{"code":"INVALID_CREDENTIALS","message":"用户名或密码错误，请重新输入。"}}  -> HTTP 401
+
