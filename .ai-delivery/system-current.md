@@ -1,14 +1,15 @@
 # 系统现状：DeonGame 对战游戏大厅
 
-> 本文只记录仓库代码中已有的事实，每条注明出处（`路径:行号`）。最初按交付 001-v1 发布后的代码新建；本次按交付分支 `aidh/run/NR-DLV-20261202-0D0964F7002B-0025-0`（交付 002-v1 发布后的样子）更新。
+> 本文只记录仓库代码中已有的事实，每条注明出处（`路径:行号`）。最初按交付 001-v1 发布后的代码新建；此前按交付分支 `aidh/run/NR-DLV-20261202-0D0964F7002B-0025-0`（交付 002-v1 发布后的样子）更新；本次按交付分支 `aidh/run/NR-DLV-20261210-70422B953C13-0022-0`（交付 004-v1 发布后的样子）更新。
 > 交付 001-v1 在首版基础上做了三项修订：德扑电脑玩家补位、德扑每手结算只记一次、象棋房间页提示横幅不遮挡标题；相关事实在下文中以“（001-v1 修订）”标出。
 > 交付 002-v1 做了两项修订：大厅新增象棋积分排行榜；联机象棋积分结算改为按对局去重、写库失败后持续重试（修复积分漏算与重复计入）；相关事实在下文中以“（002-v1 修订）”标出。
+> 交付 004-v1 修复问题报告 IR-363：服务启动时数据库暂时不可达（连接类错误）不再立即退出，改为在 120 秒总时限内按递增间隔重试连接与迁移；另让端到端配置在没有本地依赖的全新检出上自备依赖；相关事实在下文中以“（004-v1 修订）”标出。
 
 ## 1. 系统概述
 
 - 系统是一个可联机的对战游戏大厅，提供注册、登录、大厅、开房间、加入房间，首批两款游戏：只支持盲棋（揭棋）模式的中国象棋、筹码可为负的德州扑克；大厅另有象棋积分排行榜（002-v1 修订）。出处：`package.json:5`、`src/app.ts:78-79,87`。
 - 部署形态为单个 Node.js 进程，同时提供页面（静态文件）、HTTP JSON 接口与长轮询的房间状态；房间、对局与牌局状态只在进程内存中，账号、会话、德扑每手结算记录与联机象棋每局结算记录（002-v1 修订）存 PostgreSQL；只能运行 1 个实例。出处：`docs/deployment.json:6`、`docs/dependencies.json:7`、`src/rooms/registry.ts:20-28`。
-- 进程启动顺序：读取环境变量配置 → 建连接池 → 执行数据库迁移 → 创建应用并在 `0.0.0.0:<PORT>` 监听；配置缺失或迁移失败写 fatal 日志后退出；收到 SIGTERM/SIGINT 时关闭服务与连接池，最多等 5 秒；关闭服务时先对仍未计入的联机象棋对局写 error 日志（002-v1 修订，见 8.3 节）。出处：`src/main.ts:9-41`、`src/rooms/registry.ts:81-82`。
+- 进程启动顺序：读取环境变量配置 → 建连接池 → 执行数据库迁移 → 创建应用并在 `0.0.0.0:<PORT>` 监听；迁移完成前不监听端口。配置缺失写 fatal 日志后立即退出；迁移因连接类错误失败时在 120 秒总时限内按递增间隔重试，每次失败写 warn（`event=migrate_retry`），总时限用尽仍失败或遇非连接类错误（认证失败、库不存在、迁移 SQL 出错等）才写 fatal“数据库迁移失败”（`event=migrate_failed`）并以退出码 1 退出（004-v1 修订，见 6.1 节）；收到 SIGTERM/SIGINT 时关闭服务与连接池，最多等 5 秒；关闭服务时先对仍未计入的联机象棋对局写 error 日志（002-v1 修订，见 8.3 节）。出处：`src/main.ts:9-41`、`src/db/startup.ts:7-10,73-106`、`src/rooms/registry.ts:81-82`。
 
 ## 2. 技术栈与版本
 
@@ -28,7 +29,7 @@
 
 | 路径 | 职责 | 出处 |
 |---|---|---|
-| `src/main.ts` | 进程入口：配置、迁移、监听、优雅退出；未捕获异常退出前记录未计入的象棋对局（002-v1 修订） | `src/main.ts:1-56` |
+| `src/main.ts` | 进程入口：配置、迁移（经启动期重试 `migrateOnStartup`，004-v1 修订）、监听、优雅退出；未捕获异常退出前记录未计入的象棋对局（002-v1 修订） | `src/main.ts:1-56` |
 | `src/app.ts` | 组装应用：计时参数、在线判定、长轮询、认证、房间注册表、路由注册、静态页面、健康检查 | `src/app.ts:62-119` |
 | `src/config.ts` | 从环境变量读取数据库与测试口令配置 | `src/config.ts:19-54` |
 | `src/clock.ts` | 可替换时钟（系统时钟 / 测试用 `FakeClock`），服务端计时全部经由它 | `src/clock.ts:1-75` |
@@ -36,7 +37,7 @@
 | `src/presence.ts` | 在线判定：有挂起长轮询或 8 秒内有已登录请求即在线 | `src/presence.ts:3-34`、`src/app.ts:73` |
 | `src/http/` | 服务器、路由、错误、安全（Cookie、JSON/Origin 校验、请求体上限）、静态页面 | `src/http/*.ts` |
 | `src/auth/` | 注册、登录、退出、`/api/me`；密码哈希；会话解析；输入校验 | `src/auth/*.ts` |
-| `src/db/` | 连接池、迁移执行器、SQL 迁移、用户与会话数据访问、积分/筹码结算、象棋积分排行榜查询（`leaderboard.ts`，002-v1 修订） | `src/db/*.ts`、`src/db/migrations/*.sql` |
+| `src/db/` | 连接池、迁移执行器、启动期迁移重试与连接类错误判定（`startup.ts`，004-v1 修订）、SQL 迁移、用户与会话数据访问、积分/筹码结算、象棋积分排行榜查询（`leaderboard.ts`，002-v1 修订） | `src/db/*.ts`、`src/db/startup.ts:1-106`、`src/db/migrations/*.sql` |
 | `src/rooms/` | 房间注册表（一人一房、列表、房主移交、空房关闭、掉线巡检）、长轮询、房间接口、公共类型 | `src/rooms/*.ts` |
 | `src/xiangqi/` | 象棋盲棋：布子、走法与将军判定、和棋判定、电脑对手、着法文字、房间控制器、接口、联机对局积分结算的登记与持续重试（`settlement.ts`，002-v1 修订） | `src/xiangqi/*.ts` |
 | `src/leaderboard/`（002-v1 修订） | 象棋积分排行榜接口 | `src/leaderboard/routes.ts:1-16` |
@@ -44,7 +45,7 @@
 | `src/testhooks/` | 只在测试环境开放的造数入口 | `src/testhooks/routes.ts:1-124` |
 | `web/` | 页面：登录、注册、大厅、象棋房间、德扑牌桌，以及公共脚本 `app.js` 与样式 | `web/*` |
 | `test/unit/`、`test/integration/` | Vitest 单元测试与集成测试 | `package.json:14-15` |
-| `e2e/` | Playwright 端到端测试 | `package.json:16`、`e2e/playwright.config.ts` |
+| `e2e/` | Playwright 端到端测试；`e2e/support/bootstrap.ts` 在没有本地依赖时先安装依赖再改由本地 Playwright 执行（004-v1 修订） | `package.json:16`、`e2e/playwright.config.ts:1-5`、`e2e/support/bootstrap.ts:1-60` |
 | `scripts/` | Web 脚本语法检查、构建时复制迁移、PostgreSQL 依赖探测脚本 | `scripts/check-web.mjs`、`scripts/copy-migrations.mjs`、`scripts/probe/postgres.sh` |
 | `docs/` | 接口契约 `api.md`、依赖声明 `dependencies.json`、部署声明 `deployment.json` | `docs/*` |
 
@@ -57,8 +58,8 @@
 | 构建 | `npm run build` | `tsc -p tsconfig.build.json`（只编译 `src` 到 `dist`）后把 `src/db/migrations` 复制到 `dist/db/migrations` | `package.json:12`、`tsconfig.build.json:1-5`、`scripts/copy-migrations.mjs:1-4` |
 | 启动 | `npm start` | `node dist/main.js` | `package.json:13` |
 | 单元测试 | `npm run test:unit` | `vitest run test/unit` | `package.json:14` |
-| 集成测试 | `npm run test:integration` | `vitest run test/integration --no-file-parallelism`；需要真实 PostgreSQL（读取同样的 `AIDH_DEP_POSTGRES_*`），每个用例在库中建临时模式 `it_<随机>`、测完删除 | `package.json:15`、`test/integration/helpers.ts:19-45` |
-| 端到端测试 | `npm run test:e2e` | Playwright，访问 `AIDH_SERVICE_DEONGAME_URL`（缺省 `http://localhost:8080`），4 个 worker、不重试、单用例 120 秒 | `package.json:16`、`e2e/playwright.config.ts:3-23` |
+| 集成测试 | `npm run test:integration` | `vitest run test/integration --no-file-parallelism`；需要真实 PostgreSQL（读取同样的 `AIDH_DEP_POSTGRES_*`），每个用例在库中建临时模式 `it_<随机>`、测完删除。启动期用例（004-v1 修订）先执行 `npm run build`，再以子进程运行 `node dist/main.js`（经本机 TCP 转发代理连库，用 `PGOPTIONS` 把迁移限定在临时模式），其中“一直不可达”用例要等满 120 秒总时限 | `package.json:15`、`test/integration/helpers.ts:19-45`、`test/integration/startup-db-retry.test.ts:25-28,137`、`test/integration/startup-helpers.ts:164-171` |
+| 端到端测试 | `npm run test:e2e` | Playwright，访问 `AIDH_SERVICE_DEONGAME_URL`（缺省 `http://localhost:8080`），4 个 worker、不重试、单用例 120 秒。（004-v1 修订）加载配置时若本地没有 `@playwright/test`（全新检出未装依赖，如直接 `npx playwright test -c e2e/playwright.config.ts …`），先执行 `npm ci --no-audit --no-fund`（同一检出并发执行时用目录锁 `.e2e-install.lock/` 串行化，锁超过 10 分钟视为过期），再以本地 Playwright CLI 用相同参数重新执行并以其退出码结束；依赖已在时不做任何事 | `package.json:16`、`e2e/playwright.config.ts:1-27`、`e2e/support/bootstrap.ts:15-60`、`.gitignore:6` |
 | 镜像 | `Dockerfile` 两阶段构建；运行阶段 `NODE_ENV=production PORT=8080`、用户 10001、暴露 8080、`CMD node dist/main.js` | — | `Dockerfile:1-19` |
 | Vitest 超时 | 单测与钩子 30 秒 | — | `vitest.config.ts:3-7` |
 
@@ -79,6 +80,7 @@
 | `LOG_LEVEL` | 否 | 日志最低级别，缺省 `info` | `src/log.ts:46` |
 
 - 连接池：最多 10 个连接，连接超时 5 秒，空闲 30 秒回收；可选 `search_path`（仅集成测试用临时模式）。出处：`src/db/pool.ts:7-23`。
+- 启动期迁移重试参数（004-v1 修订，代码常量，无环境变量可调）：总时限 120 秒（从第一次尝试算起）；相邻两次尝试开始时刻的间隔依次为 1、2、4、8、15 秒，之后一直 15 秒，且不小于上一个实际间隔，最后一次尝试截到总时限处开始；每次尝试仍受 5 秒连接超时约束。出处：`src/db/startup.ts:7-10,81-94`。
 - 计时参数默认值（只有测试代码会传入其他值）：象棋每步 60 秒、德扑每次行动 30 秒、两手间隔 5 秒、象棋电脑走子延时 0.8 秒、德扑电脑玩家行动延时 1～3 秒、不在对局中的掉线成员 60 秒后移出、长轮询最长挂起 25 秒、在线判定窗口 8 秒。出处：`src/app.ts:31-42,64-74`、`src/rooms/types.ts:48-58`。
 
 ### 5.2 外部依赖声明
@@ -98,7 +100,10 @@
 
 ### 6.1 数据库表（迁移按文件名顺序执行，记录在 `schema_migrations`，以咨询锁 7310042 防止并发）
 
-出处：`src/db/migrate.ts:7-39`。
+出处：`src/db/migrate.ts:7-45`。
+
+- 每个迁移文件在自己的事务中执行，出错时 `ROLLBACK` 后抛出原始错误；（004-v1 修订）`ROLLBACK` 本身失败（连接已断）时被忽略，不掩盖原始错误；迁移期间对所取连接挂一个空的 `error` 监听，连接中途断开不会变成未捕获异常，错误仍经正在执行的查询抛出。出处：`src/db/migrate.ts:11-15,27-42`。
+- 启动期重试（004-v1 修订）：`migrateOnStartup` 整体重跑 `migrate()`，已记入 `schema_migrations` 的文件跳过，因此中途断开后从未记入的文件继续。只有连接类错误才重试，判定为：Node 错误码 `ECONNREFUSED`、`ECONNRESET`、`ETIMEDOUT`、`EHOSTUNREACH`、`ENETUNREACH`、`EHOSTDOWN`、`ENETDOWN`、`EPIPE`、`ECONNABORTED`、`ENOTFOUND`、`EAI_AGAIN`；SQLSTATE `08xxx` 类与 `57P01`/`57P02`/`57P03`；`pg` 消息以 “Connection terminated”“timeout exceeded when trying to connect”“Client has encountered a connection error and is not queryable” 开头；`AggregateError` 中任一项属于以上。其余错误（含判定不了的）立即抛出；总时限用尽时抛出最后一次的原始错误，由 `main.ts` 写 fatal 退出。出处：`src/db/startup.ts:23-55,84-90`、`src/main.ts:18-24`。
 
 | 表 | 字段 | 约束与含义 | 出处 |
 |---|---|---|---|
@@ -106,7 +111,7 @@
 | `sessions` | `token_hash` BYTEA PK、`user_id` → users（级联删除）、`created_at`、`expires_at`；索引 `sessions_user_id` | 登录会话，只存令牌 SHA-256 | `src/db/migrations/001_init.sql:9-15` |
 | `poker_hand_settlements`（001-v1 修订） | `hand_id` UUID、`user_id` → users（级联删除）、`room_id` TEXT、`hand_no` INTEGER、`delta`、`chips_before`、`chips_after` BIGINT、`settled_at`；PK `(hand_id, user_id)` | 德扑每手每名真人的结算记录，主键保证同一手只计入一次 | `src/db/migrations/002_poker_hand_settlements.sql:1-12` |
 | `xiangqi_game_settlements`（002-v1 修订） | `game_id` UUID、`user_id` → users（级联删除）、`room_id` TEXT、`game_no` INTEGER、`delta` INTEGER、`score_before` INTEGER、`score_after` INTEGER（`>= 0`）、`settled_at`；PK `(game_id, user_id)` | 联机象棋每局每名对局者的结算记录，主键保证同一局只计入一次；和棋与人机对局不写 | `src/db/migrations/003_xiangqi_game_settlements.sql:1-12`、`src/db/users.ts:82-113` |
-| `schema_migrations` | `version` TEXT PK、`applied_at` | 已执行的迁移文件名 | `src/db/migrate.ts:15-17` |
+| `schema_migrations` | `version` TEXT PK、`applied_at` | 已执行的迁移文件名 | `src/db/migrate.ts:19-21` |
 
 - 索引（002-v1 修订）：`users_xiangqi_score ON users (xiangqi_score DESC)`，供排行榜查询。出处：`src/db/migrations/003_xiangqi_game_settlements.sql:13-14`。
 
@@ -265,9 +270,9 @@
 
 | 层次 | 位置 | 运行方式 | 覆盖 | 出处 |
 |---|---|---|---|---|
-| 单元 | `test/unit/*.test.ts` | `npm run test:unit`，不需要数据库 | 日志脱敏、输入校验、象棋走法与电脑对手、德扑一手牌、电脑玩家决策、牌桌电脑玩家（假时钟）、结算重试退避、象棋结算登记与持续重试（002-v1 修订：退避间隔、无上限、故障注入、退出时 `xiangqi_settlement_lost`） | `test/unit/`、`package.json:14`、`test/unit/xiangqi-settlement.test.ts:24-151` |
-| 集成 | `test/integration/*.test.ts` | `npm run test:integration`，进程内起服务（随机端口），连真实 PostgreSQL 的临时模式 `it_*` | 账号、大厅、在线判定、象棋、德扑、德扑电脑玩家、德扑结算幂等与“提交后确认丢失”复现；象棋积分漏算复现（数据库不可用后恢复照常计入、确认丢失只计一次）、结算幂等与并发、持续重试、退出时未计入日志、象棋结算造数入口；排行榜权限、名次、上榜范围、积分来源（002-v1 修订） | `test/integration/helpers.ts:19-45,127`、`test/integration/poker-settlement.test.ts:21-94`、`test/integration/xiangqi-settlement.test.ts:47-270`、`test/integration/leaderboard.test.ts:26-143` |
-| 端到端 | `e2e/*.spec.ts` | `npm run test:e2e`，对已部署服务（`AIDH_SERVICE_DEONGAME_URL`），用造数入口时读取 `AIDH_SECRET_TEST_HOOKS_KEY` | 账号、大厅、象棋联机/人机、横幅在 1280×720 与 390×844 下不遮挡、掉线重连、真实计时超时、德扑、德扑电脑玩家、结算确认丢失后只记一次；象棋积分排行榜（并列跳号、前 100 名与同分提示、我的名次、人机不计/联机计分）与象棋结算中→恢复后计入、确认丢失只计一次（002-v1 修订） | `e2e/`、`e2e/playwright.config.ts:3-4`、`e2e/xiangqi-banner.spec.ts:50,121`、`e2e/poker-settlement.spec.ts:9`、`e2e/leaderboard.spec.ts:62-179`、`e2e/xiangqi-settlement.spec.ts:14,62,102` |
+| 单元 | `test/unit/*.test.ts` | `npm run test:unit`，不需要数据库 | 日志脱敏、输入校验、象棋走法与电脑对手、德扑一手牌、电脑玩家决策、牌桌电脑玩家（假时钟）、结算重试退避、象棋结算登记与持续重试（002-v1 修订：退避间隔、无上限、故障注入、退出时 `xiangqi_settlement_lost`）；启动期迁移重试（004-v1 修订：注入时钟与 sleep，验证间隔 1/2/4/8/15 秒、间隔不减、120 秒总时限、SQL 错误与认证失败不重试、warn 日志不含口令、连接类错误判定） | `test/unit/`、`package.json:14`、`test/unit/xiangqi-settlement.test.ts:24-151`、`test/unit/startup-retry.test.ts:55-177` |
+| 集成 | `test/integration/*.test.ts` | `npm run test:integration`，进程内起服务（随机端口），连真实 PostgreSQL 的临时模式 `it_*` | 账号、大厅、在线判定、象棋、德扑、德扑电脑玩家、德扑结算幂等与“提交后确认丢失”复现；象棋积分漏算复现（数据库不可用后恢复照常计入、确认丢失只计一次）、结算幂等与并发、持续重试、退出时未计入日志、象棋结算造数入口；排行榜权限、名次、上榜范围、积分来源（002-v1 修订）；启动期数据库不可达（004-v1 修订）：复现 IR-363（启动时不可达、若干秒后恢复 → 完成迁移且 `/healthz` 200）、一开始可用不写重试日志、总时限内一直不可达 120～130 秒间 fatal 退出且未监听、认证失败立即退出、迁移 SQL 出错立即失败只执行一次 | `test/integration/helpers.ts:19-45,127`、`test/integration/startup-db-retry.test.ts:68-179`、`test/integration/startup-migrate-error.test.ts:20-51`、`test/integration/poker-settlement.test.ts:21-94`、`test/integration/xiangqi-settlement.test.ts:47-270`、`test/integration/leaderboard.test.ts:26-143` |
+| 端到端 | `e2e/*.spec.ts` | `npm run test:e2e`，对已部署服务（`AIDH_SERVICE_DEONGAME_URL`），用造数入口时读取 `AIDH_SECRET_TEST_HOOKS_KEY` | 账号、大厅、象棋联机/人机、横幅在 1280×720 与 390×844 下不遮挡、掉线重连、真实计时超时、德扑、德扑电脑玩家、结算确认丢失后只记一次；象棋积分排行榜（并列跳号、前 100 名与同分提示、我的名次、人机不计/联机计分）与象棋结算中→恢复后计入、确认丢失只计一次（002-v1 修订）；部署后 `/healthz` 200 且启动迁移已建表（不存在的用户登录得 401，004-v1 修订） | `e2e/`、`e2e/startup.spec.ts:1-20`、`e2e/playwright.config.ts:3-4`、`e2e/xiangqi-banner.spec.ts:50,121`、`e2e/poker-settlement.spec.ts:9`、`e2e/leaderboard.spec.ts:62-179`、`e2e/xiangqi-settlement.spec.ts:14,62,102` |
 
 - 时间相关逻辑通过注入 `FakeClock` 在单元测试中推进。出处：`src/clock.ts:35-75`、`src/app.ts:28-41`。
 
@@ -279,7 +284,8 @@
 - 计时一律经 `Clock` 接口，便于测试替换；所有计时参数由 `createApp` 的选项注入，正式进程使用默认值。出处：`src/clock.ts:1-8`、`src/app.ts:31-42`。
 - 房间类型通过 `RoomRegistry.register(kind, factory)` 接入，房间实现实现 `GameRoom` 接口，经 `RoomHost` 访问时钟、推送、在线状态与结算（象棋结算经 `settleXiangqi(input, 回调)`，失败时返回 `null` 并在后台重试，002-v1 修订）。出处：`src/rooms/types.ts:60-99`、`src/app.ts:77-79`、`src/rooms/registry.ts:55`。
 - 状态变更接口返回新的房间 `version`，页面以长轮询取得完整快照；走子与德扑行动带 `moveNo`/`actionSeq` 防止过期操作。出处：`src/xiangqi/routes.ts:15-46`、`src/poker/routes.ts:15-35`、`src/xiangqi/game.ts:252-253`、`src/poker/table.ts:398`。
-- 数据库变更以 `src/db/migrations/NNN_*.sql` 追加，启动时自动执行。出处：`src/db/migrate.ts:9-39`、`src/main.ts:18-24`。
+- 数据库变更以 `src/db/migrations/NNN_*.sql` 追加，启动时自动执行（004-v1 修订：经 `migrateOnStartup`，连接类错误在总时限内重试）。出处：`src/db/migrate.ts:9-45`、`src/db/startup.ts:73-106`、`src/main.ts:18-24`。
+- 启动日志事件（004-v1 修订）：迁移成功 info“数据库迁移完成”（`event=migrated`，带 `applied`）；每次连接类失败 warn“数据库暂时连不上，第 N 次重试将在 D 毫秒后进行”（`event=migrate_retry`，字段 `retry`、`delayMs`、`elapsedMs`、`reason{code?,message}`，`reason` 只取错误码与消息、不带连接配置）；最终失败 fatal“数据库迁移失败”（`event=migrate_failed`，带 `err`）。出处：`src/main.ts:18-24`、`src/db/startup.ts:57-64,95-101`。
 - 机密只从环境变量读取，代码与日志中不出现。出处：`src/config.ts:1`、`src/log.ts:5,15-27`。
 - 按局/按手结算的做法一致（002-v1 修订后）：象棋与德扑都用每局/每手随机 UUID 写结算记录表（主键 `(局/手标识, user_id)`）去重，失败后用同一 `backoffMs` 持续重试；象棋的重试在 `src/xiangqi/settlement.ts`，德扑在 `src/poker/settlement.ts`。出处：`src/db/users.ts:82-157`、`src/xiangqi/settlement.ts:6,69-87`、`src/poker/settlement.ts:1-39`。
 
@@ -290,6 +296,9 @@
 - （002-v1 修订）迁移 003 只新建表与索引，不改已有积分；002-v1 上线以前漏算的对局没有记录，未补算。出处：`src/db/migrations/003_xiangqi_game_settlements.sql:1-14`。
 - （002-v1 修订）排行榜接口不分页：与第 100 名同分的账号全部一次返回，页面在可滚动表格中全部渲染。出处：`src/db/leaderboard.ts:33,46-47`、`web/lobby.js:112-125`。
 - （002-v1 修订）象棋结算故障注入（`faults`）存在于正式代码路径中，只能经由测试环境造数入口写入；未配置 `AIDH_SECRET_TEST_HOOKS_KEY` 时该入口 404。出处：`src/xiangqi/settlement.ts:54-67,90-101`、`src/testhooks/routes.ts:12-32,80-97`。
+- （004-v1 修订）启动期重试期间服务不监听端口，`/healthz` 不可访问；数据库一直不可达时最长约 120 秒（加最后一次尝试的 5 秒连接超时）后才以退出码 1 退出。总时限与间隔是代码常量，数据库连接超时仍固定 5 秒，均不能通过环境变量调整。出处：`src/main.ts:18-27`、`src/db/startup.ts:7-10`、`src/db/pool.ts:7-23`。
+- （004-v1 修订）最终失败的 fatal“数据库迁移失败”日志字段与修订前相同（只有 `event` 与 `err`），不含已重试次数、总耗时或目标地址；这些只能从此前的 `migrate_retry` warn 日志中看出。出处：`src/main.ts:21-22`、`src/db/startup.ts:95-101`。
+- （004-v1 修订）运行期请求（登录、结算等）的数据库访问没有启动期这样的重试，失败表现与修订前相同。出处：`src/main.ts:25`、`src/db/startup.ts:73`（只在启动时调用）。
 - 德扑结算持续重试不设上限；牌桌关闭（`dispose`）后进行中的重试仍会继续直到成功。出处：`src/poker/settlement.ts:21-39`、`src/poker/table.ts:173-183,455-493`。
 - `docs/api.md` 写明牌型名含“皇家同花顺”，代码中由 `handName` 对 A 高同花顺单独返回该名称。出处：`docs/api.md:193`、`src/poker/evaluator.ts:40-44`。
 - 象棋快照不含 `game: "xiangqi"` 字符串，游戏种类由 `kind` 给出，`game` 为对局对象或 `null`；德扑快照同时有 `game: "poker"` 与 `kind: "poker"`。出处：`src/xiangqi/game.ts:430-443`、`src/poker/table.ts:556-560`、`docs/api.md:271-272`。

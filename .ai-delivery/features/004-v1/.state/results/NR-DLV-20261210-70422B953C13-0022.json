@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "stepId": "system-current",
+  "result": "done",
+  "summary": "按交付 004-v1 分支代码更新系统现状：启动期迁移在 120 秒总时限内对连接类错误按递增间隔重试（src/db/startup.ts）、migrate.ts 的连接断开处理、新增日志事件 migrate_retry、启动期测试与端到端配置自备依赖，各条均注明出处。",
+  "asks": [],
+  "outputs": [".ai-delivery/system-current.md"]
+}
