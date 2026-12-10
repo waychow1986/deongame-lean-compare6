@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "stepId": "implement",
+  "result": "done",
+  "summary": "根因：src/main.ts 启动时迁移因连接类错误失败即写 fatal 退出，且迁移中途连接断开会变成未捕获异常；新增 src/db/startup.ts（连接类错误在 120 秒内按 1/2/4/8/15 秒递增间隔重试、每次写 migrate_retry warn，非连接类错误立即失败），migrate.ts 吞掉所取连接的 error 事件、ROLLBACK 失败不掩盖原始错误，main.ts 改调 migrateOnStartup。复现测试（真实 PostgreSQL、前 10 秒不可达）修改前失败：服务以 fatal“数据库迁移失败”（ECONNREFUSED）退出码 1 退出，10.6 秒；修改后通过：4 条重试 warn 后完成迁移、/healthz 200，16.1 秒。实际运行：lint+build 通过（约 1 秒）；npm run test:unit 114 个通过（16.5 秒）；npm run test:integration 78 个通过（3 分 2 秒，含 120 秒总时限用例、迁移中途中断、认证失败、迁移 SQL 出错用例）；新增端到端 e2e/startup.spec.ts 对本机服务 2 个通过（0.6 秒）。另将 migrate.ts 临时换回旧版本确认中途中断用例失败（uncaught_exception）。未运行既有端到端用例，未在测试环境验证。",
+  "asks": [],
+  "outputs": [
+    "src/db/startup.ts",
+    "src/db/migrate.ts",
+    "src/main.ts",
+    "test/unit/startup-retry.test.ts",
+    "test/integration/startup-helpers.ts",
+    "test/integration/startup-db-retry.test.ts",
+    "test/integration/startup-migrate-error.test.ts",
+    "e2e/startup.spec.ts",
+    ".ai-delivery/features/004-v1/reports/implementation.md"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "写出 IR-363 编码计划：新增 src/db/startup.ts（120 秒总时限、按尝试开始时刻排的递增间隔 1/2/4/8/15 秒、连接类错误白名单判定、warn 日志 event=migrate_retry），main.ts 只替换迁移调用、fatal 与退出码不变，migrate.ts 加连接 error 监听（实验证实不加时迁移中途断连会成为未捕获异常而崩溃）；先写以子进程运行 dist/main.js、经本机 TCP 代理连真实 PostgreSQL 的复现测试并确认在旧代码上失败，另有 AC3（等满 120 秒）、迁移中途断连、认证失败、AC4 迁移 SQL 出错的集成测试与假时钟单元测试；依赖与部署声明不改，新增 e2e/startup.spec.ts 与本交付开发者命令；无需要决定的事项。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/004-v1/plan.md",
+    ".ai-delivery/features/004-v1/runtime/deployment.json"
+  ],
+  "narrowings": []
+}

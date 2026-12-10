@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "stepId": "ai-review",
+  "result": "done",
+  "summary": "首次代码审查：启动期重试修复与编码计划一致，AC1～AC7 都有在实现改坏时会失败的测试，没有阻断问题；提出 2 条观察项。",
+  "asks": [],
+  "outputs": [],
+  "review": {
+    "mode": "final",
+    "conclusion": "通过，没有阻断问题。生产代码改动与编码计划一致：新增 src/db/startup.ts（总时限 120 秒、按尝试开始时刻排的 1/2/4/8/15 秒递增间隔、白名单式连接类错误判定、warn 日志只记错误码与消息），src/db/migrate.ts 只加了连接 error 监听和“ROLLBACK 失败不掩盖原始错误”两处，src/main.ts 只替换了一行调用；fatal“数据库迁移失败”（migrate_failed）、退出码 1、启动顺序、迁移内容、咨询锁、schema_migrations 写法、连接池参数和信号处理都没变。最终失败时刻：最后一次尝试最晚在总时限处开始，单次最多 5 秒连接超时，落在 120～125 秒，符合 AC3。日志中不会出现口令：warn 只带错误码和消息，fatal 沿用原有的错误序列化。验收标准与测试的核对：AC1、AC2、AC6、AC7 由集成测试“复现 IR-363：启动时数据库不可达、若干秒后恢复……”证明（真实 PostgreSQL 加真实服务进程，断言没有退出、有 migrated/started、/healthz 返回 200、warn 的重试序号连续、间隔不减少且至少一次变长、输出不含口令），实现报告记录了它在旧代码上失败、在新代码上通过；AC3 由“总时限内一直不可达……”用例（退出码 1、120～130 秒、没有监听、恰好一条 fatal）和单元测试的假时钟用例证明；AC4 由 startup-migrate-error.test.ts（只执行一次迁移、0 条 warn、出错文件没有生效）和单元测试“第一次就是 SQL 错误”证明；AC5 由“数据库一开始就可用”用例、单元测试和 e2e/startup.spec.ts 证明；迁移中途断连后续做（规格 FR-009）由“迁移中途连接中断”用例证明。设想去掉错误分类、去掉重试或把间隔改成固定值，上述断言都会失败。规格“受影响的已有功能”中的启动流程、告警依赖的 fatal 日志、/healthz 语义都保持不变。本次没有界面，不需要截图。",
+    "items": [],
+    "findings": [
+      {
+        "ownerStep": "implement",
+        "title": "端到端配置改为加载时自动安装依赖，这一偏离没有写进编码计划",
+        "text": "为处理测试环境退回的冒烟失败（SMK-001～SMK-004 找不到 @playwright/test），实现改动了既有的 e2e/playwright.config.ts，新增 e2e/support/bootstrap.ts（本地缺依赖时在加载配置时执行 npm ci，再改由本地 Playwright 以相同参数重新执行），并在 .gitignore 加了锁目录。实现报告写明了理由和前后对比，冒烟清单命令和用例断言都没改，所以不阻断。但编码计划第 1 节写的是“不修改或删除任何已有测试文件”，这一偏离没有补进 plan.md。另外，从此所有端到端命令在全新检出上都会隐式联网安装依赖，安装失败时会以 npm 的退出码结束，而不是测试失败。建议在编码计划中补一句记录，供第 12 步写进系统现状。",
+        "blocking": false,
+        "severity": "observation",
+        "category": "requirement-gap"
+      },
+      {
+        "ownerStep": "implement",
+        "title": "连接建立后才断网（半开连接）时，迁移查询没有超时，进程会越过 120 秒总时限一直挂起",
+        "text": "触发条件：连接已经建立、迁移正在执行，数据库所在网络随后开始静默丢包，没有 RST。可观察的后果：正在执行的 query 一直等到操作系统的 TCP 重传超时（Linux 默认约 15 分钟）才失败，这期间不写 fatal、不退出，也不监听。总时限只在一次尝试失败返回后才检查。这是修改前就有的行为，也不属于 AC3 的“一直不接受连接”（那种情况由 5 秒连接超时兜住），所以不阻断。如果以后要把“启动期最多等 120 秒”做成硬上限，可以考虑给迁移连接加 statement_timeout、TCP keepalive，或对整体设置截止时间。",
+        "blocking": false,
+        "severity": "observation",
+        "category": "functional-defect"
+      }
+    ]
+  }
+}

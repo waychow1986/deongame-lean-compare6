@@ -7,7 +7,7 @@
     "source" : {
       "deliveryId" : "DLV-20261201-2B8AB8DC10D8"
     },
-    "lastSeconds" : 36
+    "lastSeconds" : 33
   }, {
     "id" : "SMK-002",
     "title" : "德扑每手只记一次（AC16，含结算确认丢失重试）",
@@ -23,13 +23,21 @@
     "source" : {
       "deliveryId" : "DLV-20261202-0D0964F7002B"
     },
-    "lastSeconds" : null
+    "lastSeconds" : 12
   }, {
     "id" : "SMK-004",
     "title" : "象棋结算中→恢复后自动计入且只计一次",
     "command" : "npx playwright test -c e2e/playwright.config.ts e2e/xiangqi-settlement.spec.ts",
     "source" : {
       "deliveryId" : "DLV-20261202-0D0964F7002B"
+    },
+    "lastSeconds" : 17
+  }, {
+    "id" : "SMK-005",
+    "title" : "启动完成迁移并对外服务：/healthz 200，迁移建出的表可用（IR-363 AC5）",
+    "command" : "npm ci --no-audit --no-fund && npx playwright test -c e2e/playwright.config.ts e2e/startup.spec.ts",
+    "source" : {
+      "deliveryId" : "DLV-20261210-70422B953C13"
     },
     "lastSeconds" : null
   } ]

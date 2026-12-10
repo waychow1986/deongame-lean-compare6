@@ -1,0 +1,100 @@
+{
+  "log": [
+    {
+      "step": "测试账号",
+      "username": "t_v4nbbdz2",
+      "password": "(随机生成，未记录)"
+    },
+    {
+      "step": "注册页输入框",
+      "inputs": [
+        {
+          "name": "username",
+          "id": "u",
+          "type": "text"
+        },
+        {
+          "name": "password",
+          "id": "p",
+          "type": "password"
+        },
+        {
+          "name": "confirmPassword",
+          "id": "p2",
+          "type": "password"
+        }
+      ]
+    },
+    {
+      "step": "注册后所在页面",
+      "url": "/lobby"
+    },
+    {
+      "step": "GET /api/leaderboard/xiangqi（已登录）",
+      "status": 200,
+      "me": {
+        "rank": 104,
+        "username": "t_v4nbbdz2",
+        "xiangqiScore": 1000,
+        "inList": false
+      },
+      "rankLimit": 100,
+      "entriesCount": 103
+    },
+    {
+      "step": "另开浏览器上下文（390 宽）用同一账号登录后所在页面",
+      "url": "/lobby"
+    },
+    {
+      "step": "清理上一次中断运行留下的测试账号 t_v4kqs97e",
+      "status": 415
+    },
+    {
+      "step": "DELETE /api/test/users/{测试账号}（清理）",
+      "status": 415,
+      "body": "{\"error\":{\"code\":\"UNSUPPORTED_MEDIA_TYPE\",\"message\":\"请求须为 JSON\"}}"
+    },
+    {
+      "step": "清理后再登录（应失败）",
+      "status": 200,
+      "body": "{\"user\":{\"id\":1422,\"username\":\"t_v4nbbdz2\",\"xiangqiScore\":1000,\"pokerChips\":0,\"createdAt\":\"2026-12-10T06:10:43.674Z\"},\"activeRoom\":null}"
+    }
+  ],
+  "api": [
+    {
+      "url": "/api/me",
+      "method": "GET",
+      "status": 401,
+      "body": "{\"error\":{\"code\":\"UNAUTHENTICATED\",\"message\":\"请先登录\"}}",
+      "containsDbPassword": false
+    },
+    {
+      "url": "/api/auth/register",
+      "method": "POST",
+      "status": 201,
+      "body": "{\"user\":{\"id\":1422,\"username\":\"t_v4nbbdz2\",\"xiangqiScore\":1000,\"pokerChips\":0,\"createdAt\":\"2026-12-10T06:10:43.674Z\"}}",
+      "containsDbPassword": false
+    },
+    {
+      "url": "/api/me",
+      "method": "GET",
+      "status": 200,
+      "body": "{\"user\":{\"id\":1422,\"username\":\"t_v4nbbdz2\",\"xiangqiScore\":1000,\"pokerChips\":0,\"createdAt\":\"2026-12-10T06:10:43.674Z\"},\"activeRoom\":null,\"serverNow\":1796883046722}",
+      "containsDbPassword": false
+    },
+    {
+      "url": "/api/rooms?game=xiangqi&filter=all&page=1",
+      "method": "GET",
+      "status": 200,
+      "body": "{\"rooms\":[],\"page\":1,\"pageSize\":12,\"total\":0}",
+      "containsDbPassword": false
+    },
+    {
+      "url": "/api/leaderboard/xiangqi",
+      "method": "GET",
+      "status": 200,
+      "body": "{\"generatedAt\":1796883047286,\"rankLimit\":100,\"entries\":[{\"rank\":1,\"username\":\"t_3qsgia2x\",\"xiangqiScore\":1040,\"tied\":true,\"isMe\":false},{\"rank\":1,\"username\":\"t_xpcvmec9\",\"xiangqiScore\":1040,\"tied\":true,\"isMe\":false},{\"rank\":1,\"username\":\"t_z5ejnxu\",\"xiangqiScore\":1040,\"tied\":true,\"isMe\":false},{\"rank\":4,\"username\":\"t_2h5u4qdj\",\"xiangqiScore\":1020,\"tied\":true,\"isMe\":false},{\"rank\":4,\"username\":\"t_5",
+      "containsDbPassword": false
+    }
+  ]
+}

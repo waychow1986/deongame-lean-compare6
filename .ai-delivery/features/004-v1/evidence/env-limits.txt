@@ -1,0 +1,29 @@
+# 核验会话可用的观察入口（2026-12-10 06:09 UTC）
+
+$ env | grep AIDH_ | sed "s/=.*//"   # 只列变量名
+AIDH_DEP_POSTGRES_ADDRESS
+AIDH_DEP_POSTGRES_AUTH_MODE
+AIDH_DEP_POSTGRES_DATABASE
+AIDH_DEP_POSTGRES_ENDPOINT
+AIDH_DEP_POSTGRES_KIND
+AIDH_DEP_POSTGRES_PASSWORD
+AIDH_DEP_POSTGRES_RESOURCE_ID
+AIDH_DEP_POSTGRES_SSLMODE
+AIDH_DEP_POSTGRES_USER
+AIDH_SECRET_TEST_HOOKS_KEY
+AIDH_SERVICE_DEONGAME_URL
+
+$ which docker podman kubectl
+  (以上命令均不存在)
+
+$ find / -name "*candidate-deploy*" -o -name "*candidate-build*"   # 平台给出的构建/部署日志
+  (无结果)
+
+仓库副本只含 .ai-delivery/（无应用源代码、无 test/ 与 e2e/），按要求也不读源代码。
+.
+..
+.ai-delivery
+
+$ curl -sS -o /dev/null -w "%{http_code}" --max-time 8 http://<服务主机>:8080/healthz   # 8080 不对外
+curl: (28) Connection timed out after 8002 milliseconds
+000

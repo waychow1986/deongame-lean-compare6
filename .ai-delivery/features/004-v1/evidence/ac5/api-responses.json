@@ -1,0 +1,127 @@
+[
+  {
+    "step": "GET /healthz #1",
+    "at": "2026-12-10T06:09:38.892Z",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": "{\"status\":\"ok\"}",
+    "containsDbPassword": false
+  },
+  {
+    "step": "GET /healthz #2",
+    "at": "2026-12-10T06:09:38.896Z",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": "{\"status\":\"ok\"}",
+    "containsDbPassword": false
+  },
+  {
+    "step": "GET /healthz #3",
+    "at": "2026-12-10T06:09:38.899Z",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": "{\"status\":\"ok\"}",
+    "containsDbPassword": false
+  },
+  {
+    "step": "POST /api/auth/login (不存在的用户 nx_pemqllti)",
+    "at": "2026-12-10T06:09:38.939Z",
+    "status": 401,
+    "body": "{\"error\":{\"code\":\"INVALID_CREDENTIALS\",\"message\":\"用户名或密码错误，请重新输入。\"}}",
+    "containsDbPassword": false
+  },
+  {
+    "step": "GET /api/<不存在>",
+    "status": 404,
+    "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"页面或接口不存在\"}}",
+    "containsDbPassword": false
+  },
+  {
+    "step": "浏览器打开 / (desktop-1440)",
+    "url": "/login",
+    "scrollW": 1440,
+    "clientW": 1440,
+    "text": "DeonGame\n对战游戏大厅\n♜ 中国象棋 · 盲棋\n♠ 德州扑克\n登录\n用户名\n密码\n登录\n还没有账号？注册",
+    "responses": [
+      {
+        "url": "https://cand-70422b953c13.eastus2.cloudapp.azure.com/healthz",
+        "status": 200,
+        "containsDbPassword": false
+      },
+      {
+        "url": "https://cand-70422b953c13.eastus2.cloudapp.azure.com/login",
+        "status": 200,
+        "containsDbPassword": false
+      },
+      {
+        "url": "https://cand-70422b953c13.eastus2.cloudapp.azure.com/style.css",
+        "status": 200,
+        "containsDbPassword": false
+      },
+      {
+        "url": "https://cand-70422b953c13.eastus2.cloudapp.azure.com/auth.css",
+        "status": 200,
+        "containsDbPassword": false
+      },
+      {
+        "url": "https://cand-70422b953c13.eastus2.cloudapp.azure.com/login.js",
+        "status": 200,
+        "containsDbPassword": false
+      },
+      {
+        "url": "https://cand-70422b953c13.eastus2.cloudapp.azure.com/app.js",
+        "status": 200,
+        "containsDbPassword": false
+      },
+      {
+        "url": "https://cand-70422b953c13.eastus2.cloudapp.azure.com/api/me",
+        "status": 401,
+        "containsDbPassword": false
+      }
+    ]
+  },
+  {
+    "step": "浏览器打开 / (mobile-390)",
+    "url": "/login",
+    "scrollW": 390,
+    "clientW": 390,
+    "text": "DeonGame\n对战游戏大厅\n♜ 中国象棋 · 盲棋\n♠ 德州扑克\n登录\n用户名\n密码\n登录\n还没有账号？注册",
+    "responses": [
+      {
+        "url": "https://cand-70422b953c13.eastus2.cloudapp.azure.com/healthz",
+        "status": 200,
+        "containsDbPassword": false
+      },
+      {
+        "url": "https://cand-70422b953c13.eastus2.cloudapp.azure.com/login",
+        "status": 200,
+        "containsDbPassword": false
+      },
+      {
+        "url": "https://cand-70422b953c13.eastus2.cloudapp.azure.com/style.css",
+        "status": 200,
+        "containsDbPassword": false
+      },
+      {
+        "url": "https://cand-70422b953c13.eastus2.cloudapp.azure.com/auth.css",
+        "status": 200,
+        "containsDbPassword": false
+      },
+      {
+        "url": "https://cand-70422b953c13.eastus2.cloudapp.azure.com/login.js",
+        "status": 200,
+        "containsDbPassword": false
+      },
+      {
+        "url": "https://cand-70422b953c13.eastus2.cloudapp.azure.com/app.js",
+        "status": 200,
+        "containsDbPassword": false
+      },
+      {
+        "url": "https://cand-70422b953c13.eastus2.cloudapp.azure.com/api/me",
+        "status": 401,
+        "containsDbPassword": false
+      }
+    ]
+  }
+]
