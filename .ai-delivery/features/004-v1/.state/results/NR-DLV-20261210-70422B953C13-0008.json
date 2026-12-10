@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "stepId": "spec",
+  "result": "done",
+  "summary": "写出 IR-363 修复规格：启动时连接类错误在 120 秒总时限内按递增间隔重试，超时或非连接类错误才写 fatal 退出，补真实 PostgreSQL 复现测试；AC1～AC7 均有覆盖，Q1～Q5 按人的答案落定，无新问题。",
+  "asks": [],
+  "outputs": [".ai-delivery/features/004-v1/spec.md"],
+  "qualityTargets": [
+    "服务启动时数据库因连接类错误不可达，最多容忍 120 秒；120 秒内恢复则完成迁移并正常提供 /healthz。",
+    "数据库在 120 秒内一直不可达时，服务在启动后 120～130 秒之间写 fatal“数据库迁移失败”并以退出码 1 退出。"
+  ]
+}
