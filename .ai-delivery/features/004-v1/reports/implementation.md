@@ -2,11 +2,11 @@
 
 ## 进度
 
-- 已完成：① 测试辅助与 IR-363 复现测试（修改前失败）；② 单元测试；③ `src/db/startup.ts`、`src/db/migrate.ts` 两处小改、`src/main.ts` 一行（AC1、AC2、AC5、AC6、AC7）；④ 子进程用例：一开始就可用（AC5）、迁移中途连接中断（FR-009）、总时限内一直不可达（AC3）、认证失败（非连接类错误）；⑤ AC4 集成测试 `test/integration/startup-migrate-error.test.ts`；⑥ 端到端用例 `e2e/startup.spec.ts`（本机对已启动的服务运行通过）。
+- 已完成：① 测试辅助与 IR-363 复现测试（修改前失败）；② 单元测试；③ `src/db/startup.ts`、`src/db/migrate.ts` 两处小改、`src/main.ts` 一行（AC1、AC2、AC5、AC6、AC7）；④ 子进程用例：一开始就可用（AC5）、迁移中途连接中断（FR-009）、总时限内一直不可达（AC3）、认证失败（非连接类错误）；⑤ AC4 集成测试 `test/integration/startup-migrate-error.test.ts`；⑥ 端到端用例 `e2e/startup.spec.ts`（本机对已启动的服务运行通过）；⑦ 准备测试环境退回（SMK-001～SMK-004 `ERR_MODULE_NOT_FOUND`）的修复，见“测试环境退回的处理”。
 - 正在做：无。
 - 剩余：无。
-- 关键决定：② 与 ③ 合在一个提交里（单元测试引用的 `startup.ts` 不存在时 `npm run lint` 不通过）；开发者命令 `runtime/deployment.json` 在编码计划阶段已存在且与计划第 7 节一致，不改。
-- 下一步：无（见“测试运行记录”）。
+- 关键决定：② 与 ③ 合在一个提交里（单元测试引用的 `startup.ts` 不存在时 `npm run lint` 不通过）；开发者命令 `runtime/deployment.json` 在编码计划阶段已存在且与计划第 7 节一致，不改；冒烟失败判为用例运行方式的问题（非产品错），在端到端配置中自备依赖，冒烟清单命令不变。
+- 下一步：无。
 
 ## 复现测试的两次运行（AC7）
 
@@ -50,6 +50,21 @@ AssertionError: 服务在数据库恢复前已退出（退出码 1）；最后�
 
 没有运行：既有的端到端用例（按约定由平台在测试环境中执行全量端到端与冒烟集）；没有在测试环境中验证。
 
+## 测试环境退回的处理（SMK-001～SMK-004）
+
+**判断：用例运行方式有误，不是产品错。** 四条冒烟命令都在加载 `e2e/playwright.config.ts` 时失败（`Cannot find package '@playwright/test'`），还没有访问服务。根因：平台在只有已提交文件、没有 `node_modules` 的全新检出上直接执行冒烟命令（`npx playwright test -c e2e/playwright.config.ts …`），不先安装依赖；`npx` 落到镜像里全局安装的 `playwright`，它解析不到本仓库的 `@playwright/test`。本次的 `functionalTests` 命令自带 `npm ci`，所以没有出这个问题。冒烟清单 `.ai-delivery/smoke/` 受保护，不能改，所以修改放在用例一侧。
+
+**改了哪些用例文件：**
+- `e2e/playwright.config.ts`：不再静态导入 `@playwright/test`，先调用 `ensureLocalPlaywright()`，再动态导入。配置内容不变。
+- 新增 `e2e/support/bootstrap.ts`：本地缺少 `@playwright/test` 时先执行 `npm ci --no-audit --no-fund`（同一检出中同时执行的命令用目录锁 `.e2e-install.lock/` 串行化，只装一次），再用本地 Playwright CLI 以相同参数执行本条命令，并以它的退出码结束。依赖已装好时什么都不做。
+- `.gitignore`：增加 `.e2e-install.lock/`。
+
+**修改前后（本机，服务 `node dist/main.js` 在 18080，`AIDH_SERVICE_DEONGAME_URL=http://localhost:18080`，全新克隆、无 `node_modules`）：**
+- 修改前：`npx playwright test -c e2e/playwright.config.ts e2e/leaderboard.spec.ts` 退出码 1，`Error: Cannot find package '@playwright/test' imported from …/e2e/playwright.config.ts`，与退回日志一致。
+- 修改后：SMK-001 退出码 0，3 个通过，35 秒（含 `npm ci`）；SMK-002 退出码 0，1 个跳过；SMK-003 退出码 0，1 个通过、3 个跳过；SMK-004 退出码 0，3 个跳过。跳过的用例需要造数入口 `AIDH_SECRET_TEST_HOOKS_KEY`，本机没有设置；测试环境会注入它。另在新的无依赖检出上同时执行两条命令（leaderboard 与 startup），都通过，锁已清理。依赖已装好的常规路径（`npm ci && npx playwright test … e2e/startup.spec.ts`）2 个通过。
+
+**本次重跑（2026-12-10）：** `npm run lint`、`npm run build` 通过；`npm run test:unit` 114 个通过（15.8 秒）；`npm run test:integration` 11 个文件、78 个通过（182 秒，SSLMODE=disable）。
+
 ## 实现中自定的事项
 
 - 重试间隔：按尝试开始时刻排，1、2、4、8、15 秒，之后一直 15 秒，且不小于上一个实际间隔；最后一次尝试截到总时限处开始（规格 A-2，计划 2.2）。总时限 120 秒为人的回答（Q1）。
@@ -58,3 +73,8 @@ AssertionError: 服务在数据库恢复前已退出（退出码 1）；最后�
 - `migrate.ts`：迁移期间吞掉所取连接的 `error` 事件、`ROLLBACK` 失败不掩盖原始错误（计划 2.5，不改变迁移内容与记录方式）。
 - 测试做法：子进程测试用 `PGOPTIONS` 把迁移限定在临时模式，用本机 TCP 代理制造“暂时不可达”与“中途中断”。
 - 不得不偏离原型之处：无（本次无界面）。
+
+## 实现中自定的事项（测试环境退回的修复）
+
+- 端到端配置在没有本地依赖时自动执行 `npm ci` 并改由本地 Playwright 执行（见上一节）。这只是测试基础设施的改动，不影响产品行为与业务规则。
+- 冒烟用例更新：无。冒烟清单命令保持原样，并已能在全新检出上运行。
